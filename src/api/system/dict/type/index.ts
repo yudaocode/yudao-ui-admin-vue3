@@ -32,6 +32,7 @@ export interface DictTypeSimpleRespVO {
   id: number // 字典类型编号
   name: string // 字典类型名称
   type: string // 字典类型
+  status: number // 状态，参见 CommonStatusEnum 枚举类
 }
 
 /** 查询字典类型精简列表 */

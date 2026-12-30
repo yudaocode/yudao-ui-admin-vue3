@@ -15,7 +15,7 @@ const props = withDefaults(defineProps<MarkdownViewProps>(), {
   breaks: false
 })
 
-const message = useMessage() // 消息弹窗
+const message = useMessage()
 const { copy } = useClipboard({ legacy: true }) // 初始化 copy 到粘贴板；非安全上下文没有 Clipboard API 时退回 execCommand
 const contentRef = ref<HTMLElement>()
 // 代码块复制原文：按渲染顺序保存在组件内，HTML 中只放序号，避免净化改写或移除属性中的原文

@@ -65,7 +65,7 @@ async function handleRefresh() {
     periodTime = getMonthRange(queryParams.reportMonth + '-01')
   }
 
-  // 2. 查询工作汇报列表，不向接口传递页面的周次、月份字段
+  // 查询工作汇报列表，不向接口传递页面的周次、月份字段
   loading.value = true
   try {
     const { reportWeek, reportMonth, ...filters } = queryParams
@@ -103,12 +103,11 @@ function handleReset() {
 async function handleStatusChange(row: OaWorkReportRespVO) {
   const isDraft = row.status === OA_WORK_REPORT_STATUS.DRAFT
   try {
-    // 1. 确认汇报状态操作
     await message.confirm(isDraft ? '确认提交该工作汇报吗？' : '确认取消提交并恢复为草稿吗？')
   } catch {
     return
   }
-  // 2. 更新状态并刷新列表，不发起审批
+  // 更新状态并刷新列表，不发起审批
   if (isDraft) {
     await submitWorkReport(row.id!)
   } else {

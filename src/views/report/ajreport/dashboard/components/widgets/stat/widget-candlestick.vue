@@ -1,6 +1,6 @@
 <!--
   K 线图：每行是「日期、开盘、收盘、最低、最高」，按用途读取（与数据集列顺序无关），整形规则见
-  core/charts/statChartData.ts 的 buildCandlestickData：缺值或高低不合法的日期保留位置、K 线为空。
+  core/charts/stat-chart-data.ts 的 buildCandlestickData：缺值或高低不合法的日期保留位置、K 线为空。
   上涨（收盘 ≥ 开盘）、下跌颜色可配置，默认红涨绿跌
 -->
 <script lang="ts" setup>

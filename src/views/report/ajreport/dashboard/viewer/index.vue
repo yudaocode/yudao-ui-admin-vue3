@@ -7,7 +7,7 @@
  *
  * 属性（均可选，供匿名分享页复用）：
  *   shareToken：分享访问令牌；传了就不做权限检查，创建时调 setShareAccessToken，卸载时 clearShareAccessToken，
- *               取数改走匿名接口（见 components/core/data/shareAccess.ts）
+ *               取数改走匿名接口（见 components/core/data/share-access.ts）
  *   reportCode：大屏编码；不传时取路由参数 reportCode。登录态取数的请求体必须带它，通过 provide 交给组件取数层
  *   embedded：内嵌模式（看表宿主页用），默认 false；为 true 时根节点占满父容器，「拉伸铺满」按容器尺寸而不是窗口尺寸缩放
  * 适配方式：按大屏设置的 fitMode（1 等比居中、2 定宽滚动、3 定高滚动、4 拉伸铺满、5 宽度自适应，见 AJ_DASHBOARD_FIT_MODE），
@@ -57,10 +57,9 @@ const props = withDefaults(
 
 const route = useRoute()
 
-// 匿名分享访问由令牌控制，不检查登录权限；否则需要 query 或 design 权限
 const hasPermission = props.shareToken
   ? true
-  : checkPermi(['report:aj:dashboard:query', 'report:aj:dashboard:design'])
+  : checkPermi(['report:aj:dashboard:query', 'report:aj:dashboard:design']) // 匿名分享由令牌控制，不检查登录权限
 const viewerRef = ref<HTMLElement>() // 查看区（根节点）：按它的宽、高缩放
 const wrapStyle = ref<Record<string, string>>({}) // 画布外层：按缩放后的尺寸占位
 const bigScreenStyle = ref<Record<string, any>>({})

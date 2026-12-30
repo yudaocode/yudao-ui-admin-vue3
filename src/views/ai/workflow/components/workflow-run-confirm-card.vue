@@ -22,8 +22,7 @@ const loading = ref(false)
 const loaded = ref(false) // 节点输入已加载成功：之前不能提交，包括没有表单字段的确认
 const loadFailed = ref(false) // 节点输入加载失败：展示重新加载
 const submitting = ref(false)
-/** 挂起时保存的输入：message 渲染后的提示、fields 表单字段、expireTime 截止时间（毫秒） */
-const inputs = ref<Record<string, any>>()
+const inputs = ref<Record<string, any>>() // 挂起时保存的输入：message 渲染后的提示、fields 表单字段、expireTime 截止时间（毫秒）
 const values = ref<Record<string, any>>({}) // 字段名 → 填写的值
 const now = ref(Date.now()) // 当前时间，每 30 秒刷新，用于剩余时间
 let timer: ReturnType<typeof setInterval> | undefined

@@ -172,7 +172,7 @@ async function open(id?: number) {
         data.products?.map((sku) => sku.skuId),
         data.products
       )
-      // 合并接口返回的全部字段（与原表单 setValues 一致：隔离接口对象）
+      // 深拷贝后回填，避免修改接口返回对象
       Object.assign(formData.value, cloneDeep(data))
     } catch (error) {
       dialogVisible.value = false

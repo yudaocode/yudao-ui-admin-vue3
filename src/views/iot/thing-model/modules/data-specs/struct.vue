@@ -17,7 +17,7 @@ const emit = defineEmits<{ 'update:modelValue': [value: any] }>()
 
 const dataSpecsList = useVModel(props, 'modelValue', emit) as Ref<any[]>
 const dialogVisible = ref(false)
-const dialogTitle = ref('新增参数')
+const title = ref('新增参数')
 const formLoading = ref(false)
 const structFormRef = ref<FormInstance>()
 const formData = ref<any>({
@@ -105,7 +105,7 @@ function resetForm() {
 }
 
 /** 校验 struct 不能为空 */
-const validateList: any = (_: any, __: any) => {
+function validateList(_: any, __: any): any {
   if (isEmpty(dataSpecsList.value)) {
     return Promise.reject(new Error('struct 不能为空'))
   }
@@ -142,7 +142,7 @@ onMounted(async () => {
   </ElFormItem>
 
   <!-- struct 表单 -->
-  <Dialog v-model="dialogVisible" :title="dialogTitle" append-to-body>
+  <Dialog v-model="dialogVisible" :title="title" append-to-body>
     <ElForm
       ref="structFormRef"
       v-loading="formLoading"

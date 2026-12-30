@@ -1,6 +1,6 @@
 <!-- 图片展示 -->
 <script setup lang="ts">
-import { ImageBarProperty } from './config'
+import type { ImageBarProperty } from './config'
 
 defineOptions({ name: 'ImageBar' })
 

@@ -1,11 +1,6 @@
 import type { PropertyAndValues, SkuListSpu } from '@/views/mall/product/spu/components'
 
-/**
- * 获得商品的规格列表 - 商品相关的公共函数
- *
- * @param spu
- * @return PropertyAndValues 规格列表
- */
+/** 根据商品 SKU 属性生成规格列表 */
 export function getPropertyList(spu: Pick<SkuListSpu, 'specType' | 'skus'>): PropertyAndValues[] {
   //  直接拿返回的 skus 属性逆向生成出 propertyList
   const properties: PropertyAndValues[] = []

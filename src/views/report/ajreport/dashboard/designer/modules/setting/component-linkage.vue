@@ -260,7 +260,7 @@ watch(
       padding: 0;
       background: #1b1e25;
 
-      /* 与原版一致：蓝色标题栏、白色标题和关闭按钮 */
+      /* 蓝色标题栏、白色标题和关闭按钮 */
       .el-dialog__header {
         padding: 16px;
         margin-right: 0;

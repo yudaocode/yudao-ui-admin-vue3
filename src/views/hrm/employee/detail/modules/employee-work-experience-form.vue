@@ -5,6 +5,7 @@ import {
   createEmployeeWorkExperience,
   updateEmployeeWorkExperience
 } from '@/api/hrm/employee/work-experience'
+import { MOBILE_REGEX } from '@/utils'
 
 defineOptions({ name: 'HrmEmployeeWorkExperienceForm' })
 
@@ -12,10 +13,11 @@ const emit = defineEmits<{
   success: []
 }>() // 定义 success 事件，用于操作成功后的回调
 
-const message = useMessage() // 消息弹窗
+const message = useMessage()
 const { t } = useI18n()
 
 const dialogVisible = ref(false) // 弹窗的是否展示
+const title = computed(() => (formData.value.id ? '修改工作经历' : '新增工作经历')) // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中
 const formData = ref<Partial<HrmEmployeeWorkExperienceRespVO>>({}) // 表单数据
 const formRules = reactive<FormRules>({
@@ -53,10 +55,9 @@ const formRules = reactive<FormRules>({
       trigger: 'change'
     }
   ],
-  witnessPhone: [{ pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号码', trigger: 'blur' }]
+  witnessPhone: [{ pattern: MOBILE_REGEX, message: '请输入正确的手机号码', trigger: 'blur' }]
 }) // 表单校验规则
 const formRef = ref<FormInstance>() // 表单 Ref
-const dialogTitle = computed(() => (formData.value.id ? '修改工作经历' : '新增工作经历')) // 弹窗的标题
 
 /** 打开弹窗 */
 function open(employeeId: number, row?: HrmEmployeeWorkExperienceRespVO) {
@@ -107,7 +108,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="680px">
+  <Dialog v-model="dialogVisible" :title="title" width="680px">
     <ElForm
       ref="formRef"
       v-loading="formLoading"

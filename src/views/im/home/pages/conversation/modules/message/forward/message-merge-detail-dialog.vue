@@ -43,8 +43,8 @@ function handleClose() {
   voicePlayer.stop()
 }
 
+/** 供父组件打开合并消息详情弹窗 */
 defineExpose({
-  /** 打开详情弹窗，传入顶层合并消息 content */
   open(content: string) {
     const payload = parseMessage<MergeMessage>(content)
     stack.value = payload ? [payload] : []

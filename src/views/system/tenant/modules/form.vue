@@ -5,6 +5,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { TenantSaveReqVO } from '@/api/system/tenant'
 
 import { createTenant, getTenant, updateTenant } from '@/api/system/tenant'
+import { MOBILE_REGEX } from '@/utils'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { TenantPackageSelect } from '@/views/system/tenant/package/components'
@@ -22,6 +23,13 @@ const formRules = reactive<FormRules<TenantSaveReqVO>>({
   name: [{ required: true, message: '租户名不能为空', trigger: 'blur' }],
   packageId: [{ required: true, message: '租户套餐不能为空', trigger: 'change' }],
   contactName: [{ required: true, message: '联系人不能为空', trigger: 'blur' }],
+  contactMobile: [
+    {
+      pattern: MOBILE_REGEX,
+      message: '联系手机格式不正确',
+      trigger: 'blur'
+    }
+  ],
   status: [{ required: true, message: '租户状态不能为空', trigger: 'blur' }],
   accountCount: [{ required: true, message: '账号额度不能为空', trigger: 'blur' }],
   expireTime: [{ required: true, message: '过期时间不能为空', trigger: 'blur' }],

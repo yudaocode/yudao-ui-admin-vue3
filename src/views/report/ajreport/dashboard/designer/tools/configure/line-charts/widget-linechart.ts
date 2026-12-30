@@ -622,7 +622,7 @@ export const widgetLinechart = {
               value: 14
             },
             {
-              // 空为自适应（原行为）；填像素宽度后多个图表的绘图区对齐，超宽的标签截断
+              // 空为自适应；填像素宽度后多个图表的绘图区对齐，超宽的标签截断
               type: 'el-input-text',
               label: '标签宽度',
               name: 'labelWidthY',

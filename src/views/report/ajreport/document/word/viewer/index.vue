@@ -1,4 +1,4 @@
-<!-- Word 报表查看器（yudao-univer 接入 Y5，布局同 Excel 报表查看器），也供匿名分享页复用 -->
+<!-- Word 报表查看器，也供匿名分享页复用 -->
 <!--
  * 传入 shareToken 时使用通用的匿名预览、导出和打印接口，携带 Aj-Share-Token，且不带登录令牌。
  * 正文是服务端按报表编码与查询参数取数、填好数据的文档快照，只读显示；浏览器不取数、不填数。
@@ -33,11 +33,10 @@ defineOptions({ name: 'AjWordViewer' })
 const IO_MODE = { SERVER: 'server', BROWSER: 'browser' } as const // 导出的处理方式
 
 const props = defineProps({
-  // 内嵌查看时填满父容器，独立查看时使用整屏高度
   embedded: {
     type: Boolean,
     default: false
-  },
+  }, // 内嵌查看时填满父容器，独立查看时使用整屏高度
   // 匿名分享访问令牌，传入时使用匿名接口
   shareToken: {
     type: String,
@@ -85,8 +84,7 @@ const rendered = shallowRef<{
   snapshot: Record<string, any>
   setParam: Record<string, Record<string, any> | null>
 } | null>(null)
-// 查询表单对应的查询参数：预览成功时取服务端返回的，首次预览失败时（仅后台）取模板保存的
-let setParamObject: Record<string, Record<string, any> | null> = {}
+let setParamObject: Record<string, Record<string, any> | null> = {} // 查询参数：预览成功取服务端返回的，首次失败取模板的
 // 点击“查询”时提交的查询参数（JSON 字符串），首次预览为空，由后端按保存的默认值取数
 let setParamText = ''
 // 打印用的隐藏 iframe 及其 PDF 地址：下次打印或离开页面时移除、释放

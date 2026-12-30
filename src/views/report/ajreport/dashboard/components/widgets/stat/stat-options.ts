@@ -1,6 +1,6 @@
 /**
  * 统计图族（瀑布、关系、箱线、K 线、日历热力、平行坐标、主题河流、极坐标柱）与旭日图共用的 ECharts 配置片段：
- * 标题、提示语、配色、边距、坐标轴。配置项名称与桑基图、矩形树图一致（见 designer/tools/configure/flowCharts/common.ts），
+ * 标题、提示语、配色、边距、坐标轴。配置项名称与桑基图、矩形树图一致（见 designer/tools/configure/flow-charts/common.ts），
  * 各组件只拼自己的 series
  */
 import echarts from '@/plugins/echarts'

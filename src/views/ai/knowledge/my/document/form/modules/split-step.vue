@@ -145,8 +145,7 @@ function getRule() {
   }
 }
 
-/** 智能分段预计调用模型次数：只解析、不调用模型；非智能分段或失败时不展示 */
-const smartEstimatedCalls = ref<number | undefined>(undefined)
+const smartEstimatedCalls = ref<number | undefined>(undefined) // 智能分段预计调用模型次数：只解析、不调用模型；非智能分段或失败时不展示
 /** 加载智能分段的预计调用次数 */
 async function loadSmartEstimate() {
   const file = currentFile.value

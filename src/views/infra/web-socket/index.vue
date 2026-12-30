@@ -61,7 +61,7 @@ const statusMeta = computed(() => {
   }
 }) // 连接状态的展示：文案、标签颜色、圆点颜色、操作提示
 
-const openedAt = ref<number>() // 连接时长、最近心跳
+const openedAt = ref<number>() // 连接建立时间，用于计算连接时长
 const lastPongAt = ref<number>() // 最近一次收到 pong 的时间
 const now = ref(Date.now()) // 当前时间，用于计算连接时长
 let timer: ReturnType<typeof setInterval> | undefined

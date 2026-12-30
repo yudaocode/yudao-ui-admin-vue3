@@ -1,5 +1,5 @@
 import type { Rect } from '@/views/mall/promotion/diy/components/magic-cube-editor/util'
-import { DiyComponent } from '@/views/mall/promotion/diy/components/diy-editor/util'
+import type { DiyComponent } from '@/views/mall/promotion/diy/components/diy-editor/util'
 
 export const NAVIGATION_BAR_SHOW_TYPES = ['always', 'scroll'] as const
 export type NavigationBarShowType = (typeof NAVIGATION_BAR_SHOW_TYPES)[number]
@@ -49,7 +49,6 @@ export interface NavigationBarCellProperty extends Rect {
   borderRadius: number // 搜索框：边框圆角半径
 }
 
-// 定义组件
 export const component = {
   id: 'NavigationBar',
   name: '顶部导航栏',
@@ -78,4 +77,4 @@ export const component = {
       previewOther: false
     }
   }
-} as DiyComponent<NavigationBarProperty>
+} as DiyComponent<NavigationBarProperty> // 顶部导航栏组件配置

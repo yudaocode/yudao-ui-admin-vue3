@@ -10,6 +10,7 @@ import type {
 import type { AiDramaProjectDetailRespVO } from '@/api/ai/creation/drama/project'
 import type { AiModelRespVO } from '@/api/ai/model'
 
+import type { DramaCanvasDocument, DramaCanvasKind, DramaCanvasNode } from './canvas'
 import { MarkerType, VueFlow, useVueFlow } from '@vue-flow/core'
 import { Background } from '@vue-flow/background'
 import { MiniMap } from '@vue-flow/minimap'
@@ -28,9 +29,6 @@ import {
   DRAMA_CANVAS_ADD_KINDS,
   DRAMA_CANVAS_ICONS,
   DRAMA_CANVAS_LABELS,
-  DramaCanvasDocument,
-  DramaCanvasKind,
-  DramaCanvasNode,
   cloneDramaCanvasNodes,
   emptyDramaCanvas,
   getDramaCanvasDownstreamKinds,
@@ -81,8 +79,7 @@ const imageModels = ref<AiModelRespVO[]>([])
 const videoModels = ref<AiModelRespVO[]>([])
 const voiceModels = ref<AiModelRespVO[]>([])
 
-/** 项目详情：执行节点时需要即时的业务数据，自行加载；父页面的轮询结果同步过来 */
-const detail = ref<AiDramaProjectDetailRespVO>(props.detail)
+const detail = ref<AiDramaProjectDetailRespVO>(props.detail) // 项目详情：执行节点时需要即时的业务数据，自行加载；父页面的轮询结果同步过来
 watch(
   () => props.detail,
   (value) => (detail.value = value)

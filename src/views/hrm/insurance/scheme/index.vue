@@ -8,7 +8,7 @@ import InsuranceSchemeForm from './modules/insurance-scheme-form.vue'
 
 defineOptions({ name: 'HrmInsuranceScheme' })
 
-const message = useMessage() // 消息弹窗
+const message = useMessage()
 
 const loading = ref(true) // 列表的加载中
 const list = ref<HrmInsuranceSchemeRespVO[]>([]) // 参保方案列表

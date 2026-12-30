@@ -5,14 +5,15 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { CrmBusinessRespVO } from '@/api/crm/business'
 import type { CrmContactRespVO } from '@/api/crm/contact'
 import type { CrmContractRespVO, CrmContractSaveReqVO } from '@/api/crm/contract'
-import type { CrmCustomerRespVO } from '@/api/crm/customer'
 
 import { getBusiness, getSimpleBusinessList } from '@/api/crm/business'
 import { getSimpleContactList } from '@/api/crm/contact'
 import { createContract, getContract, updateContract } from '@/api/crm/contract'
-import { getSimpleCustomerList } from '@/api/crm/customer'
 import { formatYuan, multiplyAmount, percentToRatio } from '@/utils'
 import { getCurrentUserId } from '@/utils/auth'
+import { BusinessSelect } from '@/views/crm/business/components'
+import { ContactSelect } from '@/views/crm/contact/components'
+import { CustomerSelect } from '@/views/crm/customer/components'
 import { UserSelect } from '@/views/system/user/components'
 
 import ContractProductForm from './product-form.vue'
@@ -57,7 +58,6 @@ const formRules = reactive<FormRules>({
   discountPercent: [{ required: true, message: '整单折扣不能为空', trigger: 'blur' }]
 })
 const formRef = ref<FormInstance>()
-const customerList = ref<CrmCustomerRespVO[]>([])
 const businessList = ref<CrmBusinessRespVO[]>([])
 const contactList = ref<CrmContactRespVO[]>([])
 const subTabsName = ref('product') // 子表 tab
@@ -105,7 +105,6 @@ async function open(id?: number) {
       formLoading.value = false
     }
   }
-  customerList.value = await getSimpleCustomerList()
   // 新增时默认负责人为当前用户
   if (!formData.value.id) {
     formData.value.ownerUserId = getCurrentUserId()
@@ -207,36 +206,23 @@ defineExpose({ open })
       <ElRow>
         <ElCol :span="8">
           <ElFormItem label="客户名称" prop="customerId">
-            <ElSelect
+            <CustomerSelect
               v-model="formData.customerId"
               placeholder="请选择客户"
               class="w-1/1"
               @change="handleCustomerChange"
-            >
-              <ElOption
-                v-for="item in customerList"
-                :key="item.id"
-                :label="item.name"
-                :value="item.id"
-              />
-            </ElSelect>
+            />
           </ElFormItem>
         </ElCol>
         <ElCol :span="8">
           <ElFormItem label="商机名称" prop="businessId">
-            <ElSelect
-              @change="handleBusinessChange"
-              :disabled="!formData.customerId"
+            <BusinessSelect
               v-model="formData.businessId"
+              :disabled="!formData.customerId"
+              :options="getBusinessOptions"
               class="w-1/1"
-            >
-              <ElOption
-                v-for="item in getBusinessOptions"
-                :key="item.id"
-                :label="item.name"
-                :value="item.id!"
-              />
-            </ElSelect>
+              @change="handleBusinessChange"
+            />
           </ElFormItem>
         </ElCol>
       </ElRow>
@@ -287,18 +273,13 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="8">
           <ElFormItem label="客户签约人" prop="signContactId">
-            <ElSelect
+            <ContactSelect
               v-model="formData.signContactId"
               :disabled="!formData.customerId"
+              :options="getContactOptions"
               class="w-1/1"
-            >
-              <ElOption
-                v-for="item in getContactOptions"
-                :key="item.id"
-                :label="item.name"
-                :value="item.id"
-              />
-            </ElSelect>
+              placeholder="请选择客户签约人"
+            />
           </ElFormItem>
         </ElCol>
         <ElCol :span="8">

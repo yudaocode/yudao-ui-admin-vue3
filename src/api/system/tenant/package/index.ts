@@ -31,6 +31,7 @@ export interface TenantPackageRespVO {
 export interface TenantPackageSimpleRespVO {
   id: number // 套餐编号
   name: string // 套餐名
+  status: number // 状态，参见 CommonStatusEnum 枚举
 }
 
 /** 查询租户套餐分页 */

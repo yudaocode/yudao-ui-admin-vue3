@@ -92,7 +92,7 @@ export const widgetHref = {
         value: 'center'
       },
       {
-        // 默认顶部，同原来：旧大屏载入时缺的项按这里的默认值补，编辑其它项保存后也仍在顶部
+        // 默认顶部：旧大屏载入时缺的项按这里的默认值补，编辑其它项保存后也仍在顶部
         type: 'el-select',
         label: '垂直对齐',
         name: 'verticalAlign',

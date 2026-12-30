@@ -220,9 +220,9 @@ defineExpose({ open })
                 <ElButton link type="primary" @click="handleDocumentForm(scope.$index)">
                   编辑
                 </ElButton>
-                <ElButton link type="danger" @click="handleDocumentRemove(scope.$index)"
-                  >删除</ElButton
-                >
+                <ElButton link type="danger" @click="handleDocumentRemove(scope.$index)">
+                  删除
+                </ElButton>
               </template>
             </ElTableColumn>
           </ElTable>

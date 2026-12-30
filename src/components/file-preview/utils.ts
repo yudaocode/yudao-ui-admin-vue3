@@ -30,7 +30,7 @@ export interface FilePreviewOptions {
 /**
  * 受限预览（不可下载，或下载需由调用方重新校验）时不渲染的格式
  *
- * 邮件（eml、msg、mbox）预览内的附件下载不受下载权限控制，受限时与原组件一样展示不支持在线预览；
+ * 邮件（eml、msg、mbox）预览内的附件下载不受下载权限控制，受限时展示不支持在线预览；
  * 可直接下载的场景（如文件管理）仍可预览邮件
  */
 export const RESTRICTED_UNSUPPORTED_EXTENSIONS: ReadonlySet<string> = new Set([

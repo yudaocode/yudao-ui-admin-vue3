@@ -9,6 +9,7 @@ defineOptions({ name: 'AiMcpSelect', inheritAttrs: false })
 const props = withDefaults(
   defineProps<{
     modelValue?: number | number[]
+    options?: Pick<AiMcpRespVO, 'id' | 'name'>[] // 父级已加载的MCP，传入后（含空数组）不再自查
     placeholder?: string
   }>(),
   {
@@ -19,7 +20,8 @@ const emit = defineEmits<{
   'update:modelValue': [value: number | number[] | undefined]
 }>()
 
-const list = ref<Pick<AiMcpRespVO, 'id' | 'name'>[]>([])
+const loadedList = ref<Pick<AiMcpRespVO, 'id' | 'name'>[]>([]) // 未传 options 时查询的MCP
+const list = computed(() => props.options ?? loadedList.value)
 const selectValue = computed({
   get: () => props.modelValue,
   set: (value) => emit('update:modelValue', value)
@@ -36,7 +38,10 @@ function format(value?: number | number[]) {
 
 /** 初始化 */
 onMounted(async () => {
-  list.value = await getSimpleMcpList()
+  if (props.options) {
+    return
+  }
+  loadedList.value = await getSimpleMcpList()
 })
 
 /** 供父组件获取选项的显示文本 */

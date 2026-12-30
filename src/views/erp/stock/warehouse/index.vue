@@ -22,6 +22,7 @@ import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { dateTimeColumnFormatter } from '@/utils/date'
+import { checkPermi } from '@/utils/permission'
 
 import WarehouseForm from './modules/form.vue'
 
@@ -222,6 +223,7 @@ onMounted(handleQuery)
             v-model="scope.row.defaultStatus"
             :active-value="true"
             :inactive-value="false"
+            :disabled="!checkPermi(['erp:warehouse:update'])"
             @change="handleDefaultStatusChange(scope.row)"
           />
         </template>

@@ -37,7 +37,7 @@ export const usePermissionStore = defineStore('permission', {
     }
   },
   actions: {
-    // 生成失败（如菜单数据异常导致 generateRoute 抛错）时返回的 Promise 拒绝，且不修改 addRouters、routers
+    /** 生成路由；失败（如菜单数据异常导致 generateRoute 抛错）时返回的 Promise 拒绝，且不修改 addRouters、routers */
     async generateRoutes(): Promise<void> {
       // 获得菜单列表，它在登录的时候，setUserInfoAction 方法中已经进行获取
       let res: AppCustomRouteRecordRaw[] = []

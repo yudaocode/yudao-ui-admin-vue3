@@ -3,13 +3,12 @@
 import type { FormInstance } from 'element-plus'
 
 import type { IotDeviceSaveReqVO } from '@/api/iot/device/device'
-import type { IotProductRespVO } from '@/api/iot/product/product'
 
 import { createDevice, getDevice, updateDevice } from '@/api/iot/device/device'
-import { getSimpleProductList } from '@/api/iot/product/product'
 import { MapDialog } from '@/components/map'
 import { ImageUpload } from '@/components/upload'
 import { DeviceGroupSelect } from '@/views/iot/device/group/components'
+import { ProductSelect } from '@/views/iot/product/product/components'
 
 defineOptions({ name: 'IoTDeviceForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -119,7 +118,7 @@ const formRules = reactive({
 })
 const formRef = ref<FormInstance>()
 const mapDialogRef = ref<InstanceType<typeof MapDialog>>()
-const products = ref<IotProductRespVO[]>([])
+const productSelectRef = ref<InstanceType<typeof ProductSelect>>()
 
 /** 打开表单 */
 async function open(id?: number) {
@@ -137,9 +136,6 @@ async function open(id?: number) {
       formLoading.value = false
     }
   }
-
-  // 加载产品选项
-  products.value = await getSimpleProductList()
 }
 
 /** 提交表单 */
@@ -185,13 +181,12 @@ function resetForm() {
 }
 
 /** 切换产品时同步设备类型 */
-function handleProductChange(productId: number) {
+function handleProductChange(productId?: number) {
   if (!productId) {
     formData.value.deviceType = undefined
     return
   }
-  const product = products.value?.find((item) => item.id === productId)
-  formData.value.deviceType = product?.deviceType
+  formData.value.deviceType = productSelectRef.value?.getProduct(productId)?.deviceType
 }
 
 /** 打开地图选择弹窗 */
@@ -227,20 +222,12 @@ defineExpose({ open })
       v-loading="formLoading"
     >
       <ElFormItem label="产品" prop="productId">
-        <ElSelect
+        <ProductSelect
+          ref="productSelectRef"
           v-model="formData.productId"
-          placeholder="请选择产品"
           :disabled="!!formData.id"
-          clearable
           @change="handleProductChange"
-        >
-          <ElOption
-            v-for="product in products"
-            :key="product.id"
-            :label="product.name"
-            :value="product.id"
-          />
-        </ElSelect>
+        />
       </ElFormItem>
       <ElFormItem label="DeviceName" prop="deviceName">
         <ElInput

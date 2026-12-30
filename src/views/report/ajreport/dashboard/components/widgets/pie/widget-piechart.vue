@@ -8,7 +8,7 @@ import ClickActionDialog from '@/views/report/ajreport/dashboard/components/core
 
 defineOptions({ name: 'WidgetPiechart' })
 
-// widgetIndex：当前组件在工作区 widgets 中的索引，作为联动源时 linkageLogic 用它取联动配置
+// widgetIndex：当前组件在工作区 widgets 中的索引，作为联动源时 linkage-logic 用它取联动配置
 const props = defineProps(widgetProps)
 const {
   styleObj,

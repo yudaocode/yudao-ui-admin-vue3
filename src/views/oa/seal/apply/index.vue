@@ -89,7 +89,6 @@ function handleProcessDetail(row: OaSealApplyRespVO) {
 /** 提交按钮操作 */
 async function handleSubmit(id: number) {
   try {
-    // 提交的二次确认
     await message.confirm('确认提交用印申请？')
   } catch {
     return
@@ -104,7 +103,6 @@ async function handleSubmit(id: number) {
 /** 撤销按钮操作 */
 async function handleCancel(id: number) {
   try {
-    // 撤销的二次确认
     await message.confirm('确认撤销用印申请？')
   } catch {
     return

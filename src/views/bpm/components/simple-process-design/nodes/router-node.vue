@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import type { SimpleFlowNode } from '../consts'
 import { BpmNodeTypeEnum } from '@/utils/constants'
 
-import { SimpleFlowNode, NODE_DEFAULT_TEXT } from '../consts'
+import { NODE_DEFAULT_TEXT } from '../consts'
 import NodeHandler from '../node-handler.vue'
 import { useNodeName2, useWatchNode, useTaskStatusClass } from '../node'
 import RouterNodeConfig from '../nodes-config/router-node-config.vue'
@@ -17,8 +18,7 @@ const props = defineProps<{
 const emits = defineEmits<{
   'update:flowNode': [node: SimpleFlowNode | undefined]
 }>()
-// 是否只读
-const readonly = inject<Boolean>('readonly')
+const readonly = inject<Boolean>('readonly') // 是否只读
 // 监控节点的变化
 const currentNode = useWatchNode(props)
 // 节点名称编辑

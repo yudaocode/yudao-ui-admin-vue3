@@ -12,7 +12,7 @@ const downloadByMimeType = (data: Blob, fileName: string, mimeType: string) => {
 }
 
 const download = {
-  // 下载文件方法
+  /** 下载文件 */
   file: (data: Blob, fileName: string, mimeType = 'application/octet-stream') => {
     downloadByMimeType(data, fileName, mimeType)
   },

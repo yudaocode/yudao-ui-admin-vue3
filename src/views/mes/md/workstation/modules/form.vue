@@ -33,7 +33,7 @@ const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = ref('')
 const formLoading = ref(false)
 const formType = ref('') // 表单的类型：create - 新增；update - 修改；detail - 详情
 const isDetail = computed(() => formType.value === 'detail')
@@ -91,7 +91,7 @@ function handleLocationChange() {
 /** 打开表单 */
 async function open(type: string, id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
+  title.value = t('action.' + type)
   formType.value = type
   resetForm()
   if (!id) {
@@ -145,7 +145,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="960px">
+  <Dialog :title="title" v-model="dialogVisible" width="960px">
     <ElForm
       ref="formRef"
       :model="formData"

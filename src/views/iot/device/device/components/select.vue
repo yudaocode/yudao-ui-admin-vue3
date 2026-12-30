@@ -8,22 +8,30 @@ defineOptions({ name: 'IotDeviceSelect' })
 
 const props = withDefaults(
   defineProps<{
+    disabled?: boolean
+    options?: IotDeviceRespVO[] // 父级已加载的设备列表，传入后（含空数组）不再按产品查询
     placeholder?: string
-    productId?: number // 所属产品编号，为空时不能选择设备
+    productId?: number // 所属产品编号，未传 options 时为空则不能选择设备
   }>(),
   {
+    disabled: false,
+    options: undefined,
     placeholder: '请选择设备'
   }
 )
-const modelValue = defineModel<number>() // 设备编号
+const modelValue = defineModel<number | number[]>() // 设备编号，多选时是数组
 
 const loading = ref(false)
-const list = ref<IotDeviceRespVO[]>([]) // 所属产品下的设备
+const loadedList = ref<IotDeviceRespVO[]>([]) // 所属产品下的设备
+const list = computed(() => props.options ?? loadedList.value)
 
 /** 加载设备列表 */
 async function getList() {
+  if (props.options !== undefined) {
+    return
+  }
   const productId = props.productId
-  list.value = []
+  loadedList.value = []
   loading.value = !!productId
   if (!productId) {
     return
@@ -32,7 +40,7 @@ async function getList() {
     const data = await getSimpleDeviceList(undefined, productId)
     // 等待期间切换或清空了产品：丢弃响应，避免选到其它产品的设备
     if (productId === props.productId) {
-      list.value = data
+      loadedList.value = data
     }
   } finally {
     if (productId === props.productId) {
@@ -47,8 +55,12 @@ function getDevice(id?: number) {
 }
 
 /** 格式化选中值 */
-function format(value?: number) {
-  return getDevice(arguments.length > 0 ? value : modelValue.value)?.deviceName ?? ''
+function format(value?: number | number[]) {
+  const ids = arguments.length > 0 ? value : modelValue.value
+  return (Array.isArray(ids) ? ids : [ids])
+    .map((id) => getDevice(id)?.deviceName)
+    .filter(Boolean)
+    .join('、')
 }
 
 /** 监听所属产品变化，重新加载设备列表 */
@@ -61,7 +73,7 @@ defineExpose({ format, getDevice })
 <template>
   <ElSelect
     v-model="modelValue"
-    :disabled="!productId"
+    :disabled="disabled || (!options && !productId)"
     :loading="loading"
     :placeholder="placeholder"
     class="w-full"

@@ -16,7 +16,7 @@ import { formatHrmDateTime, formatHrmDays, formatHrmMoney } from '@/views/hrm/ut
 
 defineOptions({ name: 'HrmAttendanceMonthDetail' })
 
-const route = useRoute() // 当前路由
+const route = useRoute()
 const loading = ref(false) // 详情的加载中
 const detail = ref<HrmAttendanceMonthDetailRespVO>() // 月度考勤详情
 const dailyStatusFilter = ref('all') // 每日考勤状态筛选

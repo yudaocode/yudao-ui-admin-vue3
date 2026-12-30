@@ -38,8 +38,7 @@ const successStoryboards = computed(() =>
     (item) => item.videoStatus === AiDramaStatusEnum.SUCCESS && item.videoUrl
   )
 ) // 视频已完成的镜头
-/** 拼接顺序：画布指定时按画布中视频节点的顺序，只含其中的镜头；否则按镜头顺序 */
-const playOrder = ref<number[]>()
+const playOrder = ref<number[]>() // 拼接顺序：画布指定时按画布中视频节点的顺序，只含其中的镜头；否则按镜头顺序
 const orderedStoryboards = computed(() =>
   playOrder.value
     ? playOrder.value

@@ -1,4 +1,4 @@
-<!-- Word 报表设计器（yudao-univer 接入 Y5，布局同 Excel 报表设计器） -->
+<!-- Word 报表设计器 -->
 <!--
  * 文档引擎是 Univer docs + yudao-univer 的 docs 增强插件，本页面只通过 UniverDoc 暴露的方法操作文档；
  * 报表内容是 Univer 文档快照（IDocumentData），单值字段写成行内 #{数据集编码.字段}，明细行配置在快照的模板元数据里，
@@ -58,8 +58,7 @@ const activeTab = ref('first') // 右侧面板当前的页签：first 基础配�
 let reportId: number | null = null
 // 报表版本号：取自详情（还没有保存过内容时也有，可能是 0，0 是合法值），改基本信息和保存设计共用；保存必须带回做乐观锁，保存成功后更新为返回的新版本号
 let wordVersion: number | null = null
-// 文档是否已按库里的内容（或新建的空文档）加载：加载失败时不允许保存，避免误保存覆盖
-const loaded = ref(false)
+const loaded = ref(false) // 文档是否已加载：加载失败时不允许保存，避免误覆盖
 // 已保存的数据集绑定是否还在恢复：恢复完成前保存会丢掉还没加回来的绑定，不允许保存
 const restoring = ref(true)
 // 正在取字段与参数的数据集数：取到之前不知道参数默认值，不允许保存

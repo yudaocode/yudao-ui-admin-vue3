@@ -42,7 +42,6 @@ const cardNodeTypes = computed(() =>
   )
 ) // 用普通节点卡片渲染的类型；循环用容器卡片单独注册
 
-/** 节点：父节点在前；循环带容器宽高，体内节点带所在循环（position 相对循环） */
 const flowNodes = computed(() =>
   sortParentNodesFirst(props.graph.nodes).map((node) => ({
     id: node.id,
@@ -56,7 +55,7 @@ const flowNodes = computed(() =>
     ...(node.type === AiWorkflowNodeTypeEnum.LOOP ? { style: getWorkflowLoopStyle(node) } : {}),
     ...(node.parentNode ? { parentNode: node.parentNode } : {})
   }))
-)
+) // 父节点在前；循环带容器宽高，体内节点的 position 相对所在循环
 
 const flowEdges = computed(() =>
   normalizeEdgeIds(props.graph.edges).map((edge) => ({

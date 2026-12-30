@@ -9,7 +9,7 @@ import type { MesMdWorkshopRespVO } from '@/api/mes/md/workstation/workshop'
 
 import { getMachineryPage } from '@/api/mes/dv/machinery'
 import { getSimpleWorkshopList } from '@/api/mes/md/workstation/workshop'
-import { DICT_TYPE } from '@/utils/constants'
+import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { dateTimeColumnFormatter } from '@/utils/date'
 
 import { MachineryTypeTree } from '../type/components'
@@ -177,7 +177,8 @@ async function open(selectedIds?: number[]) {
   preSelectedIds.value = selectedIds ?? []
 
   if (workshopList.value.length === 0) {
-    workshopList.value = await getSimpleWorkshopList()
+    // 搜索条件只展示启用的车间
+    workshopList.value = await getSimpleWorkshopList(CommonStatusEnum.ENABLE)
   }
 
   // 多选模式清空跨页缓存的勾选

@@ -78,12 +78,7 @@ export const useEmoji = () => {
     }
   })
 
-  /**
-   * 将文本中的表情替换成图片
-   *
-   * @return 替换后的文本
-   * @param content 消息内容
-   */
+  /** 将文本中的表情替换成图片 */
   const replaceEmoji = (content: string) => {
     let newData = content
     if (typeof newData !== 'object') {
@@ -104,7 +99,6 @@ export const useEmoji = () => {
 
   /**
    * 获得所有表情
-   *
    * @return 表情列表
    */
   function getEmojiList(): Emoji[] {
@@ -126,5 +120,8 @@ export const useEmoji = () => {
     return false
   }
 
-  return { replaceEmoji, getEmojiList }
+  return {
+    replaceEmoji,
+    getEmojiList
+  }
 }

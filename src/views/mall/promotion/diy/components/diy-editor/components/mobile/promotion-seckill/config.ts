@@ -1,4 +1,7 @@
-import { ComponentStyle, DiyComponent } from '@/views/mall/promotion/diy/components/diy-editor/util'
+import type {
+  ComponentStyle,
+  DiyComponent
+} from '@/views/mall/promotion/diy/components/diy-editor/util'
 
 /** 秒杀属性 */
 export interface PromotionSeckillProperty {
@@ -35,7 +38,6 @@ export interface PromotionSeckillFieldProperty {
   color: string // 颜色
 }
 
-// 定义组件
 export const component = {
   id: 'PromotionSeckill',
   name: '秒杀',
@@ -69,4 +71,4 @@ export const component = {
       marginBottom: 8
     } as ComponentStyle
   }
-} as DiyComponent<PromotionSeckillProperty>
+} as DiyComponent<PromotionSeckillProperty> // 秒杀组件配置

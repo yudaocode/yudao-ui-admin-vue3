@@ -4,7 +4,7 @@
   Props:
     multiple — true 多选（checkbox），false 单选（radio）；默认 true
   Events:
-    selected(rows: StockTakingPlanApi.MesWmStockTakingPlanRespVO[]) — 确认选择后触发，单选时数组长度为 1
+    selected(rows: MesWmStockTakingPlanRespVO[]) — 确认选择后触发，单选时数组长度为 1
   Expose:
     open(selectedIds?: number[]) — 打开弹窗，可传入已选 ID 用于预选高亮
 -->

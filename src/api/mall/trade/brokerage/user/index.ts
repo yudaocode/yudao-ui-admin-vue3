@@ -45,7 +45,7 @@ export interface BrokerageUserClearBrokerageUserReqVO {
   id: number // 用户编号
 }
 
-/** 分销用户 - 修改推广员 Request VO */
+/** 分销用户 - 更新推广资格 Request VO */
 export interface BrokerageUserUpdateBrokerageEnabledReqVO {
   id: number // 用户编号
   enabled: boolean // 推广资格

@@ -25,7 +25,7 @@ const jsonError = ref('') // 编辑中的配置 JSON 校验错误
 const isEditing = ref(false)
 const viewerConfig = computed(() =>
   config.value === undefined || config.value === '' ? {} : config.value
-) // 只读展示的配置：未设置时同原来的编辑器展示空对象
+) // 只读展示的配置：未设置时展示空对象
 
 watchEffect(() => {
   config.value = safeJsonParse(props.device.config!)

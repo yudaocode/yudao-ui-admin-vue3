@@ -1,8 +1,8 @@
 <script setup lang="ts">
+import type { SimpleFlowNode } from '../consts'
 import { dateTimeColumnFormatter, durationColumnFormatter } from '@/utils/date'
 import { DICT_TYPE } from '@/utils/constants'
 
-import { SimpleFlowNode } from '../consts'
 import { useWatchNode, useTaskStatusClass } from '../node'
 defineOptions({
   name: 'EndEventNode'
@@ -15,11 +15,10 @@ const props = defineProps({
 })
 // 监控节点变化
 const currentNode = useWatchNode(props)
-// 是否只读
-const readonly = inject<Boolean>('readonly')
+const readonly = inject<Boolean>('readonly') // 是否只读
 const processInstance = inject<Ref<any>>('processInstance', ref({}))
 // 审批信息的弹窗显示，用于只读模式
-const dialogVisible = ref(false) // 弹窗可见性
+const dialogVisible = ref(false)
 const processInstanceInfos = ref<any[]>([]) // 流程的审批信息
 
 /** 只读时查看流程信息 */

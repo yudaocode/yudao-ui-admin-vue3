@@ -1,16 +1,11 @@
 <script setup lang="ts">
 import type { FormInstance } from 'element-plus'
 
+import type { SimpleFlowNode, TriggerSetting, FormTriggerSetting } from '../consts'
 import { BpmModelFormType, BpmNodeTypeEnum, BpmTriggerTypeEnum } from '@/utils/constants'
 import { cloneDeep } from '@/utils'
 
-import {
-  SimpleFlowNode,
-  TriggerSetting,
-  TRIGGER_TYPES,
-  FormTriggerSetting,
-  DEFAULT_CONDITION_GROUP_VALUE
-} from '../consts'
+import { TRIGGER_TYPES, DEFAULT_CONDITION_GROUP_VALUE } from '../consts'
 import {
   useWatchNode,
   useDrawer,
@@ -29,7 +24,7 @@ defineOptions({
 const props = defineProps<{
   flowNode: SimpleFlowNode
 }>()
-const message = useMessage() // 消息弹窗
+const message = useMessage()
 // 抽屉配置
 const { settingVisible, closeDrawer, openDrawer } = useDrawer()
 // 当前节点
@@ -43,7 +38,6 @@ const formRules = reactive({
   type: [{ required: true, message: '触发器类型不能为空', trigger: 'change' }],
   'httpRequestSetting.url': [{ required: true, message: '请求地址不能为空', trigger: 'blur' }]
 })
-// 触发器配置表单数据
 const configForm = ref<TriggerSetting>({
   type: BpmTriggerTypeEnum.HTTP_REQUEST,
   httpRequestSetting: {
@@ -59,7 +53,7 @@ const configForm = ref<TriggerSetting>({
       deleteFields: []
     }
   ]
-})
+}) // 触发器配置表单数据
 
 const formType = inject<Ref<number>>('formType') // 表单类型
 const isCustomForm = computed(() => formType?.value === BpmModelFormType.CUSTOM) // 是否业务表单

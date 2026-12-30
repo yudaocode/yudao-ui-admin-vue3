@@ -1,15 +1,14 @@
 <!-- 写作管理列表页 -->
 <script setup lang="ts">
 import type { AiWritePageReqVO, AiWriteRespVO, AiWriteSceneParams } from '@/api/ai/creation/write'
-import type { UserSimpleRespVO } from '@/api/system/user'
 import type { FormInstance } from 'element-plus'
 
 import { deleteWrite, getWritePage } from '@/api/ai/creation/write'
-import { getSimpleUserList } from '@/api/system/user'
 import { DICT_TYPE } from '@/utils/constants'
 import { getDictLabel, getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { formatTokenCount } from '@/views/ai/utils'
+import { UserSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'AiWriteManager' })
 
@@ -27,7 +26,7 @@ const queryParams = reactive<AiWritePageReqVO>({
   createTime: undefined
 })
 const queryFormRef = ref<FormInstance>()
-const userList = ref<UserSimpleRespVO[]>([])
+const userSelectRef = ref<InstanceType<typeof UserSelect>>() // 列表的用户名称复用它已加载的选项
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -92,11 +91,7 @@ async function handleDelete(id: number) {
 }
 
 /** 初始化 */
-onMounted(async () => {
-  handleRefresh()
-  // 获得用户列表
-  userList.value = await getSimpleUserList()
-})
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -112,19 +107,13 @@ onMounted(async () => {
       label-width="68px"
     >
       <ElFormItem label="用户编号" prop="userId">
-        <ElSelect
+        <UserSelect
+          ref="userSelectRef"
           v-model="queryParams.userId"
           clearable
           placeholder="请输入用户编号"
           class="!w-240px"
-        >
-          <ElOption
-            v-for="item in userList"
-            :key="item.id"
-            :label="item.nickname"
-            :value="item.id"
-          />
-        </ElSelect>
+        />
       </ElFormItem>
       <ElFormItem label="写作类型" prop="type">
         <ElSelect
@@ -180,7 +169,7 @@ onMounted(async () => {
       <ElTableColumn label="编号" align="center" prop="id" width="120" fixed="left" />
       <ElTableColumn label="用户" align="center" prop="userId" width="180">
         <template #default="scope">
-          <span>{{ userList.find((item) => item.id === scope.row.userId)?.nickname }}</span>
+          <span>{{ userSelectRef?.format(scope.row.userId) }}</span>
         </template>
       </ElTableColumn>
       <ElTableColumn label="写作类型" align="center" prop="type">

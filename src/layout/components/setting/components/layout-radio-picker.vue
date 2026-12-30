@@ -17,7 +17,6 @@ const layout = computed(() => appStore.getLayout)
 
 type LayoutOption = { className: string; label: string; type: VbenLayoutType }
 
-// 文案随当前语言响应式更新（设置抽屉常驻，不刷新切换语言后仍需同步）
 const layouts = computed<LayoutOption[]>(() => [
   {
     className: 'sidebar-nav',
@@ -49,7 +48,7 @@ const layouts = computed<LayoutOption[]>(() => [
     label: t('setting.headerTwoColumn'),
     type: 'header-mixed-nav'
   }
-])
+]) // 文案随当前语言响应式更新（设置抽屉常驻，不刷新切换语言后仍需同步）
 </script>
 
 <template>

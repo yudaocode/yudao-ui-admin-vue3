@@ -6,14 +6,14 @@ import { dateTimeColumnFormatter } from '@/utils/date'
 defineOptions({ name: 'OaContactShareDetail' })
 
 const dialogVisible = ref(false) // 弹窗是否显示
-const dialogTitle = ref('共享接收人') // 弹窗标题
+const title = ref('共享接收人') // 弹窗标题
 const loading = ref(false) // 共享明细加载中
 const detailData = ref<OaContactRespVO>() // 联系人共享明细
 
 /** 打开共享接收人明细 */
 async function open(id: number, name: string) {
   dialogVisible.value = true
-  dialogTitle.value = name + ' · 共享接收人'
+  title.value = name + ' · 共享接收人'
   detailData.value = undefined
   loading.value = true
   try {
@@ -28,7 +28,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="760px">
+  <Dialog v-model="dialogVisible" :title="title" width="760px">
     <ElTable :data="detailData?.shares || []" v-loading="loading" border>
       <ElTableColumn label="共享接收人" min-width="160">
         <template #default="shareScope">

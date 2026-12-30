@@ -154,8 +154,7 @@ const options = ref<any>({
   ]
 })
 
-// 静态数据的三个系列（两柱一线）：动态数据会整体换掉 series，切回静态时换回这一组再填数据
-const staticSeries = options.value.series
+const staticSeries = options.value.series // 静态数据的三个系列（两柱一线），从动态切回静态时换回
 
 /** 修改图表 options 属性 */
 function editorOptions() {

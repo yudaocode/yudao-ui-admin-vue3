@@ -20,10 +20,9 @@ const emit = defineEmits<{
   success: []
 }>()
 
-const { t } = useI18n()
 const message = useMessage()
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}会议室预定`)
 const formLoading = ref(false)
 const formData = ref<OaMeetingRoomBookingSaveReqVO & { roomName?: string; roomLocation?: string }>({
   attendeeUserIds: [],
@@ -59,7 +58,6 @@ const roomSelectRef = ref<InstanceType<typeof OaMeetingRoomSelectDialog>>()
 /** 打开弹窗 */
 async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t(id ? 'action.update' : 'action.create')
   resetForm()
   formLoading.value = true
   try {
@@ -120,7 +118,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="1000px">
+  <Dialog v-model="dialogVisible" :title="title" width="1000px">
     <ElForm
       ref="formRef"
       v-loading="formLoading"

@@ -104,9 +104,9 @@ watch([() => props.currentNodeKey, () => props.treeData], () => {
             trigger="click"
             @command="emit('node-action', data, $event as string)"
           >
-            <ElButton class="!h-24px !w-24px opacity-0 group-hover:opacity-100" link @click.stop
-              ><Icon icon="ep:more-filled"
-            /></ElButton>
+            <ElButton class="!h-24px !w-24px opacity-0 group-hover:opacity-100" link @click.stop>
+              <Icon icon="ep:more-filled" />
+            </ElButton>
             <template #dropdown>
               <ElDropdownMenu>
                 <ElDropdownItem
@@ -127,8 +127,9 @@ watch([() => props.currentNodeKey, () => props.treeData], () => {
                   v-if="data.kind === 'folder' && canEditKnowledgeContent(data.currentUserLevel)"
                   v-hasPermi="['pms:kb:library:update']"
                   command="upload"
-                  >上传文件</ElDropdownItem
                 >
+                  上传文件
+                </ElDropdownItem>
                 <ElDropdownItem
                   v-if="canEditKnowledgeContent(data.currentUserLevel)"
                   v-hasPermi="['pms:kb:library:update']"

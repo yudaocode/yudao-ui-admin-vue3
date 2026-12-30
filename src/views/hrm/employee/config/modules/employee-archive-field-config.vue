@@ -7,7 +7,7 @@ import {
 
 defineOptions({ name: 'HrmEmployeeArchiveFieldConfig' })
 
-const message = useMessage() // 消息弹窗
+const message = useMessage()
 const { t } = useI18n()
 const loading = ref(true) // 列表的加载中
 const list = ref<HrmEmployeeFieldConfigRespVO[]>([]) // 列表的数据

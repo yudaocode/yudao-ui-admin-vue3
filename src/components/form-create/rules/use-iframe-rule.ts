@@ -1,9 +1,7 @@
 import { generateUUID } from '@/utils'
 import { localeProps, makeRequiredRule } from '@/components/form-create/helpers'
 
-/**
- * iframe 组件规则
- */
+/** iframe 组件规则 */
 export const useIframeRule = () => {
   const label = '网页 iframe'
   const name = 'IframeComponent'

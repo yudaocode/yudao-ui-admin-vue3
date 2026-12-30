@@ -142,5 +142,13 @@ export function useDramaAutoSave(options: DramaAutoSaveOptions) {
 
   onBeforeUnmount(cancel)
 
-  return { enabled, paused, running, cancel, reset, resume, flush }
+  return {
+    enabled,
+    paused,
+    running,
+    cancel,
+    reset,
+    resume,
+    flush
+  }
 }

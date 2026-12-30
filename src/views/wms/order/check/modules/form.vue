@@ -18,8 +18,8 @@ import {
   getCheckOrder,
   updateCheckOrder
 } from '@/api/wms/order/check'
-import { ItemSkuSelect } from '@/views/wms/md/item/sku/components'
-import { WarehouseSelect } from '@/views/wms/md/warehouse/components'
+import { WmsItemSkuSelect } from '@/views/wms/md/item/sku/components'
+import { WmsWarehouseSelect } from '@/views/wms/md/warehouse/components'
 import { formatYuan } from '@/utils'
 import { OrderStatusEnum, OrderUpdateStatusList } from '@/utils/constants'
 import {
@@ -71,7 +71,7 @@ const formRules = reactive<FormRules>({
   warehouseId: [{ required: true, message: '仓库不能为空', trigger: 'change' }]
 })
 const formRef = ref<FormInstance>()
-const skuSelectRef = ref<InstanceType<typeof ItemSkuSelect>>()
+const skuSelectRef = ref<InstanceType<typeof WmsItemSkuSelect>>()
 const warehouseFormRef = ref<FormInstance>()
 const warehouseFormData = reactive({
   warehouseId: undefined as number | undefined,
@@ -514,7 +514,10 @@ defineExpose({ open })
       label-width="80px"
     >
       <ElFormItem label="仓库" prop="warehouseId">
-        <WarehouseSelect v-model="warehouseFormData.warehouseId" @change="handleWarehouseSelect" />
+        <WmsWarehouseSelect
+          v-model="warehouseFormData.warehouseId"
+          @change="handleWarehouseSelect"
+        />
       </ElFormItem>
     </ElForm>
     <template #footer>
@@ -539,7 +542,7 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="8">
           <ElFormItem label="仓库" prop="warehouseId">
-            <WarehouseSelect v-model="formData.warehouseId" disabled />
+            <WmsWarehouseSelect v-model="formData.warehouseId" disabled />
           </ElFormItem>
         </ElCol>
         <ElCol :span="8">
@@ -681,7 +684,7 @@ defineExpose({ open })
           </template>
         </ElTableColumn>
       </ElTable>
-      <ItemSkuSelect ref="skuSelectRef" @change="handleSelectSku" />
+      <WmsItemSkuSelect ref="skuSelectRef" @change="handleSelectSku" />
     </ElForm>
     <template #footer>
       <div class="flex items-center justify-between">

@@ -26,7 +26,6 @@ export const useShortcuts = (ctx: {
   let pointerDown = false // 鼠标按着（拖动、缩放组件或框选中）
   let lastZoom = 0 // 滚轮缩放节流
 
-  /** 改动画布的动作：按住鼠标时不执行 */
   const EDIT_ACTIONS = new Set<ShortcutAction>([
     'undo',
     'redo',
@@ -34,7 +33,7 @@ export const useShortcuts = (ctx: {
     'delete',
     'lock',
     'unlock'
-  ])
+  ]) // 改动画布的动作：按住鼠标时不执行
 
   /**
    * 焦点是否在画布上（页面主体、画布区内、或选中组件后的隐藏输入框）：空格只在这时用于拖动画布，
@@ -172,5 +171,9 @@ export const useShortcuts = (ctx: {
     boundContainer = undefined
   })
 
-  return { mac, spaceHeld, panning }
+  return {
+    mac,
+    spaceHeld,
+    panning
+  }
 }

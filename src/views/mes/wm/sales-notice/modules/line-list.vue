@@ -66,7 +66,7 @@ async function handleDelete(id: number) {
 }
 
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = ref('')
 const formLoading = ref(false)
 const lineFormType = ref('')
 const formData = ref<Partial<MesWmSalesNoticeLineRespVO>>({
@@ -87,7 +87,7 @@ const formRef = ref<FormInstance>()
 /** 新增或编辑发货通知行 */
 async function handleForm(type: string, id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = type === 'create' ? '添加发货通知单行' : '修改发货通知单行'
+  title.value = type === 'create' ? '添加发货通知单行' : '修改发货通知单行'
   lineFormType.value = type
   resetForm()
   if (id) {
@@ -198,7 +198,7 @@ onMounted(handleRefresh)
   </div>
 
   <!-- 添加/编辑行弹窗 -->
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="960px">
+  <Dialog :title="title" v-model="dialogVisible" width="960px">
     <ElForm
       ref="formRef"
       :model="formData"

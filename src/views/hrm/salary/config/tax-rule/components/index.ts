@@ -1,1 +1,1 @@
-export { default as SalaryTaxRuleSelect } from './salary-tax-rule-select.vue'
+export { default as SalaryTaxRuleSelect } from './select.vue'

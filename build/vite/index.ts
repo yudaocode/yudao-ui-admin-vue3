@@ -1,4 +1,7 @@
+import type { PluginOption } from 'vite'
+
 import { resolve } from 'path'
+
 import Vue from '@vitejs/plugin-vue'
 import VueJsx from '@vitejs/plugin-vue-jsx'
 import VueI18nPlugin from '@intlify/unplugin-vue-i18n/vite'
@@ -11,7 +14,7 @@ import viteCompression from 'vite-plugin-compression'
 import { createSvgIconsPlugin } from 'vite-plugin-svg-icons-ng'
 import UnoCSS from 'unocss/vite'
 import { visualizer } from 'rollup-plugin-visualizer'
-import type { PluginOption } from 'vite'
+
 import { createOfflineIconsPlugin } from './offlineIcons'
 import { createElementPlusStylePlugin, isAllElementPlusStyle } from './elementPlusStyle'
 import { createUrlCopyPlugin } from './urlCopy'
@@ -28,7 +31,7 @@ export function createVitePlugins(isBuild = false, env: Record<string, string> =
     .map((item) => item.trim())
     .filter((item) => item === 'gzip' || item === 'brotli')
 
-  // 路径查找
+  /** 路径查找 */
   function pathResolve(dir: string) {
     return resolve(root, '.', dir)
   }

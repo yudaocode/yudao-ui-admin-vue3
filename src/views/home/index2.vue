@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { AnalysisTotalTypes } from './types'
 
-import { EChartsOption } from 'echarts'
+import type { EChartsOption } from 'echarts'
 
 import { cloneDeep, set } from '@/utils'
 import { useDesign } from '@/hooks/web/useDesign'

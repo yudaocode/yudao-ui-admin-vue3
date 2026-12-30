@@ -28,7 +28,7 @@ const emit = defineEmits<{ success: [] }>()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const dialogTitle = computed(() => {
+const title = computed(() => {
   const titles: Record<string, string> = {
     create: '新增物料/产品',
     update: '编辑物料/产品',
@@ -148,7 +148,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="1000px">
+  <Dialog :title="title" v-model="dialogVisible" width="1000px">
     <ElForm
       ref="formRef"
       :model="formData"

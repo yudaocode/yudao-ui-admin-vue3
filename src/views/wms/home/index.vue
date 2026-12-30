@@ -1,7 +1,7 @@
 <!-- WMS 首页 -->
 <script lang="ts" setup>
 import { formatDateTime } from '@/utils/date'
-import { WarehouseSelect } from '@/views/wms/md/warehouse/components'
+import { WmsWarehouseSelect } from '@/views/wms/md/warehouse/components'
 
 import WmsHomeInventoryCharts from './modules/wms-home-inventory-charts.vue'
 import WmsHomeOrderSummaryCards from './modules/wms-home-order-summary-cards.vue'
@@ -52,7 +52,7 @@ onMounted(handleRefresh)
           <div class="text-13px text-[var(--el-text-color-secondary)]">单据工作台 / 库存概览</div>
         </div>
         <div class="flex flex-wrap items-center gap-8px lt-sm:w-full">
-          <WarehouseSelect
+          <WmsWarehouseSelect
             v-model="warehouseId"
             class="!w-220px"
             placeholder="全部仓库"

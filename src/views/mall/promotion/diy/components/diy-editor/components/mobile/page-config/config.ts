@@ -1,4 +1,4 @@
-import { DiyComponent } from '@/views/mall/promotion/diy/components/diy-editor/util'
+import type { DiyComponent } from '@/views/mall/promotion/diy/components/diy-editor/util'
 
 /** 页面设置属性 */
 export interface PageConfigProperty {
@@ -7,7 +7,6 @@ export interface PageConfigProperty {
   backgroundImage: string // 页面背景图片
 }
 
-// 定义页面组件
 export const component = {
   id: 'PageConfig',
   name: '页面设置',
@@ -17,4 +16,4 @@ export const component = {
     backgroundColor: '#f5f5f5',
     backgroundImage: ''
   }
-} as DiyComponent<PageConfigProperty>
+} as DiyComponent<PageConfigProperty> // 页面设置组件配置

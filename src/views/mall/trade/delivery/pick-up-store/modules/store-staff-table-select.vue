@@ -19,7 +19,7 @@ const isIndeterminate = ref(false) // 全选框是否处于中间状态：不是
 const checkedUsers = ref<UserRespVO[]>([])
 const checkedStatus = ref<Record<string, boolean>>({}) // 选中状态：key 为用户编号，value 为是否选中
 
-const dialogTitle = '选择店员'
+const title = '选择店员'
 const dialogVisible = ref(false)
 const loading = ref(true)
 const total = ref(0)
@@ -84,12 +84,7 @@ function handleCheckAll(checked: boolean) {
   list.value.forEach((user) => handleCheckOne(checked, user, false))
 }
 
-/**
- * 选中一行
- * @param checked 是否选中
- * @param user 用户
- * @param isCalcCheckAll 是否计算全选
- */
+/** 选中一行 */
 function handleCheckOne(checked: boolean, user: UserRespVO, isCalcCheckAll: boolean) {
   if (checked) {
     checkedUsers.value.push(user)
@@ -134,7 +129,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="60%">
+  <Dialog :title="title" v-model="dialogVisible" width="60%">
     <ElRow :gutter="20">
       <!-- 左侧部门树 -->
       <ElCol :span="4" :xs="24">

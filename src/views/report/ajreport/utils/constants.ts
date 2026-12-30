@@ -109,10 +109,30 @@ export const AJ_DASHBOARD_FIT_OPTIONS: {
   name: string
   tip: string
 }[] = [
-  { code: 1, query: 'contain', name: '等比居中', tip: '宽高同比缩放，整屏完整显示在窗口内' },
-  { code: 2, query: 'width', name: '定宽滚动', tip: '按窗口宽度缩放，高度超出时上下滚动' },
-  { code: 3, query: 'height', name: '定高滚动', tip: '按窗口高度缩放，宽度超出时左右滚动' },
-  { code: 4, query: 'fill', name: '拉伸铺满', tip: '宽、高分别铺满窗口，可能拉伸' },
+  {
+    code: 1,
+    query: 'contain',
+    name: '等比居中',
+    tip: '宽高同比缩放，整屏完整显示在窗口内'
+  },
+  {
+    code: 2,
+    query: 'width',
+    name: '定宽滚动',
+    tip: '按窗口宽度缩放，高度超出时上下滚动'
+  },
+  {
+    code: 3,
+    query: 'height',
+    name: '定高滚动',
+    tip: '按窗口高度缩放，宽度超出时左右滚动'
+  },
+  {
+    code: 4,
+    query: 'fill',
+    name: '拉伸铺满',
+    tip: '宽、高分别铺满窗口，可能拉伸'
+  },
   {
     code: 5,
     query: 'fluid',

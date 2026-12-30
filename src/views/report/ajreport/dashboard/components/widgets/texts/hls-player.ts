@@ -41,7 +41,7 @@ export const mountHlsPlayer = async (
   host.appendChild(video)
   const player = videojs(video, {
     controls: true,
-    autoplay: options.autoplay ? 'muted' : false, // 浏览器只允许静音自动播放，同原来的视频组件
+    autoplay: options.autoplay ? 'muted' : false, // 浏览器只允许静音自动播放
     loop: !!options.loop,
     muted: !!options.autoplay,
     liveui: true,

@@ -1,8 +1,7 @@
 <!--
  * 数字翻牌器：显示一个数值，数值变化时变化的那几位做一次翻牌动画（CSS 3D 旋转，首次显示不翻）。
- * 参考竞品 DataReport 的 FlipNumber（数值变化触发翻牌，千分位和前后缀），按 AJ 现有组件结构自行实现：
  * 静态数据为一个数值；动态数据沿用文本组件的取数约定（chartType widget-text，字段用途「文本数字」），取第一行。
- * 格式化见 flipNumber.ts：支持小数位数、千分位、前后缀；空值、非数字显示 --
+ * 格式化见 flip-number.ts：支持小数位数、千分位、前后缀；空值、非数字显示 --
  !-->
 <script lang="ts" setup>
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/use-widget'
@@ -25,10 +24,9 @@ const ALIGN_MAP: Record<string, string> = {
 
 const dynamicValue = ref<unknown>(null) // 动态数据最近一次取到的值；只在数据类型为动态数据时显示
 
-/** 当前显示的原始值（未格式化）：按当前数据类型取静态数值或动态取数结果，切到静态后动态回调写入的值不显示 */
 const displayValue = computed(() =>
   optionsData.value.dataType === 'dynamicData' ? dynamicValue.value : optionsData.value.staticData
-)
+) // 当前显示的原始值（未格式化）：按当前数据类型取静态数值或动态取数结果，切到静态后动态回调写入的值不显示
 
 const text = computed(() =>
   formatFlipNumber(displayValue.value, {
@@ -71,7 +69,6 @@ watch([displayValue, text], ([value, next], [prevValue, prev]) => {
   flipKeys.value = keys
 })
 
-/** 外层：useWidget 的容器样式（预览时绝对定位），再加字号、颜色、对齐 */
 const boxStyle = computed(() => {
   const setup = optionsSetup.value
   return {
@@ -81,7 +78,7 @@ const boxStyle = computed(() => {
     fontWeight: setup.fontWeight,
     justifyContent: ALIGN_MAP[setup.textAlign] || 'center'
   }
-})
+}) // 外层样式：在 useWidget 容器样式（预览时绝对定位）上叠加字号、颜色、对齐
 
 const cardStyle = computed(() => ({ background: optionsSetup.value.cardBackground })) // 每张牌的背景
 

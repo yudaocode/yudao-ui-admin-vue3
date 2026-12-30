@@ -3,6 +3,7 @@
 import type { MesMdItemTypeRespVO } from '@/api/mes/md/item/type'
 
 import { getSimpleItemTypeList } from '@/api/mes/md/item/type'
+import { buildStatusOptions } from '@/utils/format'
 import { defaultProps, handleTree } from '@/utils/tree'
 
 defineOptions({ name: 'MdItemTypeSelect', inheritAttrs: false })
@@ -76,7 +77,7 @@ watch(
 /** 初始化 */
 onMounted(async () => {
   allList.value = await getSimpleItemTypeList()
-  treeData.value = markParentsDisabled(handleTree(allList.value))
+  treeData.value = markParentsDisabled(handleTree(buildStatusOptions(allList.value)))
   // 列表加载完成后，回显 selectedItem
   if (props.modelValue != null) {
     selectedItem.value = allList.value.find((o) => o.id === props.modelValue)

@@ -5,6 +5,7 @@ import type { PostSimpleRespVO } from '@/api/system/post'
 import type { UserSimpleRespVO } from '@/api/system/user'
 import type { BpmUserGroupRespVO } from '@/api/bpm/user-group'
 
+import type { SimpleFlowNode } from './consts'
 import { getForm } from '@/api/bpm/form'
 import { handleTree } from '@/utils/tree'
 import { getSimpleRoleList } from '@/api/system/role'
@@ -12,10 +13,11 @@ import { getSimpleDeptList } from '@/api/system/dept'
 import { getSimplePostList } from '@/api/system/post'
 import { getSimpleUserList } from '@/api/system/user'
 import { getSimpleUserGroupList } from '@/api/bpm/user-group'
+import { buildStatusOptions } from '@/utils/format'
 import { BpmModelFormType, BpmNodeIdEnum, BpmNodeTypeEnum } from '@/utils/constants'
 
 import SimpleProcessModel from './simple-process-model.vue'
-import { SimpleFlowNode, NODE_DEFAULT_TEXT } from './consts'
+import { NODE_DEFAULT_TEXT } from './consts'
 
 defineOptions({
   name: 'SimpleProcessDesigner'
@@ -141,14 +143,14 @@ onMounted(async () => {
     // 获得角色列表
     roleOptions.value = await getSimpleRoleList()
     // 获得岗位列表
-    postOptions.value = await getSimplePostList()
+    postOptions.value = buildStatusOptions(await getSimplePostList())
     // 获得用户列表
     userOptions.value = await getSimpleUserList()
     // 获得部门列表
     deptOptions.value = await getSimpleDeptList()
     deptTreeOptions.value = handleTree(deptOptions.value, 'id')
     // 获取用户组列表
-    userGroupOptions.value = await getSimpleUserGroupList()
+    userGroupOptions.value = buildStatusOptions(await getSimpleUserGroupList())
     // 加载流程数据
     if (processData.value) {
       processNodeTree.value = processData?.value

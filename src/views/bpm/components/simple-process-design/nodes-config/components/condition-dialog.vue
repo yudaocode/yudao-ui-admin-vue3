@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import type { ConditionGroup } from '../../consts'
 import { BpmSimpleModeConditionTypeEnum } from '@/utils/constants'
 import { cloneDeep } from '@/utils'
 
-import { ConditionGroup, DEFAULT_CONDITION_GROUP_VALUE } from '../../consts'
+import { DEFAULT_CONDITION_GROUP_VALUE } from '../../consts'
 import Condition from './condition.vue'
 defineOptions({
   name: 'ConditionDialog'
@@ -20,7 +21,7 @@ const condition = ref<{
 const emit = defineEmits<{
   updateCondition: [condition: object]
 }>()
-const message = useMessage() // 消息弹窗
+const message = useMessage()
 const dialogVisible = ref(false) // 弹窗的是否展示
 const conditionRef = ref<InstanceType<typeof Condition>>() // 条件表单 Ref
 

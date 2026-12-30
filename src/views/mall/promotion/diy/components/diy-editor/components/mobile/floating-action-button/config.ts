@@ -1,4 +1,4 @@
-import { DiyComponent } from '@/views/mall/promotion/diy/components/diy-editor/util'
+import type { DiyComponent } from '@/views/mall/promotion/diy/components/diy-editor/util'
 
 /** 悬浮按钮属性 */
 export interface FloatingActionButtonProperty {
@@ -15,7 +15,6 @@ export interface FloatingActionButtonItemProperty {
   textColor: string // 文字颜色
 }
 
-// 定义组件
 export const component = {
   id: 'FloatingActionButton',
   name: '悬浮按钮',
@@ -26,4 +25,4 @@ export const component = {
     showText: true,
     list: [{ textColor: '#fff' }]
   }
-} as DiyComponent<FloatingActionButtonProperty>
+} as DiyComponent<FloatingActionButtonProperty> // 悬浮按钮组件配置

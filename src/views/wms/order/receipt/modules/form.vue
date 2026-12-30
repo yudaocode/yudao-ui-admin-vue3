@@ -15,9 +15,9 @@ import {
 } from '@/api/wms/order/receipt'
 import { DICT_TYPE, OrderStatusEnum, OrderUpdateStatusList } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { ItemSkuSelect } from '@/views/wms/md/item/sku/components'
-import { MerchantSelect } from '@/views/wms/md/merchant/components'
-import { WarehouseSelect } from '@/views/wms/md/warehouse/components'
+import { WmsItemSkuSelect } from '@/views/wms/md/item/sku/components'
+import { WmsMerchantSelect } from '@/views/wms/md/merchant/components'
+import { WmsWarehouseSelect } from '@/views/wms/md/warehouse/components'
 import {
   dividePrice,
   formatSumPrice,
@@ -60,7 +60,7 @@ const formRules = reactive<FormRules>({
   warehouseId: [{ required: true, message: '仓库不能为空', trigger: 'change' }]
 })
 const formRef = ref<FormInstance>()
-const skuSelectRef = ref<InstanceType<typeof ItemSkuSelect>>()
+const skuSelectRef = ref<InstanceType<typeof WmsItemSkuSelect>>()
 
 const isPrepareOrder = computed(
   () =>
@@ -365,7 +365,7 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="8">
           <ElFormItem label="仓库" prop="warehouseId">
-            <WarehouseSelect v-model="formData.warehouseId" />
+            <WmsWarehouseSelect v-model="formData.warehouseId" />
           </ElFormItem>
         </ElCol>
         <ElCol :span="8">
@@ -381,7 +381,7 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="8">
           <ElFormItem label="供应商" prop="merchantId">
-            <MerchantSelect v-model="formData.merchantId" placeholder="请选择供应商" supplier />
+            <WmsMerchantSelect v-model="formData.merchantId" placeholder="请选择供应商" supplier />
           </ElFormItem>
         </ElCol>
         <ElCol :span="8">
@@ -486,7 +486,7 @@ defineExpose({ open })
           </template>
         </ElTableColumn>
       </ElTable>
-      <ItemSkuSelect ref="skuSelectRef" @change="handleSelectSku" />
+      <WmsItemSkuSelect ref="skuSelectRef" @change="handleSelectSku" />
     </ElForm>
     <template #footer>
       <div class="flex items-center justify-between">

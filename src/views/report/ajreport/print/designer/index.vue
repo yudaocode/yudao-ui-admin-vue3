@@ -35,8 +35,7 @@ import { collectPrintDataSetFields, PRINT_DATA_SET_ROWS_FIELD } from '../runtime
 defineOptions({ name: 'ReportAjPrintDesigner' })
 
 const DESIGN_PERMISSION = AJ_PERMISSION.PRINT.design
-/** 未保存的数据集试查走数据集测试预览：要能读取定义（查询），并能测试预览（新增或修改） */
-const DATA_SET_QUERY_PERMISSION = AJ_DATA_SET_PERMISSION.QUERY
+const DATA_SET_QUERY_PERMISSION = AJ_DATA_SET_PERMISSION.QUERY // 试查未保存的数据集：读取定义所需的权限
 const DATA_SET_TEST_PERMISSIONS = [AJ_DATA_SET_PERMISSION.CREATE, AJ_DATA_SET_PERMISSION.UPDATE]
 
 const route = useRoute()
@@ -108,11 +107,10 @@ const tryRows = ref<Record<string, any>[] | null>(null) // 试查结果；null �
 // 当前数据集的请求（字段与参数、试查）：切换数据集时中止，上一次还没返回的请求返回后丢弃
 let dataSetAbort = new AbortController()
 
-/** 已保存、但不在可选列表里的关联（停用或不可选）：不重新选择就保留，保存时原样带回 */
 const unavailableSetCode = computed(() => {
   const saved = template.value?.setCode
   return saved && !dataSetOptions.value.some((item) => item.code === saved) ? saved : ''
-})
+}) // 已保存、但不在可选列表里的关联（停用或不可选）：不重新选择就保留，保存时原样带回
 const isSavedDataSet = computed(() => !!setCode.value && setCode.value === template.value?.setCode) // 当前选择与库里保存的关联一致：试查走模板取数接口
 const dataSetTitle = computed(() =>
   dataSetMeta.value ? `${dataSetMeta.value.name}（${setCode.value}）` : setCode.value
@@ -264,7 +262,6 @@ async function handleTry() {
   }
 }
 
-/** 字段分组：数据集在前；明细数组（表格）在前，其余字段按 a.b 路径 */
 const fieldGroups = computed<FieldGroup[]>(() => {
   const groups: FieldGroup[] = []
   if (setCode.value) {
@@ -299,7 +296,7 @@ const fieldGroups = computed<FieldGroup[]>(() => {
     ]
   })
   return groups
-})
+}) // 字段分组：数据集在前；明细数组（表格）在前，其余字段按 a.b 路径
 
 const fieldOptions = computed(() =>
   uniqueByField(
@@ -344,7 +341,10 @@ function fieldPayload(field: { label: string; value: string }) {
   }
   // 情况二：其余字段，生成绑定字段的文本
   const title = field.label.split('（')[0]
-  return { type: 'text' as DesignElementType, options: { title, field: field.value, width: 160 } }
+  return {
+    type: 'text' as DesignElementType,
+    options: { title, field: field.value, width: 160 }
+  }
 }
 
 /** 点击字段与拖入画布使用同一份元素类型与属性 */

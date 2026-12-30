@@ -13,9 +13,10 @@ import {
   getSmsTemplatePage
 } from '@/api/system/sms/template'
 import { DICT_TYPE } from '@/utils/constants'
-import { getDictLabel, getIntDictOptions } from '@/utils/dict'
+import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { dateTimeColumnFormatter } from '@/utils/date'
+import { SmsChannelSelect } from '@/views/system/sms/channel/components'
 
 import SmsTemplateForm from './modules/form.vue'
 import SmsTemplateSendForm from './modules/send-form.vue'
@@ -199,22 +200,13 @@ onMounted(async () => {
         />
       </ElFormItem>
       <ElFormItem label="短信渠道" prop="channelId">
-        <ElSelect
+        <SmsChannelSelect
           v-model="queryParams.channelId"
+          :options="channelList"
           placeholder="请选择短信渠道"
           clearable
           class="!w-240px"
-        >
-          <ElOption
-            v-for="channel in channelList"
-            :key="channel.id"
-            :value="channel.id"
-            :label="
-              channel.signature +
-              `【 ${getDictLabel(DICT_TYPE.SYSTEM_SMS_CHANNEL_CODE, channel.code)}】`
-            "
-          />
-        </ElSelect>
+        />
       </ElFormItem>
       <ElFormItem label="创建时间" prop="createTime">
         <ElDatePicker

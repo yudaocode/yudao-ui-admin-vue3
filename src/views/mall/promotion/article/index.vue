@@ -2,17 +2,16 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 
-import type { ProductSpuSimpleRespVO } from '@/api/mall/product/spu'
 import type { ArticlePageReqVO, ArticleRespVO } from '@/api/mall/promotion/article'
 import type { ArticleCategorySimpleRespVO } from '@/api/mall/promotion/article-category'
 
-import { getSimpleSpuList } from '@/api/mall/product/spu'
 import { deleteArticle, getArticlePage } from '@/api/mall/promotion/article'
 import { getSimpleArticleCategoryList } from '@/api/mall/promotion/article-category'
 import { createImageViewer } from '@/components/image-viewer'
-import { DICT_TYPE } from '@/utils/constants'
+import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
+import { ArticleCategorySelect } from '@/views/mall/promotion/article/category/components'
 
 import ArticleForm from './modules/form.vue'
 
@@ -34,7 +33,9 @@ const queryParams = reactive<ArticlePageReqVO>({
 })
 const queryFormRef = ref<FormInstance>()
 const categoryList = ref<ArticleCategorySimpleRespVO[]>([])
-const spuList = ref<ProductSpuSimpleRespVO[]>([])
+const enabledCategoryList = computed(() =>
+  categoryList.value.filter((category) => category.status === CommonStatusEnum.ENABLE)
+) // 搜索栏只展示启用的分类
 const formRef = ref<InstanceType<typeof ArticleForm>>()
 
 /** 刷新列表 */
@@ -90,9 +91,8 @@ function imagePreview(imgUrl: string) {
 /** 初始化 */
 onMounted(async () => {
   await handleRefresh()
-  // 加载文章分类和商品精简列表
+  // 加载文章分类精简列表
   categoryList.value = await getSimpleArticleCategoryList()
-  spuList.value = await getSimpleSpuList()
 })
 </script>
 
@@ -109,19 +109,13 @@ onMounted(async () => {
       label-width="80px"
     >
       <ElFormItem label="文章分类" prop="categoryId">
-        <ElSelect
+        <ArticleCategorySelect
           v-model="queryParams.categoryId"
+          :options="enabledCategoryList"
           class="!w-240px"
           placeholder="全部"
           @keyup.enter="handleQuery"
-        >
-          <ElOption
-            v-for="item in categoryList"
-            :key="item.id"
-            :label="item.name"
-            :value="item.id"
-          />
-        </ElSelect>
+        />
       </ElFormItem>
       <ElFormItem label="文章标题" prop="title">
         <ElInput

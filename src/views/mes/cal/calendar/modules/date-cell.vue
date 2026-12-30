@@ -44,7 +44,12 @@ const lunarInfo = computed(() => {
       lunarText: lunarMonthName + lunarDayName // 兜底：显示农历月日，如 正月初一
     }
   } catch {
-    return { solarFestival: null, lunarFestival: null, termName: null, lunarText: '' }
+    return {
+      solarFestival: null,
+      lunarFestival: null,
+      termName: null,
+      lunarText: ''
+    }
   }
 }) // 解析当天的农历、节气、节日信息
 

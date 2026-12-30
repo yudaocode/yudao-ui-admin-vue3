@@ -19,7 +19,7 @@ const emit = defineEmits<{ submitted: [] }>()
 
 const message = useMessage()
 
-const NEGATIVE_PROMPT_MAX = 2000 // 与 AiImageDrawReqVO.negativePrompt 上限一致
+const NEGATIVE_PROMPT_MAX = 2000 // 反向提示词的最大长度
 
 /** 表单的初始值：取模型能力的第一项、高级参数的默认值 */
 function buildInitialFormData() {

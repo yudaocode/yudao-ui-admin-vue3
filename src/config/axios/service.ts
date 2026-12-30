@@ -1,4 +1,5 @@
-import axios, { AxiosError, AxiosInstance, AxiosResponse, InternalAxiosRequestConfig } from 'axios'
+import type { AxiosError, AxiosInstance, AxiosResponse, InternalAxiosRequestConfig } from 'axios'
+import axios from 'axios'
 import { ElMessage, ElMessageBox, ElNotification } from 'element-plus'
 import qs from 'qs'
 
@@ -61,8 +62,7 @@ const isErrorResult = (result: any) =>
 // Axios 无感知刷新令牌，参考 https://www.dashingdog.cn/article/11 与 https://segmentfault.com/a/1190000020210980 实现
 // 请求队列
 let requestList: any[] = []
-// 是否正在刷新中
-let isRefreshToken = false
+let isRefreshToken = false // 是否正在刷新中
 // 请求白名单，无须 token 的接口；按去掉 query 后的完整路径匹配，避免 /system/login-log 等业务接口被误判
 const whiteList: string[] = ['/system/auth/login', '/system/auth/refresh-token']
 

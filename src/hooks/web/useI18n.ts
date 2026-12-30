@@ -44,7 +44,7 @@ export const useI18n = (
     if (!key.includes('.') && !namespace) {
       return key
     }
-    // 只放宽 t 的重载签名检查，不再整行 @ts-ignore
+    // 只放宽 t 的重载签名检查
     return (t as any)(getKey(namespace, key), ...(arg as I18nTranslationRestParameters))
   }
   return {

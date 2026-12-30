@@ -1,4 +1,4 @@
-import { EChartsOption } from 'echarts'
+import type { EChartsOption } from 'echarts'
 
 const { t } = useI18n()
 

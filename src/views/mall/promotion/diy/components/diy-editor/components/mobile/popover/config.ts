@@ -1,4 +1,4 @@
-import { DiyComponent } from '@/views/mall/promotion/diy/components/diy-editor/util'
+import type { DiyComponent } from '@/views/mall/promotion/diy/components/diy-editor/util'
 
 /** 弹窗广告属性 */
 export interface PopoverProperty {
@@ -11,7 +11,6 @@ export interface PopoverItemProperty {
   showType: 'once' | 'always' // 显示类型：仅显示一次、每次启动都会显示
 }
 
-// 定义组件
 export const component = {
   id: 'Popover',
   name: '弹窗广告',
@@ -20,4 +19,4 @@ export const component = {
   property: {
     list: [{ showType: 'once' }]
   }
-} as DiyComponent<PopoverProperty>
+} as DiyComponent<PopoverProperty> // 弹窗广告组件配置

@@ -1,5 +1,5 @@
 <!--
-  箱线图：每行是「分类 + 样本值」或「分类 + 最小、Q1、中位、Q3、最大」，整形规则见 core/charts/statChartData.ts 的 buildBoxplotData
+  箱线图：每行是「分类 + 样本值」或「分类 + 最小、Q1、中位、Q3、最大」，整形规则见 core/charts/stat-chart-data.ts 的 buildBoxplotData
   （五值严格按用途读取、不完整或无序的行跳过；样本按四分位计算，1.5 倍四分位距外为离群点）
 -->
 <script lang="ts" setup>

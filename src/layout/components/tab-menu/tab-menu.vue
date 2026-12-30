@@ -350,7 +350,7 @@ export default defineComponent({
                       tabClick(item)
                     }}
                   >
-                    {/* button 内只放 phrasing content：block span 代替原 div / p（全局 var.css 已将 p 外边距置 0） */}
+                    {/* button 内只放 phrasing content，用 block span 换行 */}
                     <span class="block">
                       <Icon icon={item?.meta?.icon}></Icon>
                     </span>

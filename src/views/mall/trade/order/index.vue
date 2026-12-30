@@ -10,6 +10,7 @@ import { getOrderPage } from '@/api/mall/trade/order'
 import { DICT_TYPE, DeliveryTypeEnum, TradeOrderStatusEnum } from '@/utils/constants'
 import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 import { ExpressSelect } from '@/views/mall/trade/delivery/express/components'
+import { PickUpStoreSelect } from '@/views/mall/trade/delivery/pick-up-store/components'
 
 import { OrderDeliveryForm, OrderTableColumn, OrderUpdateRemarkForm } from './components'
 
@@ -87,10 +88,7 @@ function handleReset() {
   handleQuery()
 }
 
-/**
- * 聚合搜索切换查询对象时触发
- * @param val
- */
+/** 聚合搜索切换查询对象时，清除其它查询对象的属性 */
 function inputChangeSelect(val: string) {
   dynamicSearchList.value
     .filter((item) => item.value !== val)
@@ -230,20 +228,14 @@ onMounted(async () => {
         label="自提门店"
         prop="pickUpStoreId"
       >
-        <ElSelect
+        <PickUpStoreSelect
           v-model="queryParams.pickUpStoreId"
+          :options="pickUpStoreList"
           class="!w-280px"
           clearable
           multiple
           placeholder="全部"
-        >
-          <ElOption
-            v-for="item in pickUpStoreList"
-            :key="item.id"
-            :label="item.name"
-            :value="item.id!"
-          />
-        </ElSelect>
+        />
       </ElFormItem>
       <ElFormItem
         v-if="queryParams.deliveryType === DeliveryTypeEnum.PICK_UP.type"

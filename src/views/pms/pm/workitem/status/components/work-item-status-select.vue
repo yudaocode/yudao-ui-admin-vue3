@@ -8,8 +8,9 @@ defineOptions({ name: 'PmsWorkItemStatusSelect' })
 const props = withDefaults(
   defineProps<{
     modelValue?: number
-    projectId: number
-    workItemType: number
+    projectId?: number // 未传 options 时必填
+    workItemType?: number // 未传 options 时必填
+    options?: PmsWorkItemStatusRespVO[] // 父级已加载的选项，传入后（含空数组）不再自行查询
     placeholder?: string
   }>(),
   { placeholder: '请选择状态' }
@@ -20,13 +21,17 @@ const emit = defineEmits<{
 }>()
 
 const loading = ref(false)
-const statusList = ref<PmsWorkItemStatusRespVO[]>([])
+const loadedStatusList = ref<PmsWorkItemStatusRespVO[]>([]) // 组件自行查询的状态
+const statusList = computed(() => props.options ?? loadedStatusList.value)
 
 /** 加载状态选项 */
 async function loadStatusList() {
+  if (props.options !== undefined) {
+    return
+  }
   loading.value = true
   try {
-    statusList.value = await getWorkItemStatusList(props.projectId, props.workItemType)
+    loadedStatusList.value = await getWorkItemStatusList(props.projectId!, props.workItemType!)
   } finally {
     loading.value = false
   }

@@ -1,13 +1,12 @@
 <!-- 悬浮按钮 -->
 <script setup lang="ts">
-import { FloatingActionButtonProperty } from './config'
+import type { FloatingActionButtonProperty } from './config'
 
 defineOptions({ name: 'FloatingActionButton' })
 // 定义属性
 defineProps<{ property: FloatingActionButtonProperty }>()
 
-// 是否展开
-const expanded = ref(false)
+const expanded = ref(false) // 是否展开
 /** 处理展开/折叠 */
 function handleToggleFab() {
   expanded.value = !expanded.value

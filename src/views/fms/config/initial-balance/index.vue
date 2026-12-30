@@ -16,7 +16,12 @@ import {
   getInitialBalanceList,
   saveInitialBalance
 } from '@/api/fms/config/initial-balance'
-import { DICT_TYPE, FMS_DEBIT_CREDIT_DIRECTION, FMS_SUBJECT_TYPE } from '@/utils/constants'
+import {
+  CommonStatusEnum,
+  DICT_TYPE,
+  FMS_DEBIT_CREDIT_DIRECTION,
+  FMS_SUBJECT_TYPE
+} from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { useFmsStore } from '@/views/fms/store/fms'
@@ -222,20 +227,27 @@ function buildAssistViewRow(subject: ViewRow, assist: AssistViewData, index: num
   }
 }
 
-/** 判断是否可编辑：辅助明细行，或未启用辅助核算的末级科目行 */
+/** 判断科目是否已停用：停用科目及其辅助明细只展示和汇总，不允许编辑和提交 */
+function isSubjectDisabled(row: ViewRow) {
+  return row.subjectStatus === CommonStatusEnum.DISABLE
+}
+
+/** 判断是否可编辑：启用科目的辅助明细行，或未启用辅助核算的末级科目行 */
 function canEdit(row: ViewRow) {
   return (
     fmsStore.isAccountSetWritable &&
     editable.value &&
+    !isSubjectDisabled(row) &&
     (row.isAssist || (row.isLeaf && !row.auxiliaryAccounting))
   )
 }
 
-/** 判断是否可添加明细：启用辅助核算的末级科目行 */
+/** 判断是否可添加明细：科目未停用，且为启用辅助核算的末级科目行 */
 function canAddAssist(row: ViewRow) {
   return (
     fmsStore.isAccountSetWritable &&
     editable.value &&
+    !isSubjectDisabled(row) &&
     !row.isAssist &&
     row.isLeaf &&
     row.auxiliaryAccounting
@@ -379,7 +391,7 @@ async function handleSave() {
   }
   const assistRows = tableData.value.filter((row) => row.isAssist)
   const balances: (FmsInitialBalanceBalanceSaveReqVO & InitialAmounts)[] = tableData.value
-    .filter((row) => !row.isAssist && row.isLeaf)
+    .filter((row) => !row.isAssist && row.isLeaf && !isSubjectDisabled(row))
     .map((row) => ({
       subjectId: row.subjectId,
       ...pickAmounts(row),
@@ -390,6 +402,10 @@ async function handleSave() {
           ...pickAmounts(item)
         }))
     }))
+  if (!balances.length) {
+    message.warning('当前科目类别暂无可保存的启用末级科目')
+    return
+  }
   if (
     subjectType.value === FMS_SUBJECT_TYPE.PROFIT_LOSS &&
     balances.some((item) => Math.abs(item.yearOpeningAmount) >= 0.005)
@@ -574,6 +590,7 @@ onBeforeRouteLeave(async () => {
           >
             {{ getRowName(scope.row) }}
           </span>
+          <ElTag v-if="isSubjectDisabled(scope.row)" class="ml-8px" type="info">已停用</ElTag>
           <ElButton
             v-if="canAddAssist(scope.row)"
             class="ml-8px"
@@ -584,7 +601,7 @@ onBeforeRouteLeave(async () => {
             <Icon icon="ep:plus" /> 添加明细
           </ElButton>
           <ElButton
-            v-if="scope.row.isAssist && editable && fmsStore.isAccountSetWritable"
+            v-if="scope.row.isAssist && canEdit(scope.row)"
             class="ml-8px"
             link
             type="danger"

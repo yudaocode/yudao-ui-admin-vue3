@@ -61,12 +61,11 @@ function handleForm(id?: number) {
 /** 删除会议室 */
 async function handleDelete(id: number) {
   try {
-    // 1. 删除确认
     await message.delConfirm()
   } catch {
     return
   }
-  // 2. 发起删除
+  // 发起删除
   await deleteMeetingRoom(id)
   message.success('删除成功')
   await handleRefresh()

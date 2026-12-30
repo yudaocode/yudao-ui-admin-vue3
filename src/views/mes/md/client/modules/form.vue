@@ -6,6 +6,7 @@ import type { MesMdClientRespVO, MesMdClientSaveReqVO } from '@/api/mes/md/clien
 
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { createClient, getClient, updateClient } from '@/api/mes/md/client'
+import { EMAIL_REGEX } from '@/utils'
 import { DICT_TYPE, CommonStatusEnum, MesAutoCodeRuleCode } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 
@@ -18,7 +19,7 @@ const emit = defineEmits<{ success: [] }>()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const dialogTitle = computed(() => {
+const title = computed(() => {
   const titles: Record<string, string> = {
     create: '新增客户',
     update: '编辑客户',
@@ -67,7 +68,7 @@ const formRules = reactive<FormRules>({
   status: [{ required: true, message: '状态不能为空', trigger: 'blur' }],
   email: [
     {
-      type: 'email',
+      pattern: EMAIL_REGEX,
       message: '请输入正确的邮箱地址',
       trigger: ['blur', 'change']
     },
@@ -75,7 +76,7 @@ const formRules = reactive<FormRules>({
   ],
   contact1Email: [
     {
-      type: 'email',
+      pattern: EMAIL_REGEX,
       message: '请输入正确的邮箱地址',
       trigger: ['blur', 'change']
     },
@@ -83,7 +84,7 @@ const formRules = reactive<FormRules>({
   ],
   contact2Email: [
     {
-      type: 'email',
+      pattern: EMAIL_REGEX,
       message: '请输入正确的邮箱地址',
       trigger: ['blur', 'change']
     },
@@ -154,7 +155,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="960px">
+  <Dialog :title="title" v-model="dialogVisible" width="960px">
     <ElForm
       ref="formRef"
       :model="formData"

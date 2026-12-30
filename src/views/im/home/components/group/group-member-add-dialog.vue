@@ -27,7 +27,6 @@ const submitting = ref(false)
 const groupId = ref(0)
 const selectedIds = ref<number[]>([])
 
-/** 当前群成员列表：从 groupStore 现取，避免随 groupId 变化时父侧 prop 更新延迟 */
 const members = computed<GroupMemberLite[]>(() => {
   const group = groupStore.getGroup(groupId.value)
   return (group?.members || []).map((member) => ({
@@ -38,18 +37,16 @@ const members = computed<GroupMemberLite[]>(() => {
     status: member.status,
     role: member.role
   }))
-})
+}) // 当前群成员：从 groupStore 现取，避免 groupId 变化时父组件 prop 更新延迟
 
 const friends = computed(() => friendStore.getActiveFriendLiteList) // 全量好友：直接复用 friendStore Lite 视图
 
-/** 已在群里的好友 id：传给 Panel 的 disabledIds 置灰 + 不计入已选 */
 const disabledIds = computed<number[]>(() =>
   members.value
     .filter((member) => member.status !== CommonStatusEnum.DISABLE)
     .map((member) => member.userId)
-)
+) // 已在群里的好友 id：传给 Panel 的 disabledIds 置灰 + 不计入已选
 
-/** 是否走审批分支：群开启 joinApproval + 当前用户是普通成员（群主 / 管理员邀请直进） */
 const willGoApproval = computed(() => {
   const group = groupStore.getGroup(groupId.value)
   if (!group?.joinApproval) {
@@ -69,17 +66,15 @@ const willGoApproval = computed(() => {
     return false
   }
   return myRole !== ImGroupMemberRole.ADMIN
-})
+}) // 是否走审批分支：群开启 joinApproval + 当前用户是普通成员（群主 / 管理员邀请直进）
 
-/** 当前群已启用成员数（DISABLE 即退群 / 被踢不计入），用于上限判定 */
 const activeMemberCount = computed(
   () => members.value.filter((member) => member.status !== CommonStatusEnum.DISABLE).length
-)
+) // 当前群已启用成员数（DISABLE 即退群 / 被踢不计入），用于上限判定
 
-/** 邀请后群总人数若超 GROUP_MAX_MEMBER，前端先拦；activeMemberCount + selectedIds.length 即邀请后的成员数 */
 const willExceedLimit = computed(
   () => activeMemberCount.value + selectedIds.value.length > GROUP_MAX_MEMBER
-)
+) // 邀请后群总人数若超 GROUP_MAX_MEMBER，前端先拦
 
 const canSubmit = computed(() => selectedIds.value.length > 0 && !willExceedLimit.value) // 添加按钮可点：至少有 1 个新邀请的好友 + 不超群人数上限
 

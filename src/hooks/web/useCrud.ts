@@ -150,7 +150,7 @@ export const useCrud = <
     }
   }
 
-  // 等待期间列表流程是否已作废：cancel('list' | 'all')、reset、作用域销毁或已有更新的列表请求
+  /** 等待期间列表流程是否已作废：cancel('list' | 'all')、reset、作用域销毁或已有更新的列表请求 */
   const isListStale = (request: number) => disposed || request !== listRequest
 
   const syncMutationState = () => {
@@ -262,7 +262,7 @@ export const useCrud = <
     }
   }
 
-  // 变更是否仍有效：未被取消、reset，且所在作用域未销毁
+  /** 变更是否仍有效：未被取消、reset，且所在作用域未销毁 */
   const isMutationCurrent = (epoch: number) => epoch === mutationEpoch && !disposed
 
   const runMutation = async <Result>(

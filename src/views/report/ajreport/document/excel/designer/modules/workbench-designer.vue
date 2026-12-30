@@ -2,7 +2,7 @@
  * Excel 报表设计器（yudao-univer Workbench）：表格、左栏字段树与绑定项、右侧单元格属性由资源包的 sheets-workbench 入口提供，
  * 本页面是 AJ 宿主：顶部工具栏（返回、预览、保存、查看设置、导入 xlsx、插入图表、数据集管理）、图表设置、保存合同。
  * 保存的内容与原设计器相同：Univer 工作簿快照（custom.ajFormat、单元格 custom 的 expand / group / hideIf / auto、AjExcelChart 图表），
- * 原设计器、后台预览、匿名分享都能打开。没有配置工作台地址时用原设计器（designer/index.vue）。
+ * 原设计器、后台预览、匿名分享都能打开。地址带 designer=classic 时用经典设计器（designer/index.vue）。
  * 预览、导出（xlsx、pdf、docx）都在查看器里由服务端按库里保存的内容展开数据集后生成；浏览器不取数、不展开数据集。
  * 导入 xlsx 见 xlsx-import-form.vue：服务端或浏览器处理（资源包开放时），解析成功即替换整个工作簿；导入与保存互斥。
  * Excel 报表保存时按报表编码新增或更新，带版本号做乐观锁，另带详情返回的 reportId（防报表删除后同编码重建被旧设计器覆盖，同 Word、PDF 报表）。
@@ -61,11 +61,9 @@ const ready = ref(false) // 工作台已挂载：之前不允许保存、导入�
 const runtimeVersion = ref('')
 const saving = ref(false)
 const importing = ref(false) // 导入进行中：解析、挂载（见 XlsxImportForm）
-/** 保存或导入进行中：不能切换到经典设计器（整页跳转会丢下进行中的保存、导入） */
-const busy = computed(() => saving.value || importing.value)
+const busy = computed(() => saving.value || importing.value) // 保存或导入进行中：不能切换到经典设计器（整页跳转会丢下进行中的保存、导入）
 const reportName = ref('') // 报表管理里的报表名称，显示在工具栏
-// 当前选中的图表（点击表格里的图表选中）；没有选中时不显示图表设置
-const currentChart = ref<AjExcelChart | null>(null)
+const currentChart = ref<AjExcelChart | null>(null) // 当前选中的图表；没有选中时不显示图表设置
 // 报表版本号：取自详情（还没有保存过内容时也有，可能是 0，0 是合法值），改基本信息和保存设计共用；保存必须带回做乐观锁，保存成功后更新为返回的新版本号；冲突时后端拒绝、不更新
 let excelVersion: number | null = null
 // 详情返回的报表编号：保存时带回，报表删除后同编码重建时后端拒绝旧页面的保存；加载失败时为空，不允许保存

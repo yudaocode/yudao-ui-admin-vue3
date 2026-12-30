@@ -128,7 +128,7 @@ const initOptions = computed((): Partial<RawEditorOptions> => ({
   quickbars_selection_toolbar: 'bold italic | quicklink h2 h3 blockquote quickimage quicktable',
   toolbar_mode: 'sliding',
   convert_urls: false, // 保留上传返回的原始地址，避免同域地址被改成相对路径
-  autosave_ask_before_unload: false, // 离开页面时不弹出浏览器确认，与原富文本行为一致
+  autosave_ask_before_unload: false, // 离开页面时不弹出浏览器确认
   file_picker_types: 'media',
   ...props.options,
   images_upload_handler: (blobInfo) => handleImageUpload(blobInfo.blob() as File),

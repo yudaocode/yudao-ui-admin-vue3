@@ -247,7 +247,7 @@ export const useMessagePuller = () => {
             })
           }
         }
-        // 入库 + 推进 messageMaxId；nextMinId 为空（本批无有效 id）时不推进游标，与旧逻辑一致
+        // 入库 + 推进 messageMaxId；nextMinId 为空（本批无有效 id）时不推进游标
         await messageStore.applyPulledMessageList(pulledMessages, conversationType, nextMinId, db)
       }
     })
@@ -485,5 +485,10 @@ export const useMessagePuller = () => {
     }
   )
 
-  return { pullOnce, cancelPull, fetchEarlierMessages, saveEarlierMessages }
+  return {
+    pullOnce,
+    cancelPull,
+    fetchEarlierMessages,
+    saveEarlierMessages
+  }
 }

@@ -23,7 +23,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: HrmPerformanceResultTemplateLevel[]]
 }>() // 定义 modelValue 更新事件
 
-const message = useMessage() // 消息弹窗
+const message = useMessage()
 
 /** 校验结果等级名称和连续分数区间 */
 function validate() {

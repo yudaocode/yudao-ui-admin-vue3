@@ -31,7 +31,10 @@ export function parseDashboardContent(
   ) {
     return undefined
   }
-  return { dashboard: parsed.dashboard, widgets: parsed.widgets.map(normalizeWidget) }
+  return {
+    dashboard: parsed.dashboard,
+    widgets: parsed.widgets.map(normalizeWidget)
+  }
 }
 
 /** 组件值的缺省属性补空对象，其余原样 */

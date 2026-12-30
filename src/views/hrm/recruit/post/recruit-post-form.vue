@@ -4,7 +4,6 @@ import type { FormInstance, FormRules } from 'element-plus'
 import { getIntDictOptions } from '@/utils/dict'
 import {
   AGE_UNLIMITED_VALUE,
-  CommonStatusEnum,
   DICT_TYPE,
   HrmEmployeeEntryStatus,
   HrmRecruitEmergencyLevel,
@@ -15,12 +14,11 @@ import {
   SALARY_NEGOTIABLE_UNIT_VALUE,
   SALARY_NEGOTIABLE_VALUE
 } from '@/utils/constants'
-import { defaultProps, handleTree } from '@/utils/tree'
 import { createRecruitPost, getRecruitPost, updateRecruitPost } from '@/api/hrm/recruit/post'
-import { getRecruitPostTypeList } from '@/api/hrm/recruit/post/type'
 import { AreaCascader } from '@/views/system/area/components'
 import { DeptSelect } from '@/views/system/dept/components'
 import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
+import { RecruitPostTypeSelect } from './components'
 
 defineOptions({ name: 'HrmRecruitPostForm' })
 
@@ -31,7 +29,7 @@ const emit = defineEmits<{
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = computed(() => (formData.value.id ? '编辑招聘职位' : '新建招聘职位'))
 const formLoading = ref(false)
 const formData = ref<HrmRecruitPostSaveReqVO>({
   id: undefined,
@@ -101,19 +99,13 @@ const formRules = reactive<FormRules>({
   ]
 })
 const formRef = ref<FormInstance>()
-const postTypeTree = ref<Tree[]>([])
 
 /** 打开弹窗 */
 async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = id ? '编辑招聘职位' : '新建招聘职位'
   resetForm()
   formLoading.value = true
   try {
-    // 加载招聘职位类型树
-    postTypeTree.value = handleTree(
-      await getRecruitPostTypeList({ status: CommonStatusEnum.ENABLE })
-    )
     // 修改时，设置表单数据
     if (id) {
       formData.value.id = id
@@ -226,7 +218,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="1040">
+  <Dialog v-model="dialogVisible" :title="title" width="1040">
     <ElForm
       ref="formRef"
       v-loading="formLoading"
@@ -455,14 +447,11 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="12">
           <ElFormItem label="职位类型" prop="postTypeId">
-            <ElTreeSelect
+            <RecruitPostTypeSelect
               v-model="formData.postTypeId"
-              :data="postTypeTree"
-              :props="defaultProps"
               check-strictly
               class="!w-1/1"
               clearable
-              node-key="id"
               placeholder="请选择职位类型"
             />
           </ElFormItem>

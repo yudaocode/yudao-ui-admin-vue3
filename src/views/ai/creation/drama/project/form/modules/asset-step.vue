@@ -23,6 +23,7 @@ import {
   isAiDramaRunning
 } from '@/utils/constants'
 import { getDramaProps, getSelectedImageUrl, hasDramaArchive } from '@/views/ai/utils'
+import { ModelSelect } from '@/views/ai/model/components'
 
 import AssetImage from './asset/asset-image.vue'
 import CharacterDrawer from './asset/character-drawer.vue'
@@ -171,9 +172,12 @@ onMounted(async () => {
   <ContentWrap>
     <div class="flex flex-wrap items-center gap-12px">
       <span class="text-14px">绘画模型</span>
-      <ElSelect v-model="imageModelId" placeholder="请选择绘画模型" filterable class="!w-240px">
-        <ElOption v-for="item in imageModels" :key="item.id" :label="item.name" :value="item.id" />
-      </ElSelect>
+      <ModelSelect
+        v-model="imageModelId"
+        :options="imageModels"
+        placeholder="请选择绘画模型"
+        class="!w-240px"
+      />
       <ElButton
         type="primary"
         plain

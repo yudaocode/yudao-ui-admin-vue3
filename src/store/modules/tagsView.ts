@@ -32,7 +32,7 @@ export const useTagsViewStore = defineStore('tagsView', {
     }
   },
   actions: {
-    // 新增缓存和tag
+    /** 新增缓存和 tag */
     addView(view: RouteLocationNormalizedLoaded): void {
       this.addVisitedView(view)
       this.addCachedView()

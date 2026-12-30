@@ -1,3 +1,4 @@
+/** 账号密码登录 Request VO */
 export type AuthLoginReqVO = {
   username: string
   password: string

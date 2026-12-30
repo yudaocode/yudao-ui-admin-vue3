@@ -10,7 +10,7 @@ const props = defineProps<{
   employeeId: number
 }>()
 
-const loading = ref(true) // 列表的加载中
+const loading = ref(true)
 const total = ref(0) // 列表的总页数
 const list = ref<HrmSalaryMonthEmployeeRecordRespVO[]>([]) // 列表的数据
 const queryParams = reactive({

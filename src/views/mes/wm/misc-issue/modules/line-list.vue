@@ -71,7 +71,7 @@ async function handleDelete(id: number) {
 }
 
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = ref('')
 const formLoading = ref(false)
 const lineFormType = ref('')
 // quantityMax 为前端按所选库存回填的可领用上限，不属于后端 VO
@@ -119,7 +119,7 @@ function handleStockChange(stock: MesWmMaterialStockRespVO | undefined) {
 /** 新增或编辑杂项出库行 */
 async function handleForm(type: string, id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = type === 'create' ? '添加物料出库单行' : '修改物料出库单行'
+  title.value = type === 'create' ? '添加物料出库单行' : '修改物料出库单行'
   lineFormType.value = type
   resetForm()
   if (id) {
@@ -229,7 +229,7 @@ onMounted(handleRefresh)
   </div>
 
   <!-- 添加/编辑行弹窗 -->
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="960px">
+  <Dialog :title="title" v-model="dialogVisible" width="960px">
     <ElForm
       ref="formRef"
       :model="formData"

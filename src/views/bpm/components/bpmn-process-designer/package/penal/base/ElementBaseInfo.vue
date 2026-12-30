@@ -14,13 +14,10 @@ const props = defineProps({
 const needProps = ref<any>({})
 const bpmnElement = ref()
 const elementBaseInfo = ref<any>({})
-// 流程表单的下拉框的数据
-// const forms = ref([])
-// 流程模型的校验
 const rules = reactive({
   id: [{ required: true, message: '流程标识不能为空', trigger: 'blur' }],
   name: [{ required: true, message: '流程名称不能为空', trigger: 'blur' }]
-})
+}) // 流程模型的校验
 
 /** 获取全局 BPMN 设计器实例 */
 function bpmnInstances() {

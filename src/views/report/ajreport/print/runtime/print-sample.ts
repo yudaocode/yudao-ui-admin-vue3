@@ -87,7 +87,10 @@ export const collectPrintSampleFields = (sample: PrintSampleData | undefined) =>
   // 无原型对象：按路径查列时不会命中原型属性
   const tables: Record<string, string[]> = Object.create(null)
   tableMap.forEach((columns, path) => (tables[path] = [...columns]))
-  return { fields: [...fields].map((value) => ({ label: value, value })), tables }
+  return {
+    fields: [...fields].map((value) => ({ label: value, value })),
+    tables
+  }
 }
 
 /** 样例摘要：份数与各明细表行数，供预览侧栏显示 */

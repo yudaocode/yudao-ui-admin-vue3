@@ -1014,7 +1014,6 @@ export const widgetBarStackMoreShow = {
               label: '名称( | 分隔)',
               name: 'fontDataName',
               required: false,
-              // 源写成 '多值以' | '隔开'（两个字符串按位或，运行时是 0），TS 不允许字符串做位运算，这里直接写出原来的结果 0
               placeholder: 0,
               value: ''
             },

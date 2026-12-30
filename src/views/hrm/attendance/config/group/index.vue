@@ -9,7 +9,7 @@ import AttendanceGroupForm from './modules/attendance-group-form.vue'
 
 defineOptions({ name: 'HrmAttendanceGroup' })
 
-const message = useMessage() // 消息弹窗
+const message = useMessage()
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
