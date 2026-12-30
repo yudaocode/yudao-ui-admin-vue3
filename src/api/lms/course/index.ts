@@ -16,7 +16,8 @@ export interface LmsCoursePageReqVO extends PageParam {
 export interface LmsCourseSaveReqVO {
   id?: number // 课程编号
   name: string // 课程名称
-  categoryId: number // 分类编号
+  categoryIds: number[] // 分类编号数组
+  deptIds?: number[] // 可见部门编号数组，为空表示全员可见
   coverUrl?: string // 封面图地址
   introduction?: string // 课程短简介
   description?: string // 课程详情，富文本
@@ -36,8 +37,10 @@ export interface LmsCourseSaveReqVO {
 export interface LmsCourseRespVO {
   id: number // 课程编号
   name: string // 课程名称
-  categoryId: number // 分类编号
-  categoryName?: string // 分类名称
+  categoryIds: number[] // 分类编号数组
+  categoryNames?: string[] // 分类名称数组
+  deptIds?: number[] // 可见部门编号数组，为空表示全员可见
+  deptNames?: string[] // 可见部门名称数组
   coverUrl?: string // 封面图地址
   introduction?: string // 课程短简介
   description?: string // 课程详情，富文本

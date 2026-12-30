@@ -121,7 +121,9 @@ defineExpose({ open })
               </ElTag>
             </div>
             <div class="mt-4px truncate text-12px text-[var(--el-text-color-secondary)]">
-              <template v-if="item.categoryName">{{ item.categoryName }} · </template>
+              <template v-if="item.categoryNames?.length">
+                {{ item.categoryNames.join('、') }} ·
+              </template>
               {{ item.lessonCount }} 课时 · {{ item.credit }} 学分
             </div>
           </div>

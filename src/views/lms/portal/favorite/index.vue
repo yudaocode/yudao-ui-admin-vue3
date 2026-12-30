@@ -72,7 +72,8 @@ function getStatusText(item: LmsPortalCourseRespVO) {
 
 /** 分类与讲师信息 */
 function getCourseMeta(item: LmsPortalCourseRespVO) {
-  return [item.categoryName, item.lecturerNames?.join('、')].filter(Boolean).join(' · ')
+  const categoryText = item.categoryNames?.join('、')
+  return [categoryText, item.lecturerNames?.join('、')].filter(Boolean).join(' · ')
 }
 
 /** 初始化 */

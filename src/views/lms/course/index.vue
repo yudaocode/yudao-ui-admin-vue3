@@ -223,7 +223,9 @@ onMounted(handleQuery)
               </div>
             </template>
           </ElTableColumn>
-          <ElTableColumn align="center" label="分类" min-width="110" prop="categoryName" />
+          <ElTableColumn align="center" label="分类" min-width="110" show-overflow-tooltip>
+            <template #default="{ row }">{{ row.categoryNames?.join('、') }}</template>
+          </ElTableColumn>
           <ElTableColumn align="center" label="讲师" min-width="120">
             <template #default="{ row }">{{ row.lecturerNames?.join('、') }}</template>
           </ElTableColumn>
@@ -231,6 +233,11 @@ onMounted(handleQuery)
           <ElTableColumn align="center" label="学分" prop="credit" width="70" />
           <ElTableColumn align="center" label="自主选课" width="90">
             <template #default="{ row }">{{ row.disableSelfLearning ? '禁止' : '允许' }}</template>
+          </ElTableColumn>
+          <ElTableColumn align="center" label="可见部门" show-overflow-tooltip width="130">
+            <template #default="{ row }">
+              {{ row.deptNames?.length ? row.deptNames.join('、') : '全员' }}
+            </template>
           </ElTableColumn>
           <ElTableColumn align="center" label="状态" width="90">
             <template #default="{ row }">

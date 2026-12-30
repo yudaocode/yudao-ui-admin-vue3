@@ -11,6 +11,7 @@ import { CategorySelect } from '@/views/lms/category/components'
 import { CertificateTemplateSelect } from '@/views/lms/certificate/template/components'
 import { LecturerSelect } from '@/views/lms/lecturer/components'
 import { buildAttachment } from '@/views/lms/utils'
+import { DeptSelect } from '@/views/system/dept/components'
 
 defineOptions({ name: 'LmsCourseSaveForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -22,7 +23,8 @@ const title = computed(() => `${formData.value.id ? '编辑' : '新增'}课程`)
 const formLoading = ref(false)
 const defaultData: Partial<LmsCourseSaveReqVO> = {
   name: '',
-  categoryId: undefined,
+  categoryIds: [],
+  deptIds: [],
   coverUrl: '',
   introduction: '',
   description: '',
@@ -48,7 +50,9 @@ const attachmentUrls = computed({
 })
 const formRules = reactive<FormRules>({
   name: [{ required: true, whitespace: true, message: '课程名称不能为空', trigger: 'blur' }],
-  categoryId: [{ required: true, message: '课程分类不能为空', trigger: 'change' }],
+  categoryIds: [
+    { required: true, type: 'array', min: 1, message: '课程分类不能为空', trigger: 'change' }
+  ],
   credit: [{ required: true, message: '奖励学分不能为空', trigger: 'blur' }],
   certificateTemplateId: [{ required: true, message: '证书模板不能为空', trigger: 'change' }],
   certificateValidDays: [{ required: true, message: '证书有效天数不能为空', trigger: 'blur' }],
@@ -61,7 +65,9 @@ async function open(id?: number, categoryId?: number) {
   resetForm()
   dialogVisible.value = true
   if (!id) {
-    formData.value.categoryId = categoryId
+    if (categoryId) {
+      formData.value.categoryIds = [categoryId]
+    }
     return
   }
   formData.value.id = id
@@ -73,7 +79,11 @@ async function open(id?: number, categoryId?: number) {
       dialogVisible.value = false
       return
     }
-    formData.value = course
+    formData.value = {
+      ...course,
+      categoryIds: course.categoryIds ?? [],
+      deptIds: course.deptIds ?? []
+    }
   } catch (error) {
     dialogVisible.value = false
     throw error
@@ -140,8 +150,13 @@ defineExpose({ open })
           </ElFormItem>
         </ElCol>
         <ElCol :span="12">
-          <ElFormItem label="课程分类" prop="categoryId">
-            <CategorySelect v-model="formData.categoryId" class="!w-full" />
+          <ElFormItem label="课程分类" prop="categoryIds">
+            <CategorySelect
+              v-model="formData.categoryIds"
+              class="!w-full"
+              multiple
+              placeholder="请选择课程分类（支持多选）"
+            />
           </ElFormItem>
         </ElCol>
         <ElCol :span="12">
@@ -151,6 +166,19 @@ defineExpose({ open })
               class="!w-full"
               multiple
               placeholder="请选择讲师，第一位为主讲"
+            />
+          </ElFormItem>
+        </ElCol>
+        <ElCol :span="12">
+          <ElFormItem label="可见部门" prop="deptIds">
+            <template #label>
+              <Tooltip message="仅所选部门及子部门的员工可见，留空表示全员可见" title="可见部门" />
+            </template>
+            <DeptSelect
+              v-model="formData.deptIds"
+              class="!w-full"
+              multiple
+              placeholder="留空表示全员可见（包含子部门）"
             />
           </ElFormItem>
         </ElCol>

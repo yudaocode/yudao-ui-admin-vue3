@@ -15,7 +15,8 @@ export interface LmsPortalCoursePageReqVO extends PageParam {
 export interface LmsPortalCourseRespVO {
   id: number // 课程编号
   name: string // 课程名称
-  categoryName?: string // 分类名称
+  categoryIds?: number[] // 分类编号数组
+  categoryNames?: string[] // 分类名称数组
   coverUrl?: string // 封面图地址
   introduction?: string // 课程短简介
   credit: number // 完课奖励学分
