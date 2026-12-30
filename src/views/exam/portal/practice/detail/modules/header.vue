@@ -3,6 +3,7 @@
 defineOptions({ name: 'ExamPracticeHeader' })
 
 defineProps<{
+  documentVisible: boolean // 是否展示参考资料入口；练习全部错题、全部收藏的试题时没有题库
   fullscreen: boolean // 是否专注模式
   index: number // 当前位置
   modeName: string // 刷题模式名称
@@ -11,7 +12,7 @@ defineProps<{
   total: number // 试题总数
 }>()
 
-const emit = defineEmits<{ close: []; toggleCard: []; toggleFullscreen: [] }>()
+const emit = defineEmits<{ close: []; document: []; toggleCard: []; toggleFullscreen: [] }>()
 </script>
 
 <template>
@@ -21,6 +22,7 @@ const emit = defineEmits<{ close: []; toggleCard: []; toggleFullscreen: [] }>()
     <span class="text-[var(--el-text-color-secondary)]">本次{{ summary }}</span>
     <div class="ml-auto">
       <ElButton :disabled="total === 0" @click="emit('toggleCard')">答题卡</ElButton>
+      <ElButton v-if="documentVisible" @click="emit('document')">参考资料</ElButton>
       <ElButton @click="emit('toggleFullscreen')">
         {{ fullscreen ? '退出专注' : '专注模式' }}
       </ElButton>

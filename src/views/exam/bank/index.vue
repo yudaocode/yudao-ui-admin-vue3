@@ -79,6 +79,11 @@ function handleQuestion(id: number) {
   return router.push({ name: 'ExamQuestion', query: { bankId: id } })
 }
 
+/** 查看题库下的参考资料 */
+function handleDocument(id: number) {
+  return router.push({ name: 'ExamDocument', query: { bankId: id } })
+}
+
 /** 删除题库 */
 async function handleDelete(id: number) {
   try {
@@ -228,6 +233,19 @@ onMounted(getList)
                 {{ scope.row.questionCount }}
               </ElButton>
               <span v-else>{{ scope.row.questionCount }}</span>
+            </template>
+          </ElTableColumn>
+          <ElTableColumn label="资料数" align="center" width="90">
+            <template #default="scope">
+              <ElButton
+                v-if="checkPermi(['exam:bank-document:query'])"
+                link
+                type="primary"
+                @click="handleDocument(scope.row.id)"
+              >
+                {{ scope.row.documentCount }}
+              </ElButton>
+              <span v-else>{{ scope.row.documentCount }}</span>
             </template>
           </ElTableColumn>
           <ElTableColumn label="开放刷题" align="center" width="140">

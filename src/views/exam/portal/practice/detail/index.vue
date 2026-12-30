@@ -25,6 +25,7 @@ import {
   ExamQuestionTypeEnum
 } from '@/utils/constants'
 import { parseId } from '@/utils'
+import { ExamPortalPracticeDocumentModal } from '@/views/exam/portal/practice/components'
 
 import PracticeCard from './modules/card.vue'
 import PracticeHeader from './modules/header.vue'
@@ -64,6 +65,7 @@ const { isFullscreen, toggle: toggleFullscreen } = useFullscreen(containerRef)
 const wideScreen = useMediaQuery('(min-width: 1100px)') // 宽屏在左侧展示答题卡，窄屏使用弹窗
 const cardExpanded = ref(true) // 宽屏的答题卡是否展开
 const cardVisible = ref(false) // 窄屏的答题卡弹窗是否展示
+const documentModalRef = ref<InstanceType<typeof ExamPortalPracticeDocumentModal>>()
 
 const loading = ref(true) // 是否加载中
 const submitting = ref(false) // 是否提交中
@@ -253,6 +255,13 @@ function handleToggleCard() {
   }
 }
 
+/** 查看当前题库的参考资料 */
+function handleDocument() {
+  if (bankId.value) {
+    void documentModalRef.value?.open(bankId.value)
+  }
+}
+
 /** 保存判分结果到作答时的会话 */
 function applyResult(current: PracticeSession, data: ExamPortalPracticeAnswerRespVO) {
   current.results[data.questionId] = data
@@ -405,6 +414,7 @@ onMounted(initPractice)
   <div ref="containerRef" class="practice">
     <ContentWrap>
       <PracticeHeader
+        :document-visible="!!bankId"
         :fullscreen="isFullscreen"
         :index="index"
         :mode-name="modeName"
@@ -412,6 +422,7 @@ onMounted(initPractice)
         :title="title"
         :total="total"
         @close="handleClose"
+        @document="handleDocument"
         @toggle-card="handleToggleCard"
         @toggle-fullscreen="toggleFullscreen"
       />
@@ -483,6 +494,8 @@ onMounted(initPractice)
         />
       </ElScrollbar>
     </Dialog>
+    <!-- 参考资料弹窗；放在全屏容器内，专注模式下也能展示 -->
+    <ExamPortalPracticeDocumentModal ref="documentModalRef" />
   </div>
 </template>
 

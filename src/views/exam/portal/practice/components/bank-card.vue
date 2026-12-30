@@ -6,6 +6,8 @@ import { DICT_TYPE, ExamFavoriteBizTypeEnum, ExamPracticeModeEnum } from '@/util
 import { getIntDictOptions } from '@/utils/dict'
 import { ExamFavoriteButton } from '@/views/exam/portal/favorite/components'
 
+import DocumentModal from './document-modal.vue'
+
 defineOptions({ name: 'ExamPortalPracticeBankCard' })
 
 defineProps<{
@@ -15,6 +17,8 @@ const emit = defineEmits<{ favorite: [] }>()
 
 const message = useMessage() // 消息弹窗
 const router = useRouter()
+
+const documentModalRef = ref<InstanceType<typeof DocumentModal>>()
 
 /** 开始刷题 */
 function handleStart(mode: number, bankId: number, restart = false) {
@@ -156,6 +160,17 @@ function getPercentage(bank: ExamPortalPracticeBankRespVO) {
       >
         收藏专项（{{ bank.favoriteQuestionCount ?? 0 }}）
       </ElButton>
+      <ElButton
+        v-if="bank.documentCount > 0"
+        class="!ml-0"
+        size="small"
+        @click="documentModalRef?.open(bank.id)"
+      >
+        参考资料({{ bank.documentCount }})
+      </ElButton>
     </div>
+
+    <!-- 参考资料弹窗 -->
+    <DocumentModal ref="documentModalRef" />
   </div>
 </template>

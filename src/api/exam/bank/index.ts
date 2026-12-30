@@ -22,6 +22,7 @@ export interface ExamBankRespVO {
   deptId?: number // 归属部门编号
   deptName?: string // 归属部门名称
   questionCount?: number // 启用试题数
+  documentCount?: number // 参考资料数，包含停用的参考资料
   practiceEnabled: boolean // 是否开放刷题
   practiceDeptIds?: number[] // 开放刷题的部门编号列表，与 practiceUserIds 都为空时表示全员
   practiceUserIds?: number[] // 开放刷题的用户编号列表，与 practiceDeptIds 都为空时表示全员

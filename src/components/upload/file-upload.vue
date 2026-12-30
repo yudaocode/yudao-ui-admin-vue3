@@ -19,6 +19,7 @@ const message = useMessage()
 const emit = defineEmits<{
   'update:modelValue': [value: string | string[]]
   'update:fileSize': [value: number | undefined]
+  'upload-success': [file: File]
   'return-text': [value: string]
 }>()
 
@@ -115,6 +116,9 @@ const handleFileSuccess: UploadProps['onSuccess'] = (url: string, uploadFile): v
   message.success('上传成功')
   emitUpdateModelValue()
   emit('update:fileSize', fileSize)
+  if (uploadFile.raw) {
+    emit('upload-success', uploadFile.raw) // 供需要原文件名或文件内容的业务使用
+  }
 }
 
 /** 数量超限提示 */

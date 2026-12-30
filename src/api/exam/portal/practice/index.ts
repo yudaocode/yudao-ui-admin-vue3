@@ -14,6 +14,7 @@ export interface ExamPortalPracticeBankRespVO {
   allDept: boolean // 是否全员开放
   questionCount: number // 启用的试题数
   typeCounts: Record<number, number> // 题型与试题数的映射
+  documentCount: number // 启用的参考资料数
   practicedCount: number // 练习过的试题数
   rightRate?: number // 正确率，单位：%；没有刷题时为空
   wrongCount: number // 错题数
@@ -21,6 +22,17 @@ export interface ExamPortalPracticeBankRespVO {
   favorite: boolean // 是否已收藏
   practiceUserCount: number // 刷题人数
   favoriteCount: number // 收藏人数
+}
+
+/** 考试中心的题库参考资料 Response VO */
+export interface ExamPortalPracticeDocumentRespVO {
+  id: number // 资料编号
+  title: string // 资料标题
+  fileUrl?: string // 附件地址
+  fileName?: string // 附件原文件名
+  content?: string // 资料正文
+  summary?: string // 正文开头的摘要，纯文本
+  snippets?: string[] // 正文命中关键词的片段列表，纯文本
 }
 
 /** 考试中心的开始刷题 Request VO */
@@ -84,6 +96,14 @@ export interface ExamPortalPracticeSelfJudgeReqVO {
 export const getPracticeBankList = async () => {
   return await request.get<ExamPortalPracticeBankRespVO[]>({
     url: '/exam/portal/practice/bank-list'
+  })
+}
+
+/** 查询题库的参考资料列表 */
+export const getPortalPracticeDocumentList = async (bankId: number, keyword?: string) => {
+  return await request.get<ExamPortalPracticeDocumentRespVO[]>({
+    url: '/exam/portal/practice/document-list',
+    params: { bankId, keyword }
   })
 }
 
