@@ -2,12 +2,11 @@
 <script setup lang="ts">
 import type { FormInstance, FormRules } from 'element-plus'
 
-import type { IotDeviceRespVO } from '@/api/iot/device/device'
 import type { IotOtaTaskCreateReqVO } from '@/api/iot/ota/task'
 
-import { getSimpleDeviceList } from '@/api/iot/device/device'
 import { createOtaTask } from '@/api/iot/ota/task'
 import { IoTOtaTaskDeviceScopeEnum } from '@/utils/constants'
+import { DeviceSelect } from '@/views/iot/device/device/components'
 
 defineOptions({ name: 'OtaTaskForm' })
 
@@ -34,14 +33,11 @@ const formRules: FormRules<IotOtaTaskCreateReqVO> = {
   deviceScope: [{ required: true, message: '请选择升级范围', trigger: 'change' }],
   deviceIds: [{ required: true, message: '请至少选择一个设备', trigger: 'change' }]
 }
-const devices = ref<IotDeviceRespVO[]>([]) // 可选的升级设备
 
 /** 打开表单 */
-async function open() {
+function open() {
   dialogVisible.value = true
   resetForm()
-  // 加载设备列表
-  devices.value = (await getSimpleDeviceList(undefined, props.productId)) || []
 }
 
 /** 提交表单 */
@@ -115,21 +111,12 @@ defineExpose({ open })
         prop="deviceIds"
         v-if="formData.deviceScope === IoTOtaTaskDeviceScopeEnum.SELECT.value"
       >
-        <ElSelect
+        <DeviceSelect
           v-model="formData.deviceIds"
+          :clearable="false"
+          :product-id="productId"
           multiple
-          placeholder="请选择设备"
-          class="w-full"
-          filterable
-          reserve-keyword
-        >
-          <ElOption
-            v-for="device in devices"
-            :key="device.id"
-            :label="device.deviceName"
-            :value="device.id"
-          />
-        </ElSelect>
+        />
       </ElFormItem>
     </ElForm>
     <template #footer>

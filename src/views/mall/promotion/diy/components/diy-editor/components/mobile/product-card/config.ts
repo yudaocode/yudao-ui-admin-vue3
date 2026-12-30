@@ -1,4 +1,7 @@
-import { ComponentStyle, DiyComponent } from '@/views/mall/promotion/diy/components/diy-editor/util'
+import type {
+  ComponentStyle,
+  DiyComponent
+} from '@/views/mall/promotion/diy/components/diy-editor/util'
 
 /** 商品卡片属性 */
 export interface ProductCardProperty {
@@ -34,7 +37,6 @@ export interface ProductCardFieldProperty {
   color: string // 颜色
 }
 
-// 定义组件
 export const component = {
   id: 'ProductCard',
   name: '商品卡片',
@@ -70,4 +72,4 @@ export const component = {
       marginBottom: 8
     } as ComponentStyle
   }
-} as DiyComponent<ProductCardProperty>
+} as DiyComponent<ProductCardProperty> // 商品卡片组件配置

@@ -269,7 +269,7 @@ onMounted(() => {
       </ElTableColumn>
       <ElTableColumn label="操作" align="center" width="240" fixed="right">
         <template #default="scope">
-          <!-- 草稿：编辑、提交、删除 -->
+          <!-- 草稿：编辑、删除 -->
           <ElButton
             link
             type="primary"

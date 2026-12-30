@@ -6,6 +6,7 @@ import type { ErpWarehouseRespVO } from '@/api/erp/stock/warehouse'
 import { getStockByProductAndWarehouse, getStockCount } from '@/api/erp/stock/stock'
 import { getSimpleWarehouseList } from '@/api/erp/stock/warehouse'
 import { formatYuan, multiplyAmount, percentToRatio, getSumValue, formatCount } from '@/utils'
+import { CommonStatusEnum } from '@/utils/constants'
 import { ErpWarehouseSelect } from '@/views/erp/stock/warehouse/components'
 
 const props = defineProps<{
@@ -131,7 +132,9 @@ async function validate() {
 /** 初始化 */
 onMounted(async () => {
   warehouseList.value = await getSimpleWarehouseList()
-  defaultWarehouse.value = warehouseList.value.find((item) => item.defaultStatus)
+  defaultWarehouse.value = warehouseList.value.find(
+    (item) => item.defaultStatus && item.status === CommonStatusEnum.ENABLE
+  )
 })
 
 defineExpose({ validate })

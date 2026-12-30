@@ -10,7 +10,7 @@ import {
 
 defineOptions({ name: 'HrmPerformanceAssessment' })
 
-const message = useMessage() // 消息弹窗
+const message = useMessage()
 const { push } = useRouter() // 路由操作
 const loading = ref(false) // 加载中
 const total = ref(0) // 列表总数

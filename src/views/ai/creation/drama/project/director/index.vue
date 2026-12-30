@@ -561,8 +561,7 @@ function handleFollow(id: string) {
 
 // ========== 时长、示例、工程文件 ==========
 
-/** 时长输入：双向绑定，change 时调整工程；无效值回到工程的时长 */
-const durationInput = ref(8)
+const durationInput = ref(8) // 时长输入：双向绑定，change 时调整工程；无效值回到工程的时长
 watch(
   () => doc.value.duration,
   (value) => (durationInput.value = value),

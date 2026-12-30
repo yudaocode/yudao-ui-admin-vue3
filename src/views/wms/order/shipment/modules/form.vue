@@ -15,9 +15,9 @@ import {
 } from '@/api/wms/order/shipment'
 import { DICT_TYPE, OrderStatusEnum, OrderUpdateStatusList } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { InventorySelect } from '@/views/wms/inventory/components'
-import { MerchantSelect } from '@/views/wms/md/merchant/components'
-import { WarehouseSelect } from '@/views/wms/md/warehouse/components'
+import { WmsInventorySelect } from '@/views/wms/inventory/components'
+import { WmsMerchantSelect } from '@/views/wms/md/merchant/components'
+import { WmsWarehouseSelect } from '@/views/wms/md/warehouse/components'
 import {
   dividePrice,
   formatQuantity,
@@ -64,7 +64,7 @@ const formRules = reactive<FormRules>({
   warehouseId: [{ required: true, message: '仓库不能为空', trigger: 'change' }]
 })
 const formRef = ref<FormInstance>()
-const inventorySelectRef = ref<InstanceType<typeof InventorySelect>>()
+const inventorySelectRef = ref<InstanceType<typeof WmsInventorySelect>>()
 
 const isPrepareOrder = computed(
   () =>
@@ -388,7 +388,7 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="8">
           <ElFormItem label="仓库" prop="warehouseId">
-            <WarehouseSelect v-model="formData.warehouseId" @change="handleWarehouseChange" />
+            <WmsWarehouseSelect v-model="formData.warehouseId" @change="handleWarehouseChange" />
           </ElFormItem>
         </ElCol>
         <ElCol :span="8">
@@ -404,7 +404,7 @@ defineExpose({ open })
         </ElCol>
         <ElCol :span="8">
           <ElFormItem label="客户" prop="merchantId">
-            <MerchantSelect v-model="formData.merchantId" placeholder="请选择客户" customer />
+            <WmsMerchantSelect v-model="formData.merchantId" placeholder="请选择客户" customer />
           </ElFormItem>
         </ElCol>
         <ElCol :span="8">
@@ -512,7 +512,7 @@ defineExpose({ open })
           </template>
         </ElTableColumn>
       </ElTable>
-      <InventorySelect
+      <WmsInventorySelect
         ref="inventorySelectRef"
         :warehouse-id="formData.warehouseId"
         @change="handleSelectInventory"

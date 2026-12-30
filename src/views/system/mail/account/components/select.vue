@@ -6,8 +6,9 @@ import { getSimpleMailAccountList } from '@/api/system/mail/account'
 
 defineOptions({ name: 'SystemMailAccountSelect', inheritAttrs: false })
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
+    options?: MailAccountSimpleRespVO[] // 父级已加载的选项，传入后（含空数组）不再自查
     placeholder?: string
   }>(),
   {
@@ -16,7 +17,8 @@ withDefaults(
 )
 const modelValue = defineModel<number>() // 邮箱账号编号
 
-const list = ref<MailAccountSimpleRespVO[]>([])
+const simpleList = ref<MailAccountSimpleRespVO[]>([]) // 组件自查的选项
+const list = computed(() => props.options ?? simpleList.value)
 
 /** 格式化选中值 */
 function format(value?: number) {
@@ -26,7 +28,10 @@ function format(value?: number) {
 
 /** 初始化 */
 onMounted(async () => {
-  list.value = await getSimpleMailAccountList()
+  if (props.options !== undefined) {
+    return
+  }
+  simpleList.value = await getSimpleMailAccountList()
 })
 
 /** 供父组件获取选项的显示文本 */

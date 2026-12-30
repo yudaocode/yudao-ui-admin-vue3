@@ -77,7 +77,12 @@ export function useLoginTenant() {
     return true
   }
 
-  return { tenantEnable, tenantList, loadTenantList, validateTenant }
+  return {
+    tenantEnable,
+    tenantList,
+    loadTenantList,
+    validateTenant
+  }
 }
 
 /**

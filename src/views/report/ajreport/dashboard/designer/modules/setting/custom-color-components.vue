@@ -6,7 +6,7 @@
  * @LastEditTime: 2021-12-13 17:38:44
 -->
 <script lang="ts" setup>
-//  色块的尺寸、圆角写在模板的 UnoCSS 类上，颜色是运行时的 :style；原 .color-box 规则已删（.color-box .title 无元素命中，此前已删）
+//  色块的尺寸、圆角写在模板的 UnoCSS 类上，颜色是运行时的 :style
 defineOptions({ name: 'CustomColorComponents' })
 
 const props = defineProps<{

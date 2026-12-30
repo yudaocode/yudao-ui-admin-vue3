@@ -1,7 +1,6 @@
 import type { SalarySlipTemplateOptionVO } from '../template'
 import request from '@/config/axios'
 
-// 工资条发放记录 VO
 /** HRM 工资条发放记录 Response VO */
 export interface HrmSalarySlipSendRecordRespVO {
   id?: number // 编号
@@ -16,7 +15,6 @@ export interface HrmSalarySlipSendRecordRespVO {
   createTime?: Date // 创建时间
 }
 
-// 工资条发送 Request VO
 /** HRM 工资条发放 Request VO */
 export interface HrmSalarySlipSendReqVO {
   monthRecordId: number // 工资表编号
@@ -29,7 +27,6 @@ export interface HrmSalarySlipSendReqVO {
   sent?: boolean // 是否已发送
 }
 
-// 工资条待发员工 VO
 /** HRM 工资条待发员工 Response VO */
 export interface HrmSalarySlipSendEmployeeRespVO {
   monthEmployeeRecordId: number // 员工月度工资记录编号

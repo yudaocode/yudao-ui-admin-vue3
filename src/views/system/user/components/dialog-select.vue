@@ -1,22 +1,4 @@
-<!--
-  系统用户弹窗选择器：只读输入框 + 点击弹窗选择
-
-  对齐 MdVendorSelect 架构模式
-
-  交互：显示为只读 el-input，点击打开弹窗进行选择
-  Props:
-    modelValue  — 绑定的用户 ID（v-model）
-    defaultCurrentUser — 默认选中当前用户
-    multiple    — 默认 false
-    disabled    — 是否禁用
-    disabledIds — 禁用的用户 ID
-    clearable   — 是否允许清空（鼠标悬停时显示清除图标）
-    placeholder — 占位文字
-    deptId      — 部门 ID
-  Events:
-    update:modelValue — v-model 更新
-    change(item | items)      — 选中用户变化时触发，传递完整 UserRespVO（清空时为 undefined | []）
--->
+<!-- 系统用户弹窗选择器：只读输入框，点击后弹窗选择 -->
 <script lang="ts" setup>
 import type { UserRespVO } from '@/api/system/user'
 

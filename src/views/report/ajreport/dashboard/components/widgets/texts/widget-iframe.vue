@@ -14,7 +14,6 @@ const processedUrl = ref('')
 let switchTimer: ReturnType<typeof setInterval> | null = null
 
 const transStyle = computed(() => objToOne(props.value))
-// 容器样式 - 分离样式属性
 const containerStyle = computed(() => ({
   position: (props.ispreview ? 'absolute' : 'static') as 'absolute' | 'static',
   width: transStyle.value.width + 'px',
@@ -22,23 +21,21 @@ const containerStyle = computed(() => ({
   left: transStyle.value.left + 'px',
   top: transStyle.value.top + 'px',
   right: transStyle.value.right + 'px'
-}))
-// iframe样式
+})) // 容器样式
 const iframeStyle = {
   width: '100%',
   height: '100%',
   border: 'none'
-}
+} // iframe样式
 const iframeUrls = computed<any[]>(() => transStyle.value.iframeUrls || [])
 const hasIframes = computed(() => iframeUrls.value.length > 0)
 const hasMultipleUrls = computed(() => iframeUrls.value.length > 1)
-// 当前显示的iframe地址
 const currentIframeUrl = computed(() => {
   if (!hasIframes.value || currentIframeIndex.value >= iframeUrls.value.length) {
     return ''
   }
   return iframeUrls.value[currentIframeIndex.value].url
-})
+}) // 当前显示的iframe地址
 const transitionName = computed(() => {
   const effect = transStyle.value.transitionEffect
   if (!effect || effect === 'none') {
@@ -122,10 +119,7 @@ onMounted(() => {
 })
 
 /** 卸载 */
-onBeforeUnmount(() => {
-  // 组件销毁前清除定时器
-  clearSwitchTimer()
-})
+onBeforeUnmount(clearSwitchTimer)
 </script>
 
 <template>

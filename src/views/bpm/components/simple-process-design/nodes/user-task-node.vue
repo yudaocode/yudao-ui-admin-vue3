@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import type { SimpleFlowNode } from '../consts'
 import { dateTimeColumnFormatter, durationColumnFormatter } from '@/utils/date'
 import { DICT_TYPE, BpmNodeTypeEnum } from '@/utils/constants'
 
-import { SimpleFlowNode, NODE_DEFAULT_TEXT } from '../consts'
+import { NODE_DEFAULT_TEXT } from '../consts'
 import { useWatchNode, useNodeName2, useTaskStatusClass } from '../node'
 import NodeHandler from '../node-handler.vue'
 import UserTaskNodeConfig from '../nodes-config/user-task-node-config.vue'
@@ -17,8 +18,7 @@ const emits = defineEmits<{
   'find:parentNode': [nodeList: SimpleFlowNode[], nodeType: BpmNodeTypeEnum]
 }>()
 
-// 是否只读
-const readonly = inject<Boolean>('readonly')
+const readonly = inject<Boolean>('readonly') // 是否只读
 const tasks = inject<Ref<any[]>>('tasks', ref([]))
 // 监控节点变化
 const currentNode = useWatchNode(props)
@@ -33,7 +33,7 @@ const nodeSetting = ref<InstanceType<typeof UserTaskNodeConfig>>()
 function nodeClick() {
   if (readonly) {
     if (tasks && tasks.value) {
-      dialogTitle.value = currentNode.value.name
+      title.value = currentNode.value.name
       // 只读模式，弹窗显示任务信息
       selectTasks.value = tasks.value.filter(
         (item: any) => item?.taskDefinitionKey === currentNode.value.id
@@ -61,8 +61,8 @@ function findReturnTaskNodes(
 }
 
 // 任务的弹窗显示，用于只读模式
-const dialogVisible = ref(false) // 弹窗可见性
-const dialogTitle = ref<string | undefined>(undefined) // 弹窗标题
+const dialogVisible = ref(false)
+const title = ref<string | undefined>(undefined) // 弹窗标题
 const selectTasks = ref<any[] | undefined>([]) // 选中的任务数组
 </script>
 
@@ -128,12 +128,7 @@ const selectTasks = ref<any[] | undefined>([]) // 选中的任务数组
     @find:return-task-nodes="findReturnTaskNodes"
   />
   <!-- 审批记录 -->
-  <ElDialog
-    :title="dialogTitle || '审批记录'"
-    v-model="dialogVisible"
-    width="1000px"
-    append-to-body
-  >
+  <ElDialog :title="title || '审批记录'" v-model="dialogVisible" width="1000px" append-to-body>
     <ElRow>
       <ElTable :data="selectTasks" size="small" border header-cell-class-name="table-header-gray">
         <ElTableColumn label="序号" header-align="center" align="center" type="index" width="50" />

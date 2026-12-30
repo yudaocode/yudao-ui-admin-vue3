@@ -2,6 +2,7 @@
 <script lang="ts" setup>
 import type { FormInstance, TabsPaneContext } from 'element-plus'
 
+import type { ProductCategoryRespVO } from '@/api/mall/product/category'
 import type { ProductSpuRespVO } from '@/api/mall/product/spu'
 
 import { getCategoryList } from '@/api/mall/product/category'
@@ -17,7 +18,8 @@ import { formatFenToYuan, parseId } from '@/utils'
 import { ProductSpuStatusEnum } from '@/utils/constants'
 import download from '@/utils/download'
 import { dateTimeColumnFormatter } from '@/utils/date'
-import { defaultProps, handleTree, treeToString } from '@/utils/tree'
+import { handleTree, treeToString } from '@/utils/tree'
+import { ProductCategorySelect } from '@/views/mall/product/category/components'
 
 defineOptions({ name: 'ProductSpu' })
 
@@ -65,7 +67,7 @@ const queryParams = ref({
   createTime: undefined
 })
 const queryFormRef = ref<FormInstance>()
-const categoryList = ref() // 商品分类树
+const categoryList = ref<ProductCategoryRespVO[]>([]) // 商品分类树
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -246,14 +248,12 @@ onMounted(async () => {
         />
       </ElFormItem>
       <ElFormItem label="商品分类" prop="categoryId">
-        <ElCascader
+        <ProductCategorySelect
           v-model="queryParams.categoryId"
           :options="categoryList"
-          :props="defaultProps"
           class="w-1/1"
           clearable
           filterable
-          placeholder="请选择商品分类"
         />
       </ElFormItem>
       <ElFormItem label="创建时间" prop="createTime">

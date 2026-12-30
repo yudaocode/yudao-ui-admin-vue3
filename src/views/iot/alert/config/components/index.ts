@@ -1,1 +1,1 @@
-export { default as AlertConfigSelect } from './alert-config-select.vue'
+export { default as AlertConfigSelect } from './select.vue'

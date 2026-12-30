@@ -4,7 +4,7 @@
  *
  * 接口与 univer-sheet.vue 相同（快照、单元格、图表），另有字段树（setDatasets）、合同摘要（summarize，宿主侧计算）。
  * 图表同样由宿主的 ECharts 画在运行时提供的浮动容器里；每次 create 都销毁旧实例、整个工作簿重新挂载（导入 xlsx 也一样）。
- * 挂载是异步的：用序号丢弃晚到的实例（重复创建、离开页面时）。工作台样式按组件挂上、离开时释放（引用计数见 univerWorkbench.ts）。
+ * 挂载是异步的：重复创建、离开页面时中止，晚到的实例直接销毁。工作台样式按组件挂上、离开时释放（引用计数见 univerWorkbench.ts）。
  */
 import type { AjExcelChart, UniverCellInfo } from '@/views/report/ajreport/document/utils'
 import type {
@@ -42,8 +42,7 @@ const errorMessage = ref('')
 let runtime: UniverWorkbenchRuntime | null = null
 let handle: UniverWorkbenchHandle | null = null
 let mountElement: HTMLElement | null = null
-// 进行中的挂载：再次 create、销毁时中止，已中止的挂载完成后直接销毁
-let mountAbort: AbortController | null = null
+let mountAbort: AbortController | null = null // 进行中的挂载：再次 create、销毁时中止，完成后直接销毁
 let releaseStyle: (() => void) | null = null // 释放工作台样式；离开页面时调用
 let unmounted = false
 

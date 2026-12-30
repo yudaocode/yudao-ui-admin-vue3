@@ -1,5 +1,5 @@
 <!--
- * Excel 报表的查看设置（上游跟进 UP-F01、UP-F03、UP-F04）：查询参数的中文标签、控件类型、字典或固定选项、默认值，
+ * Excel 报表的查看设置：查询参数的中文标签、控件类型、字典或固定选项、默认值，
  * 导出与打印的 A4 纸张方向，查看器隐藏行号列标、空白区域。确定后只改设计器里的设置，随“保存”写入报表。
  !-->
 <script lang="ts" setup>
@@ -9,6 +9,7 @@ import type { AjExcelParamConfig, AjExcelViewConfig } from '../../components/vie
 
 import { getSimpleDictTypeList } from '@/api/system/dict/type'
 import { AJ_EXCEL_PARAM_TYPE } from '@/utils/constants'
+import { buildStatusOptions } from '@/utils/format'
 import { AJ_EXCEL_PAGE_ORIENTATION, AJ_EXCEL_PAGE_SIZES } from '@/views/report/ajreport/utils'
 
 defineOptions({ name: 'AjExcelViewConfigDialog' })
@@ -52,7 +53,7 @@ const dictTypes = ref<DictTypeSimpleRespVO[]>([])
 
 /**
  * 展示分页可选的工作表：去掉已隐藏的。查看器只分页可见的工作表，选了隐藏的会落到第一个可见的工作表上，
- * 见 sheetPagination#resolvePagedSheetId
+ * 见 sheet-pagination.ts 的 resolvePagedSheetId
  */
 const visibleSheets = computed(() => props.sheets.filter((sheet) => !sheet.hidden))
 
@@ -104,6 +105,8 @@ watch(
   { immediate: true }
 )
 
+const dictTypeOptions = computed(() => buildStatusOptions(dictTypes.value))
+
 /** 固定选项文本转成选项：每行「值=显示名」，没有等号时显示名同值 */
 function parseOptions(text: string) {
   return text
@@ -113,7 +116,10 @@ function parseOptions(text: string) {
     .map((line) => {
       const index = line.indexOf('=')
       const value = index < 0 ? line : line.slice(0, index).trim()
-      return { value, label: index < 0 ? line : line.slice(index + 1).trim() || value }
+      return {
+        value,
+        label: index < 0 ? line : line.slice(index + 1).trim() || value
+      }
     })
 }
 
@@ -269,10 +275,11 @@ function confirm() {
               filterable
             >
               <ElOption
-                v-for="dictType in dictTypes"
+                v-for="dictType in dictTypeOptions"
                 :key="dictType.type"
                 :label="dictType.name + '（' + dictType.type + '）'"
                 :value="dictType.type"
+                :disabled="dictType.disabled"
               />
             </ElSelect>
             <ElInput

@@ -12,6 +12,7 @@ import {
 } from '@/api/mall/product/category'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
+import { buildStatusOptions } from '@/utils/format'
 
 defineOptions({ name: 'ProductCategoryForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -116,10 +117,11 @@ defineExpose({ open })
         <ElSelect v-model="formData.parentId" placeholder="请选择上级分类">
           <ElOption :key="0" label="顶级分类" :value="0" />
           <ElOption
-            v-for="item in categoryList"
+            v-for="item in buildStatusOptions(categoryList)"
             :key="item.id"
             :label="item.name"
             :value="item.id"
+            :disabled="item.disabled"
           />
         </ElSelect>
       </ElFormItem>

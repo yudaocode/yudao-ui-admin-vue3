@@ -10,6 +10,7 @@ import {
   updateDeliveryPickUpStore
 } from '@/api/mall/trade/delivery/pick-up-store'
 import { bd09ToGcj02, gcj02ToBd09, MapDialog, toMapCoordinate } from '@/components/map'
+import { MOBILE_REGEX } from '@/utils'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { AreaCascader } from '@/views/system/area/components'
@@ -40,7 +41,7 @@ const formRules = reactive<FormRules<DeliveryPickUpStoreSaveReqVO>>({
   logo: [{ required: true, message: '门店 logo 不能为空', trigger: 'blur' }],
   phone: [
     { required: true, message: '门店手机不能为空', trigger: 'blur' },
-    { pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号码', trigger: 'blur' }
+    { pattern: MOBILE_REGEX, message: '请输入正确的手机号码', trigger: 'blur' }
   ],
   areaId: [{ required: true, message: '门店所在区域不能为空', trigger: 'blur' }],
   detailAddress: [{ required: true, message: '门店详细地址不能为空', trigger: 'blur' }],

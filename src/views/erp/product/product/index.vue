@@ -22,7 +22,9 @@ import { yuanFormatter } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import download from '@/utils/download'
 import { dateTimeColumnFormatter } from '@/utils/date'
-import { defaultProps, handleTree } from '@/utils/tree'
+import { buildStatusOptions } from '@/utils/format'
+import { handleTree } from '@/utils/tree'
+import { ErpProductCategorySelect } from '@/views/erp/product/category/components'
 
 import ProductForm from './modules/form.vue'
 
@@ -120,7 +122,11 @@ onMounted(async () => {
   await handleQuery()
   // 加载产品分类
   const categoryData = await getSimpleProductCategoryList()
-  categoryList.value = handleTree(categoryData, 'id', 'parentId')
+  categoryList.value = handleTree(
+    buildStatusOptions(categoryData).filter((item) => !item.disabled),
+    'id',
+    'parentId'
+  )
 })
 </script>
 
@@ -146,14 +152,13 @@ onMounted(async () => {
         />
       </ElFormItem>
       <ElFormItem label="分类" prop="categoryId">
-        <ElTreeSelect
+        <ErpProductCategorySelect
           v-model="queryParams.categoryId"
-          :data="categoryList"
-          :props="defaultProps"
           check-strictly
           default-expand-all
           placeholder="请输入分类"
           class="!w-240px"
+          :options="categoryList"
         />
       </ElFormItem>
       <ElFormItem>

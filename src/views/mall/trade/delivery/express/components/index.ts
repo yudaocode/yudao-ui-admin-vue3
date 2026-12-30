@@ -1,1 +1,1 @@
-export { default as ExpressSelect } from './express-select.vue'
+export { default as ExpressSelect } from './select.vue'

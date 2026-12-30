@@ -172,7 +172,7 @@ async function editorOptions() {
   const seq = ++mapLoadSeq
   const inset = !!props.value!.setup.southSeaInset
   try {
-    // 开启南海诸岛小图时用拆分后的主图和小图（见 mapLoader 的 loadChinaSouthSeaMaps），否则同原来用全国图
+    // 开启南海诸岛小图时用拆分后的主图和小图（见 map-loader 的 loadChinaSouthSeaMaps），否则同原来用全国图
     currentMap = inset ? (await loadChinaSouthSeaMaps()).main : await loadMap('china')
     southSeaMap = inset ? mapName('china#south-sea') : ''
   } catch (e) {
@@ -195,8 +195,7 @@ async function editorOptions() {
   mapReady.value = true
 }
 
-// 当前主图的注册名：全国图，或开启南海诸岛小图时去掉南海部分的主图
-let currentMap = mapName('china')
+let currentMap = mapName('china') // 当前主图的注册名：全国图，或开启南海诸岛小图时去掉南海部分的主图
 // 南海诸岛小图的注册名；未开启时为空
 let southSeaMap = ''
 
@@ -205,8 +204,7 @@ const SOUTH_SEA_BOX_WIDTH = 0.18
 const SOUTH_SEA_BOX_RATIO = 1.35
 const SOUTH_SEA_MARGIN = 12 // 距右边、下边的像素
 const SOUTH_SEA_GEO_ID = 'ajSouthSeaInset'
-// 小图的线条、岛礁颜色：同全国图外轮廓的发光边（见 geo 的 borderColor 渐变），岛礁很小，用亮色才看得见
-const SOUTH_SEA_COLOR = '#53D9FF'
+const SOUTH_SEA_COLOR = '#53D9FF' // 小图的线条、岛礁颜色：岛礁很小，用亮色才看得见
 let appliedSouthSea = false // 当前 options 是否带南海诸岛小图
 
 /**

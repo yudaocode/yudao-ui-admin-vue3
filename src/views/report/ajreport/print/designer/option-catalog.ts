@@ -1,8 +1,7 @@
 /**
- * 设计器属性面板的属性目录：只含 templateSafety 允许交给引擎的属性（OPTION_KEYS、PANEL_KEYS、COLUMN_KEYS），
+ * 设计器属性面板的属性目录：只含 template-safety 允许交给引擎的属性（OPTION_KEYS、PANEL_KEYS、COLUMN_KEYS），
  * 标签、控件与下拉选项按 HiPrint 0.0.62 源码（hiprint.bundle.js 各属性项的 createTarget / getValue）静态抽取后人工校对；
  * 函数类（formatter、styler 等）与 html 不在允许清单里，这里也没有。位置尺寸、字段、图片地址、表格列、纸张、水印、面板排列由专门的编辑器处理。
- * 生成脚本：output/hiprint-delivery.CiHVgpSI/scripts/extract-option-catalog.mjs
  */
 
 export type PrintOptionControl = 'select' | 'input' | 'textarea' | 'number' | 'switch' | 'color'
@@ -1387,6 +1386,16 @@ export interface PrintSwitchContract {
   isOn: (value: unknown) => boolean // 判断当前值是否为开
 }
 
+const DEFAULT_SWITCH: PrintSwitchContract = {
+  on: true,
+  off: undefined,
+  isOn: (value) => value === true || value === 'true'
+} // 通用合同：开写 true，关删除，缺省为关
+const DEFAULT_ON_SWITCH: PrintSwitchContract = {
+  on: true,
+  off: false,
+  isOn: (value) => value === undefined || value === null || (value !== false && value !== 'false')
+}
 /**
  * 与通用合同（开写 true，关删除，缺省为关）不同的开关，按 0.0.62 源码逐项核对（frontend-closure/hiprint.pretty.js）：
  * 1. paperNumberContinue：getPanelEntity 写 `null == x || x`，缺省为续排，关闭必须写 false；
@@ -1394,16 +1403,6 @@ export interface PrintSwitchContract {
  * 3. checked（表格列显示）：列构造 `0 != t.checked`，缺省显示，隐藏必须写 false；
  * 4. barAutoWidth：运行时比较 `"true" === this.barAutoWidth`，开必须写字符串 'true'（布尔 true 不生效），缺省为关
  */
-const DEFAULT_SWITCH: PrintSwitchContract = {
-  on: true,
-  off: undefined,
-  isOn: (value) => value === true || value === 'true'
-}
-const DEFAULT_ON_SWITCH: PrintSwitchContract = {
-  on: true,
-  off: false,
-  isOn: (value) => value === undefined || value === null || (value !== false && value !== 'false')
-}
 const SWITCH_CONTRACTS: Record<string, PrintSwitchContract> = {
   paperNumberContinue: DEFAULT_ON_SWITCH,
   tableSummaryTitle: DEFAULT_ON_SWITCH,

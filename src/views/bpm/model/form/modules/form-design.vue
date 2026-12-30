@@ -11,7 +11,7 @@ import { getIntDictOptions } from '@/utils/dict'
 import { setPreviewConfAndFields } from '@/components/form-create'
 
 defineProps<{
-  formList: BpmFormRespVO[] // 表单精简列表
+  formList: (BpmFormRespVO & { disabled?: boolean })[] // 表单精简列表
 }>()
 const modelData = defineModel<any>()
 
@@ -81,7 +81,13 @@ defineExpose({
       prop="formId"
     >
       <ElSelect v-model="modelData.formId" clearable style="width: 100%">
-        <ElOption v-for="form in formList" :key="form.id" :label="form.name" :value="form.id" />
+        <ElOption
+          v-for="form in formList"
+          :key="form.id"
+          :label="form.name"
+          :value="form.id"
+          :disabled="form.disabled"
+        />
       </ElSelect>
     </ElFormItem>
     <ElFormItem

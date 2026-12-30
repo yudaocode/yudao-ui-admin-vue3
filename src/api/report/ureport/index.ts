@@ -13,8 +13,7 @@ export interface UReport2FilePageReqVO extends PageParam {
   name?: string // 模板名称，模糊匹配
 }
 
-// UReport2 的设计器、预览页使用登录租户，所以列表、删除也不设置 visit-tenant-id 访问租户，保持一致
-const headers = { isVisitTenant: false }
+const headers = { isVisitTenant: false } // 设计器、预览页使用登录租户，列表和删除也不设置访问租户
 
 /** 查询 UReport2 报表模板分页 */
 export const getUReportFilePage = async (params: UReport2FilePageReqVO) => {

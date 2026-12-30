@@ -46,13 +46,12 @@ async function downloadAttachment(part: string, name: string) {
   }
 }
 
-// 邮件正文使用独立沙箱，链接在新窗口打开，外部图片由用户选择加载
 const mailHtml = computed(
   () =>
     `<!doctype html><html><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; img-src data: ${showExternalImages.value ? 'http: https:' : ''}; base-uri &#39;none&#39;; form-action &#39;none&#39;"><base target="_blank"><style>body{font:14px/1.7 sans-serif;padding:20px;overflow-wrap:anywhere}table,img{max-width:100%}pre{white-space:pre-wrap}</style></head><body>` +
     (props.detail?.content || '') +
     '</body></html>'
-)
+) // 邮件正文使用独立沙箱，链接在新窗口打开，外部图片由用户选择加载
 </script>
 
 <template>

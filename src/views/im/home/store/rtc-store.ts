@@ -97,7 +97,6 @@ export const useRtcStore = defineStore('imRtc', () => {
     return (peerUserId && useFriendStore().getFriend(peerUserId)?.nickname) || ''
   })
 
-  /** 对端头像；策略同 peerNickname */
   const peerAvatar = computed<string>(() => {
     if (stage.value === ImRtcCallStage.INCOMING) {
       return incomingPayload.value?.inviterAvatar || ''
@@ -111,7 +110,7 @@ export const useRtcStore = defineStore('imRtc', () => {
     }
     const peerUserId = resolvePrivatePeerUserId(c)
     return (peerUserId && useFriendStore().getFriend(peerUserId)?.avatar) || ''
-  })
+  }) // 对端头像，策略同 peerNickname
 
   /** 私聊场景对端 userId：自己是主叫则取首个 invitee，否则取 inviter */
   function resolvePrivatePeerUserId(c: ImRtcCallRespVO): number | undefined {
@@ -119,8 +118,7 @@ export const useRtcStore = defineStore('imRtc', () => {
     return c.inviterId === myId ? c.inviteeIds?.[0] : c.inviterId
   }
 
-  /** 群活跃通话索引；groupId -> 群通话摘要；用于群聊顶部胶囊条 */
-  const groupActiveCalls = ref<Map<number, GroupActiveCallCache>>(new Map())
+  const groupActiveCalls = ref<Map<number, GroupActiveCallCache>>(new Map()) // 群活跃通话索引；groupId -> 群通话摘要；用于群聊顶部胶囊条
 
   /**
    * 已退出 / 已拒绝的用户编号集合；群通话场景内 pending 占位渲染时排除；

@@ -41,7 +41,7 @@ const total = ref(0)
 const list = ref<any[]>([])
 const loading = ref(false)
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = ref('')
 const queryParams = ref<ProductSpuPageReqVO>({
   pageNo: 1,
   pageSize: 10,
@@ -177,7 +177,7 @@ function confirm() {
 
 /** 打开弹窗 */
 function open() {
-  dialogTitle.value = '商品选择'
+  title.value = '商品选择'
   dialogVisible.value = true
 }
 
@@ -235,7 +235,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :appendToBody="true" :title="dialogTitle" width="70%">
+  <Dialog v-model="dialogVisible" :appendToBody="true" :title="title" width="70%">
     <ContentWrap>
       <ElRow :gutter="20" class="mb-10px">
         <ElCol :span="6">

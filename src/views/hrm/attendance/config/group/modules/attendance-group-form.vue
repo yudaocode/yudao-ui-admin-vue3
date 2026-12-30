@@ -9,6 +9,7 @@ import type {
   HrmAttendanceSpecialDate,
   HrmAttendanceWifi
 } from '@/api/hrm/attendance/group'
+import { MAC_REGEX } from '@/utils'
 import { formatDate } from '@/utils/date'
 import {
   DICT_TYPE,
@@ -42,7 +43,6 @@ const emit = defineEmits<{
   success: []
 }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 type AttendanceGroupFormData = HrmAttendanceGroupSaveReqVO & {
@@ -50,7 +50,7 @@ type AttendanceGroupFormData = HrmAttendanceGroupSaveReqVO & {
 }
 
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}考勤组`)
 const formLoading = ref(false)
 const formData = ref<AttendanceGroupFormData>(createDefaultFormData())
 const formRules = reactive<FormRules>({
@@ -89,7 +89,6 @@ const currentWifiIndex = ref<number>()
 /** 打开弹窗 */
 async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t(id ? 'action.update' : 'action.create')
   resetForm()
   if (!id) {
     return
@@ -294,10 +293,9 @@ function validateCardSettings() {
   }
   if (formData.value.openWifiCard) {
     const wifis = formData.value.wifis || []
-    const macPattern = /^((([0-9a-f]{2}:){5})|(([0-9a-f]{2}-){5}))[0-9a-f]{2}$/i
     if (
       wifis.length === 0 ||
-      wifis.some((wifi) => !wifi.ssid?.trim() || !wifi.mac || !macPattern.test(wifi.mac))
+      wifis.some((wifi) => !wifi.ssid?.trim() || !wifi.mac || !MAC_REGEX.test(wifi.mac))
     ) {
       message.warning('请完整填写 WiFi 名称和正确的 MAC 地址')
       return false
@@ -366,7 +364,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="1120">
+  <Dialog v-model="dialogVisible" :title="title" width="1120">
     <ElForm
       ref="formRef"
       v-loading="formLoading"

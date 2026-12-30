@@ -11,7 +11,7 @@
  * 导出 xlsx / pdf / docx、打印：服务端按最近一次预览的查询参数重新生成，不提交当前表格内容；打印用的 PDF 与导出 PDF 同一份。
  * 导出 xlsx 另可选浏览器处理（资源包开放时；后台、匿名分享相同）：选择后直接把这一版已完成的预览快照编码成 xlsx 下载，
  * 不重新取数、不请求后台（匿名不带登录令牌）：公式按预览带的展开后公式写回、预览值作缓存，AJ 图表转成 Excel 原生图表，
- * 有图表转不了时不下载、提示原因（菜单里写明），见 xlsxIo.ts、xlsxNative.ts。
+ * 有图表转不了时不下载、提示原因（菜单里写明），见 xlsx-io.ts、xlsx-native.ts。
  * 查询条件在表格上方紧凑排列（上游跟进 AF.23，原为左侧栏），控件见 QueryParamField；「重置」回到打开页面时的条件并重新查询。
  * 展示分页（上游跟进 AF.23）：查看设置开启后，底部分页条把一个工作表按行切页（见 sheetPagination.ts），其他工作表不变；
  * 每次查询回到第 1 页；查看者可临时关掉分页看完整工作表。导出、打印仍是完整工作簿
@@ -56,11 +56,10 @@ const XLSX_MIME_TYPE = 'application/vnd.openxmlformats-officedocument.spreadshee
 const PAGE_SIZE_OPTIONS = [...AJ_EXCEL_PAGE_SIZES].sort((a, b) => a - b) // 分页条的每页行数选项，从小到大；源数组首项是默认值
 
 const props = defineProps({
-  // 内嵌查看时填满父容器，独立查看时使用整屏高度
   embedded: {
     type: Boolean,
     default: false
-  },
+  }, // 内嵌查看时填满父容器，独立查看时使用整屏高度
   // 匿名分享访问令牌，传入时使用匿名接口
   shareToken: {
     type: String,
@@ -114,8 +113,7 @@ let currentSnapshot: Record<string, any> | null = null
 let currentViewConfig: AjExcelViewConfig | undefined
 // 上面这份快照所属的报表（见 viewIdentity）；换报表时清空，与当前不一致时重建只销毁旧表格，不再显示、翻页
 let currentIdentity = ''
-// 查看者在分页条改过每页行数后，重新查询时沿用，不再回到查看设置里的行数
-let pageSizeChosen = false
+let pageSizeChosen = false // 查看者改过每页行数后，重新查询时沿用
 // 表格重建串行执行：正在重建时又翻页，等这次完成后只按最新的页码再建一次；结果为最后一次重建是否成功
 let rendering: Promise<boolean> | null = null
 let renderAgain = false
@@ -151,8 +149,7 @@ let unmounted = false // 页面已离开：打印请求返回后不再创建 ifr
 const currentReportCode = computed(
   () => props.reportCode || (route.query.reportCode as string | undefined) || ''
 )
-/** 分享场景由令牌决定报表，没有 reportCode，也要显示导出按钮 */
-const canExport = computed(() => !!props.shareToken || !!currentReportCode.value)
+const canExport = computed(() => !!props.shareToken || !!currentReportCode.value) // 分享场景由令牌决定报表，没有 reportCode，也要显示导出按钮
 // 当前查看的报表：管理端为报表编码；匿名分享的报表由分享页按分享编码决定，同一查看器内不变，
 // 访问令牌续期（换新令牌）不算换报表，不清导出依据
 const viewIdentity = computed(() =>
@@ -206,8 +203,7 @@ async function searchPreview() {
     return
   }
   setParamText = JSON.stringify(buildFormSetParam())
-  // 每次都重新加载需要改成刷新
-  // 说明：本轮有意保持与 AJ 一致，查询时销毁并重建表格（见 createSheet），不改成局部刷新
+  // 查询时销毁并重建表格（见 createSheet）
   querying.value = true
   try {
     await preview()
@@ -335,7 +331,11 @@ function renderForm(
     name,
     children: Object.entries(params ?? {}).map(([paramName, value]) => {
       const config = viewConfig?.params?.[name]?.[paramName]
-      return { name: paramName, value: toFormValue(value, config), config }
+      return {
+        name: paramName,
+        value: toFormValue(value, config),
+        config
+      }
     })
   }))
 }
@@ -602,7 +602,10 @@ async function encodeBrowserXlsx(): Promise<{ blob: Blob; warnings: string[] } |
     return null
   }
   assertCurrent()
-  return { blob: new Blob([bytes], { type: XLSX_MIME_TYPE }), warnings }
+  return {
+    blob: new Blob([bytes], { type: XLSX_MIME_TYPE }),
+    warnings
+  }
 }
 
 /**

@@ -15,11 +15,7 @@ import approveSvg from '@/assets/bpm/approve.svg'
 import cancelSvg from '@/assets/bpm/cancel.svg'
 import rejectSvg from '@/assets/bpm/reject.svg'
 import runningSvg from '@/assets/bpm/running.svg'
-import {
-  applySubFormsPermission,
-  hasSubForm,
-  isSubFieldPermissionField
-} from '@/views/bpm/components/simple-process-design/utils'
+import { applySubFormsPermission, hasSubForm, isSubFieldPermissionField } from '@/views/bpm/utils'
 import { useFormCreate } from '@/plugins/form-create'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import {

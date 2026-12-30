@@ -20,13 +20,12 @@ const emit = defineEmits<{ success: [] }>()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formLoading = ref(false)
 const formType = ref<string>('create') // create / update / finish / detail
 const isEditable = computed(() => ['create', 'update'].includes(formType.value))
 const isFinish = computed(() => formType.value === 'finish')
 const isDetail = computed(() => ['detail', 'finish'].includes(formType.value)) // 表单整体只读
 const isHeaderReadonly = computed(() => ['finish', 'detail'].includes(formType.value))
-const dialogTitle = computed(() => {
+const title = computed(() => {
   const titles: Record<string, string> = {
     create: '新增装箱单',
     update: '编辑装箱单',
@@ -35,6 +34,7 @@ const dialogTitle = computed(() => {
   }
   return titles[formType.value] || formType.value
 })
+const formLoading = ref(false)
 const activeTab = ref('subPackage')
 const defaultData: Partial<MesWmPackageSaveReqVO> & { status?: number } = {
   id: undefined,
@@ -161,7 +161,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="1100px">
+  <Dialog :title="title" v-model="dialogVisible" width="1100px">
     <ElForm
       ref="formRef"
       :model="formData"

@@ -19,8 +19,7 @@ interface RelationState {
 }
 
 const writeState: ConversationWriteState = {
-  // 当前运行时的会话写状态
-  barrierTail: Promise.resolve(),
+  barrierTail: Promise.resolve(), // 当前运行时的会话写状态
   tails: new Map()
 }
 const relationStates = new Map<string, RelationState>() // 群关系消息终态

@@ -61,7 +61,7 @@ async function getOperateLog() {
 const formRef = ref<InstanceType<typeof RecruitPostForm>>()
 
 /** 编辑 */
-function openForm() {
+function handleForm() {
   formRef.value?.open(postId)
 }
 
@@ -82,7 +82,7 @@ onMounted(async () => {
       v-hasPermi="['hrm:recruit:post:update']"
       :disabled="!post.id"
       type="primary"
-      @click="openForm"
+      @click="handleForm"
     >
       <Icon class="mr-5px" icon="ep:edit" />
       编辑

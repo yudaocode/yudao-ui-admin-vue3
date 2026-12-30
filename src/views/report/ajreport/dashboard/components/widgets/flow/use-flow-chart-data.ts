@@ -25,8 +25,7 @@ export const useFlowChartData = (
 
   const isStaticData = () => optionsData.value.dataType == 'staticData'
 
-  // 联动收到的取数参数：键为 contextData 的参数名
-  const linkageContextData: Record<string, any> = {}
+  const linkageContextData: Record<string, any> = {} // 联动收到的取数参数：键为 contextData 的参数名
 
   /** 取数参数：配置的 dynamicData，contextData 叠加联动收到的值（只覆盖已有的键）；没有数据集时为 undefined */
   const getDynamicData = () => {
@@ -40,7 +39,10 @@ export const useFlowChartData = (
         contextData[key] = linkageContextData[key]
       }
     })
-    return { ...dynamicData, contextData }
+    return {
+      ...dynamicData,
+      contextData
+    }
   }
 
   /** 取一次动态数据 */
@@ -80,5 +82,9 @@ export const useFlowChartData = (
     { deep: true }
   )
 
-  return { styleObj, registerLinkageTarget, setOptionsData }
+  return {
+    styleObj,
+    registerLinkageTarget,
+    setOptionsData
+  }
 }

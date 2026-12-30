@@ -1,10 +1,10 @@
 <script setup lang="ts">
+import type { CarouselProperty } from './config'
 import { useVModel } from '@vueuse/core'
 
 import AppLinkInput from '@/views/mall/promotion/diy/components/app-link-input/index.vue'
 import Draggable from '@/views/mall/promotion/diy/components/draggable/index.vue'
 
-import { CarouselProperty } from './config'
 import ComponentContainerProperty from '../../component-container-property.vue'
 
 // 轮播图属性面板

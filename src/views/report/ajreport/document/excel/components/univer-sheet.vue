@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * Excel 表格容器（Univer，上游跟进 AF.24）：设计器、后台预览、匿名分享三个入口共用。
+ * Excel 表格容器（Univer）：设计器、后台预览、匿名分享三个入口共用。
  *
  * 表格运行时是外置的资源包，首次用到时才下载（见 document/utils/univer-runtime.ts）；本组件只通过它暴露的接口操作表格，
  * 宿主的包里没有 Univer。图表由宿主的 ECharts 画在运行时提供的浮动容器里（见 excelChart.ts）。
@@ -35,8 +35,7 @@ const loading = ref(false)
 const errorMessage = ref('')
 
 let handle: UniverHandle | null = null
-// 当前表格挂载的节点：每次创建各用一个子节点，销毁时连同节点一起移除
-let mountElement: HTMLElement | null = null
+let mountElement: HTMLElement | null = null // 当前表格挂载的节点：每次创建各用一个子节点，销毁时一起移除
 // 组件是否已卸载：卸载后才完成的创建直接销毁
 let destroyed = false
 
@@ -123,7 +122,7 @@ async function create(
     try {
       created = await runtime.mountWorkbook(element, snapshot, {
         ...options,
-        // AJ 合同由宿主传入（见 univerWorkbench.ts）
+        // AJ 合同由宿主传入（见 univer-workbench.ts）
         ...AJ_SHEETS_CONTRACT_OPTIONS,
         renderChart,
         onSelection: (cell) => emit('selection', cell),

@@ -73,5 +73,8 @@ export function useSelectedItems<T>(
     return result
   })
 
-  return { selectedCount, selectedItems }
+  return {
+    selectedCount,
+    selectedItems
+  }
 }

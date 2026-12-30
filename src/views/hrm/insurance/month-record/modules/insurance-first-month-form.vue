@@ -6,7 +6,7 @@ defineOptions({ name: 'HrmInsuranceFirstMonthForm' })
 
 const emit = defineEmits<{ success: [year: number] }>() // 定义组件事件
 
-const message = useMessage() // 消息弹窗
+const message = useMessage()
 
 const dialogVisible = ref(false) // 弹窗的是否展示
 const formLoading = ref(false) // 表单的加载中

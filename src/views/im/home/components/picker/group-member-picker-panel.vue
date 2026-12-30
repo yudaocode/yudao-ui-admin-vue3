@@ -54,7 +54,6 @@ const lockedSet = computed(() => new Set(props.lockedIds))
 const disabledSet = computed(() => new Set(props.disabledIds))
 const selectedSet = computed(() => new Set(props.selectedIds))
 
-/** 当前展示的成员：剔除 hideIds、剔除已退群（DISABLE）、按关键字大小写无关过滤 */
 const shownMembers = computed(() => {
   const keywordLower = keyword.value.trim().toLowerCase()
   return props.members.filter(
@@ -63,7 +62,7 @@ const shownMembers = computed(() => {
       member.status !== CommonStatusEnum.DISABLE &&
       (!keywordLower || member.showName.toLowerCase().includes(keywordLower))
   )
-})
+}) // 当前展示的成员：剔除隐藏和已退群（DISABLE）的，按关键字过滤
 
 /** 已选数 + 已选成员列表：三态优先级 + 顺序拼接由 useSelectedItems 统一承担 */
 const { selectedCount, selectedItems: selectedMembers } = useSelectedItems<GroupMemberLite>(

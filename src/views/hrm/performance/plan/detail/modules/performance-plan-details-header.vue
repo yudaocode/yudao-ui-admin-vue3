@@ -12,7 +12,7 @@ defineProps<{
 
 const emit = defineEmits<{
   back: []
-}>() // 定义 back 事件
+}>()
 </script>
 
 <template>

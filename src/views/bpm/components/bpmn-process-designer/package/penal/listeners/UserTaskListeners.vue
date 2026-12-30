@@ -202,7 +202,6 @@ async function removeListenerField(field, index) {
   listenerForm.value.fields.splice(index, 1)
 }
 
-// 打开监听器弹窗
 const processListenerDialogRef = ref<InstanceType<typeof ProcessListenerDialog>>()
 
 /** 打开监听器选择弹窗 */

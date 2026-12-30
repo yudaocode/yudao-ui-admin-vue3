@@ -73,7 +73,7 @@ export function isMediaMessageType(type: number): boolean {
   return ImContentTypeMedia.includes(type)
 }
 
-/** 是否私聊会话；同时收窄类型 */
+/** 是否私聊会话 */
 export function isPrivateConversation(type: number | undefined): boolean {
   return type === ImConversationType.PRIVATE
 }

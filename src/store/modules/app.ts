@@ -1,11 +1,11 @@
+import type { ElementPlusSize } from '@/types/elementPlus'
+import type { LayoutType } from '@/types/layout'
+import type { ThemeTypes } from '@/types/theme'
 import { useCssVar } from '@vueuse/core'
 import { ElMessage } from 'element-plus'
 import { defineStore } from 'pinia'
 
 import { CACHE_KEY, useCache } from '@/hooks/web/useCache'
-import { ElementPlusSize } from '@/types/elementPlus'
-import { LayoutType } from '@/types/layout'
-import { ThemeTypes } from '@/types/theme'
 import { camelToKebabCase, setCssVar } from '@/utils'
 import { getCssColorVariable, hexToRGB, isDarkColor, lighten, mix } from '@/utils/color'
 import { isHeaderNavLayout, normalizeLayout } from '@/utils/layout'
@@ -313,7 +313,7 @@ export const useAppStore = defineStore('app', {
       this.setAllColorRgbVars()
     },
 
-    // 处理element自带的主题色和辅助色的-rgb切换主题变化，如：--el-color-primary-rgb
+    /** 处理 element 自带的主题色和辅助色的 -rgb 切换主题变化，如：--el-color-primary-rgb */
     setAllColorRgbVars() {
       // 需要处理的颜色类型列表
       const colorTypes = ['primary', 'success', 'warning', 'danger', 'error', 'info']

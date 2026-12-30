@@ -1,6 +1,6 @@
 <!-- 广告魔方 -->
 <script setup lang="ts">
-import { MagicCubeProperty } from './config'
+import type { MagicCubeProperty } from './config'
 
 defineOptions({ name: 'MagicCube' })
 const props = defineProps<{ property: MagicCubeProperty }>()

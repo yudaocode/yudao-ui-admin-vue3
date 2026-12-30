@@ -6,7 +6,7 @@ import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { formatDate } from '@/utils/date'
 import { createSupplyApply, getSupplyApply, updateSupplyApply } from '@/api/oa/supply/apply'
-import { OaSupplyItemSelect } from '@/views/oa/supply/item/components'
+import { OaSupplyItemSelectDialog } from '@/views/oa/supply/item/components'
 
 defineOptions({ name: 'OaSupplyApplyForm' })
 
@@ -17,7 +17,7 @@ const emit = defineEmits<{
 const { t } = useI18n()
 const message = useMessage()
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = ref('')
 const formLoading = ref(false)
 const formData = ref<Omit<OaSupplyApplyRespVO, 'id'> & { id?: number }>({ items: [], fileUrls: [] })
 const formRules = reactive({
@@ -27,12 +27,12 @@ const formRules = reactive({
   reason: [{ required: true, whitespace: true, message: '申请事由不能为空', trigger: 'blur' }]
 })
 const formRef = ref<FormInstance>()
-const itemSelectRef = ref<InstanceType<typeof OaSupplyItemSelect>>()
+const itemSelectRef = ref<InstanceType<typeof OaSupplyItemSelectDialog>>()
 
 /** 打开弹窗 */
 async function open(type: string, id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
+  title.value = t('action.' + type)
   resetForm()
   if (id) {
     formLoading.value = true
@@ -127,7 +127,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="1000px">
+  <Dialog v-model="dialogVisible" :title="title" width="1000px">
     <ElForm
       ref="formRef"
       v-loading="formLoading"
@@ -236,5 +236,5 @@ defineExpose({ open })
       <ElButton @click="dialogVisible = false">取 消</ElButton>
     </template>
   </Dialog>
-  <OaSupplyItemSelect ref="itemSelectRef" @select="handleSelectItem" />
+  <OaSupplyItemSelectDialog ref="itemSelectRef" @select="handleSelectItem" />
 </template>

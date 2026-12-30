@@ -70,7 +70,6 @@ const registerAddressHex = computed(() => {
   return '0x' + formData.value.registerAddress.toString(16).toUpperCase().padStart(4, '0')
 })
 
-/** 是否显示位索引：仅 FC03/FC04、BOOLEAN、1 个寄存器的点位，可以取寄存器中的某一位（需求来源：https://t.zsxq.com/Qg5LP） */
 const showBitIndex = computed(() => {
   const functionCode = formData.value.functionCode
   return (
@@ -79,7 +78,7 @@ const showBitIndex = computed(() => {
     formData.value.rawDataType === ModbusRawDataTypeEnum.BOOLEAN &&
     formData.value.registerCount === 1
   )
-})
+}) // 是否显示位索引：这类点位可以取寄存器中的某一位（需求来源：https://t.zsxq.com/Qg5LP）
 
 const propertyList = computed(() =>
   props.thingModelList.filter((item) => item.type === IoTThingModelTypeEnum.PROPERTY)

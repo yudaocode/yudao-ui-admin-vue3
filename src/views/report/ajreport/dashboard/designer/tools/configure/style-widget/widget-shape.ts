@@ -1,5 +1,5 @@
 /**
- * 基础图形 json（上游 I4LRQA）：矩形、圆形、直线、箭头；实线、虚线、点线；填充色、线条色可配置（见 widgetShape.vue）
+ * 基础图形 json（上游 I4LRQA）：矩形、圆形、直线、箭头；实线、虚线、点线；填充色、线条色可配置（见 widget-shape.vue）
  */
 import type { WidgetTool } from '@/views/report/ajreport/dashboard/designer/tools/types'
 

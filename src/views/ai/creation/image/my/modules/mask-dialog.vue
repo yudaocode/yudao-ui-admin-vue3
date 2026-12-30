@@ -12,7 +12,7 @@ const emit = defineEmits<{ success: [] }>()
 const message = useMessage()
 const { httpRequest } = useUpload()
 
-const PROMPT_MAX = 1200 // 与 AiMidjourneyModalReqVO.prompt 上限一致
+const PROMPT_MAX = 1200 // 重绘提示词的最大长度
 const BRUSH_COLOR = '#409eff' // 涂抹层的显示颜色
 
 interface Stroke {
@@ -142,7 +142,7 @@ function handlePointerUp() {
   redraw()
 }
 
-/** 撤销、清空 */
+/** 撤销上一笔涂抹 */
 function handleUndo() {
   strokes.value.pop()
   redraw()

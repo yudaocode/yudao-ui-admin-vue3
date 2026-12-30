@@ -66,7 +66,9 @@ export const parseExternalRouteLocation = (rawPath: string): ParsedRouteLocation
       path: url.toString()
     }
   } catch {
-    return { path: rawPath }
+    return {
+      path: rawPath
+    }
   }
 }
 

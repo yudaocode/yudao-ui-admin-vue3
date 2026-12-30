@@ -34,7 +34,11 @@ function handleAddIntent() {
     config.value.intents = []
   }
   const list: WorkflowIntent[] = config.value.intents
-  list.push({ id: nextWorkflowIntentId(list), name: '', description: '' })
+  list.push({
+    id: nextWorkflowIntentId(list),
+    name: '',
+    description: ''
+  })
 }
 
 /** 删除意图：通知编辑器删除该意图出口的连线 */

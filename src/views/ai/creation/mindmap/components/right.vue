@@ -181,7 +181,7 @@ onMounted(() => {
     resizeObserver = new ResizeObserver(() => updateHeight())
     resizeObserver.observe(contentRef.value)
   }
-  /** 初始化思维导图 **/
+  // 初始化思维导图
   try {
     markMap = Markmap.create(svgRef.value!)
     const { el } = Toolbar.create(markMap)

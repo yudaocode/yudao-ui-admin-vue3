@@ -4,7 +4,7 @@
   Props:
     multiple — true 多选（checkbox），false 单选（radio）；默认 true
   Events:
-    selected(rows: BatchVO[]) — 确认选择后触发，单选时数组长度为 1
+    selected(rows: MesWmBatchRespVO[]) — 确认选择后触发，单选时数组长度为 1
   Expose:
     open(selectedIds?, itemId?) — 打开弹窗，可传入已选 ID 用于预选高亮，itemId 用于默认过滤物料
 -->

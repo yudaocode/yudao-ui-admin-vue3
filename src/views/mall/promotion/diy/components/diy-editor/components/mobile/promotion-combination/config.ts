@@ -1,4 +1,7 @@
-import { ComponentStyle, DiyComponent } from '@/views/mall/promotion/diy/components/diy-editor/util'
+import type {
+  ComponentStyle,
+  DiyComponent
+} from '@/views/mall/promotion/diy/components/diy-editor/util'
 
 /** 拼团属性 */
 export interface PromotionCombinationProperty {
@@ -35,7 +38,6 @@ export interface PromotionCombinationFieldProperty {
   color: string // 颜色
 }
 
-// 定义组件
 export const component = {
   id: 'PromotionCombination',
   name: '拼团',
@@ -69,4 +71,4 @@ export const component = {
       marginBottom: 8
     } as ComponentStyle
   }
-} as DiyComponent<PromotionCombinationProperty>
+} as DiyComponent<PromotionCombinationProperty> // 拼团组件配置

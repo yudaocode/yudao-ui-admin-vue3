@@ -5,6 +5,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { MailAccountSaveReqVO } from '@/api/system/mail/account'
 
 import { createMailAccount, getMailAccount, updateMailAccount } from '@/api/system/mail/account'
+import { EMAIL_REGEX } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getBoolDictOptions } from '@/utils/dict'
 
@@ -30,7 +31,7 @@ const formData = ref<Partial<MailAccountSaveReqVO>>({ ...defaultData })
 const formRules = reactive<FormRules<MailAccountSaveReqVO>>({
   mail: [
     { required: true, message: '邮箱不能为空', trigger: 'blur' },
-    { type: 'email', message: '请输入正确的邮箱格式', trigger: ['blur', 'change'] }
+    { pattern: EMAIL_REGEX, message: '请输入正确的邮箱格式', trigger: ['blur', 'change'] }
   ],
   username: [{ required: true, message: '用户名不能为空', trigger: 'blur' }],
   password: [{ required: true, message: '密码不能为空', trigger: 'blur' }],

@@ -1,4 +1,7 @@
-import { ComponentStyle, DiyComponent } from '@/views/mall/promotion/diy/components/diy-editor/util'
+import type {
+  ComponentStyle,
+  DiyComponent
+} from '@/views/mall/promotion/diy/components/diy-editor/util'
 
 /** 图片展示属性 */
 export interface ImageBarProperty {
@@ -7,7 +10,6 @@ export interface ImageBarProperty {
   style: ComponentStyle // 组件样式
 }
 
-// 定义组件
 export const component = {
   id: 'ImageBar',
   name: '图片展示',
@@ -21,4 +23,4 @@ export const component = {
       marginBottom: 8
     } as ComponentStyle
   }
-} as DiyComponent<ImageBarProperty>
+} as DiyComponent<ImageBarProperty> // 图片展示组件配置

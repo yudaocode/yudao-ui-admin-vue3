@@ -1,4 +1,4 @@
-import { DiyComponent } from '@/views/mall/promotion/diy/components/diy-editor/util'
+import type { DiyComponent } from '@/views/mall/promotion/diy/components/diy-editor/util'
 
 /** 底部导航菜单属性 */
 export interface TabBarProperty {
@@ -24,7 +24,6 @@ export interface TabBarStyle {
   activeColor: string // 选中的颜色
 }
 
-// 定义组件
 export const component = {
   id: 'TabBar',
   name: '底部导航',
@@ -64,7 +63,7 @@ export const component = {
       }
     ]
   }
-} as DiyComponent<TabBarProperty>
+} as DiyComponent<TabBarProperty> // 底部导航组件配置
 
 export const THEME_LIST = [
   { id: 'red', name: '中国红', icon: 'icon-park-twotone:theme', color: '#d10019' },

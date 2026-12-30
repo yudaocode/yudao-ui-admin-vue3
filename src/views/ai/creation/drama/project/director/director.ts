@@ -3,7 +3,6 @@ import { Euler, MathUtils, Quaternion } from 'three'
 
 // ========== 类型与常量 ==========
 
-/** A portable previs document. Frames, metres and degrees are independent of WebGL. */
 export type Vec3 = [number, number, number]
 export type DirectorKind = 'actor' | 'box' | 'wall' | 'door' | 'castle' | 'cannon'
 export type DirectorAction =
@@ -87,6 +86,7 @@ export interface CameraFollow {
   offset: Vec3
   height: number
 }
+/** 导演工程文档：按帧、米、角度存储，不依赖 WebGL */
 export interface DirectorDocument {
   schema: 1
   fps: 24

@@ -1,8 +1,14 @@
-import type { RouteLocationNormalized, RouteMeta, Router, RouteRecordNormalized } from 'vue-router'
+import type {
+  RouteLocationNormalized,
+  RouteMeta,
+  Router,
+  RouteRecordNormalized,
+  RouteRecordRaw
+} from 'vue-router'
 import type { Component } from 'vue'
 
 import { defineComponent, h } from 'vue'
-import { createRouter, createWebHashHistory, RouteRecordRaw, RouterView } from 'vue-router'
+import { createRouter, createWebHashHistory, RouterView } from 'vue-router'
 
 import { cloneDeep, omit } from 'lodash-es'
 
@@ -57,7 +63,7 @@ export const registerComponent = (componentPath: string) => {
   }
 }
 
-/* Layout */
+/** 加载后台整体布局 */
 export const Layout = () => import('@/layout/layout.vue')
 
 // 嵌套动态目录只需要透传子路由；不能再次渲染完整 Layout，否则内容区会重复出现顶部栏和侧边栏。

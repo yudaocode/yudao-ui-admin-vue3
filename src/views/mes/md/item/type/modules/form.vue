@@ -116,11 +116,7 @@ async function getItemTypeTree() {
 
 /** 自动生成分类编码 */
 async function handleGenerateCode() {
-  try {
-    formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.MD_ITEM_TYPE_CODE)
-  } catch (e) {
-    console.error(e)
-  }
+  formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.MD_ITEM_TYPE_CODE)
 }
 
 /** 供父组件打开表单弹窗 */

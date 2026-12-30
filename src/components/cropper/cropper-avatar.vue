@@ -31,7 +31,10 @@ const sourceValue = ref(props.value) // 当前展示的图片 URL
 const cropperModalRef = ref<InstanceType<typeof CropperModal>>()
 const getImageStyle = computed((): CSSProperties => {
   const width = `${`${props.width}`.replace(/px/, '')}px`
-  return { width, height: width }
+  return {
+    width,
+    height: width
+  }
 })
 
 watchEffect(() => {

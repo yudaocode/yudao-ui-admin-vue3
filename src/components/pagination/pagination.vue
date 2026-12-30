@@ -1,4 +1,4 @@
-<!-- 基于 ruoyi-vue3 的 Pagination 重构，核心是简化无用的属性，并使用 ts 重写 -->
+<!-- 分页组件 -->
 <script lang="ts" setup>
 import { computed, watchEffect } from 'vue'
 

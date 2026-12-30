@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import type { HttpRequestParam } from '../../consts'
 import { BpmHttpRequestParamTypeEnum } from '@/utils/constants'
 
-import { HttpRequestParam, BPM_HTTP_REQUEST_PARAM_TYPES } from '../../consts'
+import { BPM_HTTP_REQUEST_PARAM_TYPES } from '../../consts'
 import { useFormFieldsAndStartUser } from '../../node'
 defineOptions({
   name: 'HttpRequestParamSetting'
@@ -19,8 +20,7 @@ const props = withDefaults(
   }
 )
 
-// 流程表单字段，发起人字段
-const formFieldOptions = useFormFieldsAndStartUser()
+const formFieldOptions = useFormFieldsAndStartUser() // 流程表单字段和发起人字段
 
 /** 监听类型变化，清空值 */
 function handleTypeChange(item: HttpRequestParam) {

@@ -209,7 +209,6 @@ function onDateConfirm() {
 const memberPopoverVisible = ref(false)
 const memberSearchKeyword = ref('')
 
-/** 群成员 picker 列表：从 groupStore 拉 + 适配 GroupMemberLite + 关键字过滤 */
 const filteredMembersForPicker = computed<GroupMemberLite[]>(() => {
   if (!isGroup.value || !conversation.value) {
     return []
@@ -427,8 +426,8 @@ function locateMessage(messageId: number) {
   visible.value = false
 }
 
+/** 供父组件打开历史消息弹窗 */
 defineExpose({
-  /** 打开历史消息抽屉 */
   open() {
     visible.value = true
   }

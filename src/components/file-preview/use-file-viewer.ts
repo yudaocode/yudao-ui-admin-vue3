@@ -71,12 +71,11 @@ export function useFileViewer(
 
   const extension = computed(() => resolveFileExtension(props.fileName, props.fileType, props.url))
   const fileName = computed(() => resolveFileName(extension.value, props.fileName, props.url))
-  /** 当前文件是否因受限预览而不渲染 */
   const restrictedUnsupported = computed(
     () =>
       RESTRICTED_UNSUPPORTED_EXTENSIONS.has(extension.value) &&
       (!props.downloadable || !!props.downloadHandler)
-  )
+  ) // 当前文件是否因受限预览而不渲染
 
   const errorTitle = computed(() => {
     if (status.value === 'engine-error') {
@@ -133,7 +132,6 @@ export function useFileViewer(
     return false
   }
 
-  /** viewer 配置：主题、语言跟随项目设置；下载、打印、导出由 downloadable 显式控制 */
   const viewerOptions = computed<FileViewerOptions>(() => {
     const allowed = props.downloadable
     return {
@@ -155,7 +153,7 @@ export function useFileViewer(
       // 只在顶层注册：viewer 会依次执行顶层与 toolbar 上的钩子，重复注册会导致自定义下载执行两次
       beforeOperation: guardOperation
     }
-  })
+  }) // viewer 配置：主题、语言跟随项目设置；下载、打印、导出由 downloadable 显式控制
 
   let controller: FileViewerController | null = null // 当前组件独占的 viewer 控制器
   let requestId = 0 // 每次加载递增，用于丢弃过期的异步结果

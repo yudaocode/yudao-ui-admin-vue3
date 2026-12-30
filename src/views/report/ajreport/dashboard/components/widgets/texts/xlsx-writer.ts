@@ -41,8 +41,7 @@ export function crc32(bytes: Uint8Array) {
 
 // ---------- XML 工具 ----------
 
-// XML 1.0 不允许的控制字符，直接剔除
-const INVALID_XML_CHARS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g
+const INVALID_XML_CHARS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g // XML 1.0 不允许的控制字符，直接剔除
 
 /** 转义 XML 文本，并剔除 XML 1.0 不允许的控制字符 */
 function escapeXml(value: unknown) {
@@ -135,7 +134,12 @@ const DOS_DATE = 0x0021 // (年-1980)<<9 | 月<<5 | 日 = 0<<9 | 1<<5 | 1
 function zipStore(files: { name: string; data: Uint8Array }[]) {
   const entries = files.map((file) => {
     const nameBytes = encoder.encode(file.name)
-    return { nameBytes, data: file.data, crc: crc32(file.data), offset: 0 }
+    return {
+      nameBytes,
+      data: file.data,
+      crc: crc32(file.data),
+      offset: 0
+    }
   })
 
   let localSize = 0

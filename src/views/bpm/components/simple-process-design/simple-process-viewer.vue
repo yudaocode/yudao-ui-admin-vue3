@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import type { SimpleFlowNode } from './consts'
 import { useWatchNode } from './node'
-import { SimpleFlowNode } from './consts'
 import SimpleProcessModel from './simple-process-model.vue'
 
 defineOptions({
@@ -12,11 +12,10 @@ const props = defineProps({
     type: Object as () => SimpleFlowNode,
     required: true
   },
-  // 流程任务
   tasks: {
     type: Array,
     default: () => [] as any[]
-  },
+  }, // 流程任务
   // 流程实例
   processInstance: {
     type: Object,

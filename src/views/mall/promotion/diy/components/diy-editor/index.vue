@@ -3,6 +3,7 @@
 import type { DiyComponent, DiyComponentLibrary, PageConfig } from './util'
 import type { PropType } from 'vue'
 
+import type { NavigationBarProperty } from './components/mobile/navigation-bar/config'
 import draggable from 'vuedraggable'
 
 import { cloneDeep, isEmpty, isString } from '@/utils'
@@ -13,8 +14,7 @@ import { component as PAGE_CONFIG_COMPONENT } from './components/mobile/page-con
 import {
   component as NAVIGATION_BAR_COMPONENT,
   isNavigationBarAlwaysShow,
-  isNavigationBarShowType,
-  NavigationBarProperty
+  isNavigationBarShowType
 } from './components/mobile/navigation-bar/config'
 import { component as TAB_BAR_COMPONENT } from './components/mobile/tab-bar/config'
 import { componentConfigs, components } from './components/mobile'
@@ -34,8 +34,7 @@ const tabBarComponent = ref<DiyComponent<any>>(cloneDeep(TAB_BAR_COMPONENT))
 const selectedComponent = ref<DiyComponent<any>>()
 // 选中的组件索引
 const selectedComponentIndex = ref<number>(-1)
-// 组件列表
-const pageComponents = ref<DiyComponent<any>[]>([])
+const pageComponents = ref<DiyComponent<any>[]>([]) // 组件列表
 // 定义属性
 const props = defineProps({
   // 页面配置，支持Json字符串；新页面的 property 可能为空
@@ -92,7 +91,10 @@ watch(
     pageComponents.value = ((typeof modelValue !== 'string' && modelValue?.components) || []).map(
       (item) => {
         const component = componentConfigs[item.id]
-        return { ...component, property: item.property }
+        return {
+          ...component,
+          property: item.property
+        }
       }
     )
   },
@@ -132,7 +134,10 @@ function pageConfigChange() {
     tabBar: tabBarComponent.value.property,
     components: pageComponents.value.map((component) => {
       // 只保留APP有用的字段
-      return { id: component.id, property: component.property }
+      return {
+        id: component.id,
+        property: component.property
+      }
     })
   } as PageConfig
   if (!props.showTabBar) {

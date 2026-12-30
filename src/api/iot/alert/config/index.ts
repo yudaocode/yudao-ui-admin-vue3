@@ -68,8 +68,9 @@ export const deleteAlertConfig = async (id: number) => {
 }
 
 /** 查询告警配置精简列表 */
-export const getSimpleAlertConfigList = async () => {
+export const getSimpleAlertConfigList = async (status?: number) => {
   return await request.get<IotAlertConfigRespVO[]>({
-    url: `/iot/alert-config/simple-list`
+    url: `/iot/alert-config/simple-list`,
+    params: { status }
   })
 }

@@ -17,7 +17,7 @@ const { copy: copyText } = useClipboard()
 const router = useRouter() // 路由：按部署路径补全分享链接
 
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = ref('')
 const formLoading = ref(false)
 const created = ref(false) // 是否已创建：创建后展示链接和分享码
 const formData = ref<{
@@ -49,7 +49,7 @@ function open(report: { reportCode: string; reportName: string; reportType: stri
   dialogVisible.value = true
   // 打印模板显示为「打印模板」，其余类型沿用「报表」
   const typeName = report.reportType === AJ_REPORT_TYPE.PRINT ? '打印模板' : '报表'
-  dialogTitle.value = '【' + report.reportName + '】' + typeName + '分享'
+  title.value = '【' + report.reportName + '】' + typeName + '分享'
   resetForm()
   formData.value.reportCode = report.reportCode
 }
@@ -105,7 +105,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="520" :fullscreen="false">
+  <Dialog v-model="dialogVisible" :title="title" width="520" :fullscreen="false">
     <ElForm
       v-if="!created"
       ref="formRef"

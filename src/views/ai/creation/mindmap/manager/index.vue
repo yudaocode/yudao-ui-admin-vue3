@@ -1,13 +1,12 @@
 <!-- 思维导图管理列表页 -->
 <script setup lang="ts">
 import type { AiMindMapRespVO } from '@/api/ai/creation/mindmap'
-import type { UserSimpleRespVO } from '@/api/system/user'
 import type { FormInstance } from 'element-plus'
 
 import { deleteMindMap, getMindMapPage } from '@/api/ai/creation/mindmap'
-import { getSimpleUserList } from '@/api/system/user'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { formatTokenCount } from '@/views/ai/utils'
+import { UserSelect } from '@/views/system/user/components'
 
 import { MindMapRight } from '../components'
 
@@ -26,7 +25,7 @@ const queryParams = reactive({
   createTime: []
 })
 const queryFormRef = ref<FormInstance>()
-const userList = ref<UserSimpleRespVO[]>([])
+const userSelectRef = ref<InstanceType<typeof UserSelect>>() // 列表的用户名称复用它已加载的选项
 const previewVisible = ref(false) // drawer 的显示隐藏
 const previewVisible2 = ref(false) // right 的显示隐藏
 const previewContent = ref<string | undefined>('') // 预览的导图内容；生成中、失败的记录为空
@@ -82,11 +81,7 @@ async function openPreview(row: AiMindMapRespVO) {
 }
 
 /** 初始化 */
-onMounted(async () => {
-  handleRefresh()
-  // 获得用户列表
-  userList.value = await getSimpleUserList()
-})
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -102,19 +97,13 @@ onMounted(async () => {
       label-width="68px"
     >
       <ElFormItem label="用户编号" prop="userId">
-        <ElSelect
+        <UserSelect
+          ref="userSelectRef"
           v-model="queryParams.userId"
           clearable
           placeholder="请输入用户编号"
           class="!w-240px"
-        >
-          <ElOption
-            v-for="item in userList"
-            :key="item.id"
-            :label="item.nickname"
-            :value="item.id"
-          />
-        </ElSelect>
+        />
       </ElFormItem>
       <ElFormItem label="提示词" prop="prompt">
         <ElInput
@@ -149,7 +138,7 @@ onMounted(async () => {
       <ElTableColumn label="编号" align="center" prop="id" width="180" fixed="left" />
       <ElTableColumn label="用户" align="center" prop="userId" width="180">
         <template #default="scope">
-          <span>{{ userList.find((item) => item.id === scope.row.userId)?.nickname }}</span>
+          <span>{{ userSelectRef?.format(scope.row.userId) }}</span>
         </template>
       </ElTableColumn>
       <ElTableColumn label="提示词" align="center" prop="prompt" width="180" />

@@ -72,16 +72,20 @@ function handleRead(id: number) {
   }
 }
 
-const forwardingIds = ref<number[]>([]) // 正在确认或提交转发的公告编号
+const forwardingIds = ref<number[]>([]) // 正在提交转发的公告编号
 /** 转发公告 */
 async function handleForward(announcement: OaAnnouncementRespVO) {
   if (!announcement.id || announcement.forwarded || forwardingIds.value.includes(announcement.id)) {
     return
   }
+  // 转发的二次确认
+  try {
+    await message.confirm('确定将该公告转发给自己的下属吗？')
+  } catch {
+    return
+  }
   forwardingIds.value.push(announcement.id)
   try {
-    // 转发的二次确认
-    await message.confirm('确定将该公告转发给自己的下属吗？')
     // 发起转发
     const count = await forwardAnnouncement(announcement.id)
     // 更新当前公告的转发状态
@@ -91,9 +95,10 @@ async function handleForward(announcement: OaAnnouncementRespVO) {
     } else {
       message.info('暂无可转发的下属')
     }
-  } catch {
-    // 取消或请求失败后刷新，同步其他页面已完成的转发状态
+  } catch (error) {
+    // 请求失败后刷新，同步其他页面已完成的转发状态
     await handleRefresh()
+    throw error
   } finally {
     forwardingIds.value = forwardingIds.value.filter((id) => id !== announcement.id)
   }

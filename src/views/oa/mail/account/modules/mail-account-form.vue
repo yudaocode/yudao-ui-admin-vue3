@@ -2,6 +2,7 @@
 import type { OaMailAccountSaveReqVO } from '@/api/oa/mail/account'
 import type { FormInstance, FormRules } from 'element-plus'
 
+import { EMAIL_REGEX } from '@/utils'
 import { getIntDictOptions } from '@/utils/dict'
 import { createMailAccount, getMailAccount, updateMailAccount } from '@/api/oa/mail/account'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
@@ -14,11 +15,10 @@ const emit = defineEmits<{
   success: []
 }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}邮箱账号`)
 const formLoading = ref(false)
 const formData = ref<OaMailAccountSaveReqVO>({
   providerId: undefined,
@@ -31,7 +31,7 @@ const formData = ref<OaMailAccountSaveReqVO>({
 const formRules = reactive<FormRules>({
   mail: [
     { required: true, message: '请输入邮箱地址', trigger: 'blur' },
-    { type: 'email', message: '请输入正确邮箱地址', trigger: 'blur' },
+    { pattern: EMAIL_REGEX, message: '请输入正确邮箱地址', trigger: 'blur' },
     { max: 255, message: '邮箱地址长度不能超过 255 个字符', trigger: 'blur' }
   ],
   providerId: [{ required: true, message: '请选择邮箱服务', trigger: 'change' }],
@@ -58,7 +58,6 @@ const formRef = ref<FormInstance>()
 /** 打开弹窗 */
 async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t(id ? 'action.update' : 'action.create')
   resetForm()
   formLoading.value = true
   try {
@@ -131,7 +130,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="600px">
+  <Dialog v-model="dialogVisible" :title="title" width="600px">
     <!-- 账号配置 -->
     <ElForm
       ref="formRef"

@@ -19,7 +19,7 @@ const {
   queryEchartsData
 } = useWidget(props, { setOptionsData })
 
-// 样式只取配置（setup）和坐标（position），同原来展平后的取值；不含数据（data），数据集参数、字段名不会混进样式
+// 样式只取配置（setup）和坐标（position）；不含数据（data），数据集参数、字段名不会混进样式
 const transStyle = computed(() =>
   objToOne({ setup: props.value!.setup, position: props.value!.position })
 )
@@ -29,12 +29,10 @@ const transStyle = computed(() =>
 const dynamicValue = ref<unknown>() // 动态数据取回的地址（原值）
 const dynamicFailed = ref(false) // 动态地址加载失败
 const isDynamicData = computed(() => optionsData.value.dataType === 'dynamicData')
-/** 生效的动态地址：只用可信地址（见 imageUrl.ts）；为空、不可信、加载失败时为空串 */
 const dynamicUrl = computed(() =>
   isDynamicData.value && !dynamicFailed.value ? toTrustedImageUrl(dynamicValue.value) : ''
-)
-/** 显示的图片：动态地址可用时用它，否则退回「图片地址」配置的默认图（静态数据、旧大屏同原来） */
-const imageUrl = computed(() => dynamicUrl.value || transStyle.value.imageAdress)
+) // 生效的动态地址：只用可信地址（见 image-url.ts）；为空、不可信、加载失败时为空串
+const imageUrl = computed(() => dynamicUrl.value || transStyle.value.imageAdress) // 显示的图片：动态地址可用时用它，否则退回「图片地址」配置的默认图（静态数据、旧大屏同原来）
 /** 动态地址加载失败：退回默认图；默认图本身失败时同原来，不处理 */
 function handleImageError() {
   if (dynamicUrl.value) {
@@ -49,8 +47,7 @@ function handleImageError() {
 const zoomable = computed(
   () => props.ispreview && !asBackground.value && !!transStyle.value.clickZoom && !!imageUrl.value
 )
-/** 放大按钮的可访问名称：带上图层名称，同一大屏有多张图片时可区分 */
-const zoomLabel = computed(() => '放大查看' + (transStyle.value.layerName || '图片'))
+const zoomLabel = computed(() => '放大查看' + (transStyle.value.layerName || '图片')) // 放大按钮的可访问名称：带上图层名称，同一大屏有多张图片时可区分
 let closeViewer: (() => void) | undefined // 当前打开的放大预览，组件卸载（离开页面、定时刷新重建）时一并关闭
 
 /** 放大预览图片 */
@@ -103,8 +100,7 @@ const imgStyle = computed(() => ({
     : 'none'
 }))
 
-// 联动收到的取数参数，只保存在本组件运行时（同文本组件）：不写回 props，之后定时刷新继续叠加
-const linkageContextData: Record<string, any> = {}
+const linkageContextData: Record<string, any> = {} // 联动收到的取数参数：不写回 props，之后定时刷新继续叠加
 
 /** 取数参数：配置的 dynamicData，contextData 叠加联动收到的值（只覆盖已有的键）；没有选数据集时为 undefined，不取数 */
 function getDynamicData() {
@@ -118,7 +114,10 @@ function getDynamicData() {
       contextData[key] = linkageContextData[key]
     }
   })
-  return { ...dynamicData, contextData }
+  return {
+    ...dynamicData,
+    contextData
+  }
 }
 
 /** 取一次动态地址 */

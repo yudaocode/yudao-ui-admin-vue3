@@ -1,6 +1,6 @@
 <!--
   平行坐标：每行是一条折线，name 为折线名称，其余键各是一根坐标轴（动态数据按字段用途「坐标轴」的字段顺序），
-  整形规则见 core/charts/statChartData.ts 的 buildParallelData：有非数字值的轴按分类轴，缺值在该轴断开、不补 0
+  整形规则见 core/charts/stat-chart-data.ts 的 buildParallelData：有非数字值的轴按分类轴，缺值在该轴断开、不补 0
 -->
 <script lang="ts" setup>
 import type { ParallelRow } from '@/views/report/ajreport/dashboard/components/core/charts/stat-chart-data'

@@ -190,13 +190,12 @@ const isModbusProduct = computed(() =>
   )
 ) // 是否为 Modbus 产品：载荷为 Modbus PDU
 
-/** 是否支持透传下发：HTTP、CoAP 不支持；OPC UA 一期只读，也不支持 */
 const rawSupported = computed(
   () =>
     ![ProtocolTypeEnum.HTTP, ProtocolTypeEnum.COAP, ProtocolTypeEnum.OPC_UA_CLIENT].includes(
       props.product.protocolType as ProtocolTypeEnum
     )
-)
+) // 是否支持透传下发：HTTP、CoAP 不支持；OPC UA 一期只读，也不支持
 
 /** 透传下发：确认后真实发送给设备；Modbus 写操作额外确认功能码和地址 */
 async function handleRawPush() {

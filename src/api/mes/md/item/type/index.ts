@@ -37,8 +37,11 @@ export const getItemTypeList = async (params?: MesMdItemTypeListReqVO) => {
 }
 
 /** 查询物料产品分类精简列表 */
-export const getSimpleItemTypeList = async () => {
-  return await request.get<MesMdItemTypeRespVO[]>({ url: `/mes/md/item-type/simple-list` })
+export const getSimpleItemTypeList = async (status?: number) => {
+  return await request.get<MesMdItemTypeRespVO[]>({
+    url: `/mes/md/item-type/simple-list`,
+    params: { status }
+  })
 }
 
 /** 查询物料产品分类 */

@@ -9,8 +9,7 @@ export interface UseResizeOptions {
 
 const EDGE_SIZE = 8 // 距离对话框边缘多少像素内可以拖拽调整尺寸
 
-// 内容区最大高度需要给标题栏、底部按钮及上下边距预留的空间
-const RESERVED_HEIGHT = 165
+const RESERVED_HEIGHT = 165 // 标题栏、底部按钮及上下边距的预留高度（px）
 
 const CURSOR_MAP: Record<string, string> = {
   left: 'ew-resize',
@@ -49,7 +48,7 @@ export const useResize = (options: UseResizeOptions) => {
 
     const isFullscreen = () => dialogEl.classList.contains('is-fullscreen')
 
-    // 内容区高度：Dialog 开启 scroll 时由 ElScrollbar 承载
+    /** 获取内容区高度：Dialog 开启 scroll 时由 ElScrollbar 承载 */
     const getContentHeight = () => {
       const scrollbar = dialogEl.querySelector<HTMLElement>(
         `.${elNamespace}-dialog__body .${elNamespace}-scrollbar`
@@ -57,7 +56,7 @@ export const useResize = (options: UseResizeOptions) => {
       return scrollbar?.offsetHeight ?? 0
     }
 
-    // 鼠标所在边缘：top / bottom / left / right 及四角组合，不在边缘时为 ''
+    /** 获取鼠标所在边缘：top / bottom / left / right 及四角组合，不在边缘时为 '' */
     const getDirection = (e: MouseEvent) => {
       const rect = dialogEl.getBoundingClientRect()
       let vertical = ''
@@ -92,7 +91,7 @@ export const useResize = (options: UseResizeOptions) => {
       dialogEl.style.cursor = ''
     }
 
-    // 捕获阶段处理：位于边缘时阻止事件继续传到标题栏，避免同时触发 ElDialog 的拖动
+    /** 捕获阶段处理：位于边缘时阻止事件继续传到标题栏，避免同时触发 ElDialog 的拖动 */
     const handleMouseDown = (e: MouseEvent) => {
       if (!direction || e.button !== 0 || isFullscreen()) {
         return

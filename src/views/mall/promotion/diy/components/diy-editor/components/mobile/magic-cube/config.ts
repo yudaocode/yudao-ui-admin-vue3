@@ -1,5 +1,8 @@
 import type { Rect } from '@/views/mall/promotion/diy/components/magic-cube-editor/util'
-import { ComponentStyle, DiyComponent } from '@/views/mall/promotion/diy/components/diy-editor/util'
+import type {
+  ComponentStyle,
+  DiyComponent
+} from '@/views/mall/promotion/diy/components/diy-editor/util'
 
 /** 广告魔方属性 */
 export interface MagicCubeProperty {
@@ -16,7 +19,6 @@ export interface MagicCubeItemProperty extends Rect {
   url: string // 链接
 }
 
-// 定义组件
 export const component = {
   id: 'MagicCube',
   name: '广告魔方',
@@ -32,4 +34,4 @@ export const component = {
       marginBottom: 8
     } as ComponentStyle
   }
-} as DiyComponent<MagicCubeProperty>
+} as DiyComponent<MagicCubeProperty> // 广告魔方组件配置

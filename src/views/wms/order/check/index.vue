@@ -16,7 +16,7 @@ import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { formatDateTime, defaultShortcuts } from '@/utils/date'
 import { UserDialogSelect } from '@/views/system/user/components'
-import { WarehouseSelect } from '@/views/wms/md/warehouse/components'
+import { WmsWarehouseSelect } from '@/views/wms/md/warehouse/components'
 import {
   formatQuantity,
   getLossClass,
@@ -275,7 +275,7 @@ onMounted(handleRefresh)
         </ElSelect>
       </ElFormItem>
       <ElFormItem label="仓库" prop="warehouseId">
-        <WarehouseSelect v-model="queryParams.warehouseId" class="!w-240px" />
+        <WmsWarehouseSelect v-model="queryParams.warehouseId" class="!w-240px" />
       </ElFormItem>
       <ElFormItem label="单据日期" prop="orderTime">
         <ElDatePicker

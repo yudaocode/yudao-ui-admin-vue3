@@ -3,7 +3,7 @@ import type { Ref } from 'vue'
 import { computed, ref, toRaw } from 'vue'
 
 /**
- * 可选的无 UI 表单状态 hook（名称与导出对齐上游 packages/hooks/src/useForm.ts，来源 c7f8db52d、14d2bec7b）
+ * 可选的无 UI 表单状态 hook
  *
  * - 不依赖任何表单组件实例，不是旧的 schema Form 注册 hook；业务表单直接使用 el-form
  * - values / dirty / reset 只处理顶层字段（浅复制、Object.is 比较），不做嵌套深比较

@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import type { CopyTaskFormType } from '../node'
 import type { FormInstance } from 'element-plus'
 
+import type { SimpleFlowNode } from '../consts'
 import {
   BpmCandidateStrategyEnum,
   BpmFieldPermissionType,
@@ -8,15 +10,8 @@ import {
 } from '@/utils/constants'
 import { defaultProps } from '@/utils/tree'
 
-import { SimpleFlowNode, CANDIDATE_STRATEGY, MULTI_LEVEL_DEPT } from '../consts'
-import {
-  useWatchNode,
-  useDrawer,
-  useNodeName,
-  useFormFieldsPermission,
-  useNodeForm,
-  CopyTaskFormType
-} from '../node'
+import { CANDIDATE_STRATEGY, MULTI_LEVEL_DEPT } from '../consts'
+import { useWatchNode, useDrawer, useNodeName, useFormFieldsPermission, useNodeForm } from '../node'
 import FieldsPermissionSetting from './components/fields-permission-setting.vue'
 defineOptions({
   name: 'CopyTaskNodeConfig'
@@ -39,8 +34,7 @@ const { settingVisible, closeDrawer, openDrawer } = useDrawer()
 const currentNode = useWatchNode(props)
 // 节点名称
 const { nodeName, showInput, clickIcon, blurEvent } = useNodeName(BpmNodeTypeEnum.COPY_TASK_NODE)
-// 激活的 Tab 标签页
-const activeTabName = ref('user')
+const activeTabName = ref('user') // 激活的 Tab 标签页
 // 表单字段权限配置
 const {
   formType,
@@ -58,7 +52,7 @@ const deptFieldOnFormOptions = computed(() =>
   formFieldOptions.filter((item) => item.type === 'DeptSelect')
 )
 // 抄送人表单配置
-const formRef = ref<FormInstance>() // 表单 Ref
+const formRef = ref<FormInstance>()
 // 表单校验规则
 const formRules = reactive({
   candidateStrategy: [{ required: true, message: '抄送人设置不能为空', trigger: 'change' }],
@@ -225,6 +219,7 @@ defineExpose({ openDrawer, showCopyTaskNodeConfig })
                   :key="item.id"
                   :label="item.name"
                   :value="item.id!"
+                  :disabled="item.disabled"
                 />
               </ElSelect>
             </ElFormItem>
@@ -254,6 +249,7 @@ defineExpose({ openDrawer, showCopyTaskNodeConfig })
                   :key="item.id"
                   :label="item.name"
                   :value="item.id"
+                  :disabled="item.disabled"
                 />
               </ElSelect>
             </ElFormItem>

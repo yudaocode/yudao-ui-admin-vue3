@@ -3,6 +3,7 @@ import type { FmsAuxiliaryItemRespVO } from '@/api/fms/config/auxiliary/item'
 
 import { getSimpleAuxiliaryItemList } from '@/api/fms/config/auxiliary/item'
 import { isIdType, parseId } from '@/utils'
+import { buildStatusOptions } from '@/utils/format'
 import { useFmsStore } from '@/views/fms/store/fms'
 
 defineOptions({ name: 'FmsAuxiliaryItemSelect' })
@@ -12,6 +13,7 @@ const props = withDefaults(
     auxiliaryTypeId?: number // 辅助核算类别编号
     modelValue?: number | number[]
     multiple?: boolean
+    options?: FmsAuxiliaryItemRespVO[] // 父级已加载的项目，传入后（含空数组）不再自查
     disabled?: boolean
     clearable?: boolean
     filterable?: boolean
@@ -34,7 +36,9 @@ const emit = defineEmits<{
 const fmsStore = useFmsStore()
 const accountSetId = computed(() => fmsStore.getAccountSetId)
 const loading = ref(false)
-const auxiliaryItemList = ref<FmsAuxiliaryItemRespVO[]>([])
+const loadedList = ref<FmsAuxiliaryItemRespVO[]>([]) // 未传 options 时查询的项目
+const auxiliaryItemList = computed(() => props.options ?? loadedList.value)
+const auxiliaryItemOptions = computed(() => buildStatusOptions(auxiliaryItemList.value)) // 下拉选项，停用项置底并禁用
 
 /** 选中变化 */
 function handleChange(value: unknown) {
@@ -57,16 +61,16 @@ function handleChange(value: unknown) {
 
 /** 加载辅助核算项目列表 */
 async function getAuxiliaryItemList() {
+  if (props.options) {
+    return
+  }
   if (!accountSetId.value || !props.auxiliaryTypeId) {
-    auxiliaryItemList.value = []
+    loadedList.value = []
     return
   }
   loading.value = true
   try {
-    auxiliaryItemList.value = await getSimpleAuxiliaryItemList(
-      accountSetId.value,
-      props.auxiliaryTypeId
-    )
+    loadedList.value = await getSimpleAuxiliaryItemList(accountSetId.value, props.auxiliaryTypeId)
   } finally {
     loading.value = false
   }
@@ -103,10 +107,14 @@ defineExpose({ format })
     @update:model-value="handleChange"
   >
     <ElOption
-      v-for="item in auxiliaryItemList"
+      v-for="item in auxiliaryItemOptions"
       :key="item.id"
+      :disabled="item.disabled"
       :label="`${item.code} ${item.name}`"
       :value="item.id"
     />
+    <template v-if="$slots.footer" #footer>
+      <slot name="footer"></slot>
+    </template>
   </ElSelect>
 </template>

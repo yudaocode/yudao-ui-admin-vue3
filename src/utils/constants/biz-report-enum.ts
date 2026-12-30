@@ -110,7 +110,7 @@ export type AjDashboardFitMode = (typeof AJ_DASHBOARD_FIT_MODE)[keyof typeof AJ_
 export const AJ_EXCEL_EXPORT_TYPE = {
   EXCEL: 'excel', // 导出 Excel
   PDF: 'pdf', // 导出 PDF
-  WORD: 'word' // 芋道新增：导出 Word（docx），源没有
+  WORD: 'word' // 导出 Word（docx）
 } as const
 
 /** Excel 查看设置：查询参数的控件类型（上游跟进 UP-F01） */
@@ -126,7 +126,6 @@ export const AJ_SHARE_LINK_INVALID_CODE = '1003002191' // 分享链接已失效�
 
 /** 权限码 */
 export const AJ_PERMISSION = {
-  // 文档域：Excel、Word、PDF 共用一组权限
   DOCUMENT: {
     query: 'report:aj:document:query',
     create: 'report:aj:document:create',
@@ -134,8 +133,7 @@ export const AJ_PERMISSION = {
     delete: 'report:aj:document:delete',
     design: 'report:aj:document:design',
     share: 'report:aj:document:share'
-  },
-  // 大屏域
+  }, // 文档域：Excel、Word、PDF 共用一组权限
   DASHBOARD: {
     query: 'report:aj:dashboard:query',
     create: 'report:aj:dashboard:create',
@@ -145,8 +143,7 @@ export const AJ_PERMISSION = {
     export: 'report:aj:dashboard:export',
     import: 'report:aj:dashboard:import',
     share: 'report:aj:dashboard:share'
-  },
-  // 打印域
+  }, // 大屏域
   PRINT: {
     query: 'report:aj:print:query',
     create: 'report:aj:print:create',
@@ -154,5 +151,5 @@ export const AJ_PERMISSION = {
     delete: 'report:aj:print:delete',
     design: 'report:aj:print:design',
     share: 'report:aj:print:share'
-  }
+  } // 打印域
 } as const

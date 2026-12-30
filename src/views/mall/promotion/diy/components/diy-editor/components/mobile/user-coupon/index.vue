@@ -1,6 +1,6 @@
 <!-- 用户卡券 -->
 <script setup lang="ts">
-import { UserCouponProperty } from './config'
+import type { UserCouponProperty } from './config'
 
 defineOptions({ name: 'UserCoupon' })
 // 定义属性

@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import type { FormInstance } from 'element-plus'
 
+import type { SimpleFlowNode } from '../consts'
 import { BpmDelayTimerTypeEnum, BpmNodeTypeEnum } from '@/utils/constants'
 
-import { SimpleFlowNode, TIME_UNIT_TYPES, TimeUnitType, DELAY_TYPE } from '../consts'
+import { TIME_UNIT_TYPES, TimeUnitType, DELAY_TYPE } from '../consts'
 import { useWatchNode, useDrawer, useNodeName } from '../node'
 import { convertTimeUnit } from '../utils'
 defineOptions({
@@ -18,8 +19,7 @@ const { settingVisible, closeDrawer, openDrawer } = useDrawer()
 const currentNode = useWatchNode(props)
 // 节点名称
 const { nodeName, showInput, clickIcon, blurEvent } = useNodeName(BpmNodeTypeEnum.DELAY_TIMER_NODE)
-// 抄送人表单配置
-const formRef = ref<FormInstance>() // 表单 Ref
+const formRef = ref<FormInstance>()
 // 表单校验规则
 const formRules = reactive({
   delayType: [{ required: true, message: '延迟时间不能为空', trigger: 'change' }],

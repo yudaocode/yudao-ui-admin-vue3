@@ -424,7 +424,11 @@ function getDefaultCollaborationConfig(projectType: number) {
   const configs = itemTypes.map((workItemType) => getDefaultWorkItemTypeConfig(workItemType))
   const statuses = configs.flatMap((config) => config.statuses)
   const boards = configs.flatMap((config) => config.boards)
-  return { itemTypes, statuses, boards }
+  return {
+    itemTypes,
+    statuses,
+    boards
+  }
 }
 
 /** 获得单个事项类型的默认状态和看板 */
@@ -474,7 +478,15 @@ function createStatus(
   defaultStatus: boolean,
   sort: number
 ): PmsProjectTemplateSaveStatusTemplateReqVO {
-  return { code, name, workItemType, statusType, defaultStatus, sort, boardCode: code }
+  return {
+    code,
+    name,
+    workItemType,
+    statusType,
+    defaultStatus,
+    sort,
+    boardCode: code
+  }
 }
 
 /** 创建默认看板列 */
@@ -485,7 +497,13 @@ function createBoard(
   sort: number,
   statusCodes: string[]
 ): PmsProjectTemplateSaveBoardTemplateReqVO {
-  return { code, name, workItemType, sort, statusCodes }
+  return {
+    code,
+    name,
+    workItemType,
+    sort,
+    statusCodes
+  }
 }
 
 /** 卸载 */
@@ -604,9 +622,9 @@ defineExpose({ open })
             <div v-for="group in statusGroups" :key="group.value">
               <div class="mb-8px flex items-center gap-8px text-14px font-500">
                 <span>{{ group.label }}</span>
-                <span class="text-[var(--el-text-color-secondary)]"
-                  >（{{ group.statuses.length }}）</span
-                >
+                <span class="text-[var(--el-text-color-secondary)]">
+                  （{{ group.statuses.length }}）
+                </span>
               </div>
               <ElTable
                 :ref="(table) => setStatusTableRef(group.value, table)"
@@ -695,9 +713,10 @@ defineExpose({ open })
               title="拖拽调整看板列顺序；同一状态只能归属一个看板列"
               type="info"
             />
-            <ElButton type="primary" @click="handleAddBoard"
-              ><Icon icon="ep:plus" />新增看板列</ElButton
-            >
+            <ElButton type="primary" @click="handleAddBoard">
+              <Icon icon="ep:plus" />
+              新增看板列
+            </ElButton>
           </div>
           <ElTable ref="boardTableRef" :data="formData.boards" max-height="430px">
             <ElTableColumn align="center" width="44">
@@ -751,9 +770,9 @@ defineExpose({ open })
             </ElTableColumn>
             <ElTableColumn align="center" fixed="right" label="操作" width="70">
               <template #default="scope">
-                <ElButton link type="danger" @click="handleRemoveBoard(scope.$index)"
-                  >删除</ElButton
-                >
+                <ElButton link type="danger" @click="handleRemoveBoard(scope.$index)">
+                  删除
+                </ElButton>
               </template>
             </ElTableColumn>
           </ElTable>

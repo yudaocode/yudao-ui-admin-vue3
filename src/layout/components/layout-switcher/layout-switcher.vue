@@ -9,7 +9,7 @@ import { normalizeLayout } from '@/utils/layout'
 import { LayoutRadioPicker } from '@/layout/components/setting'
 
 // 顶部工具栏快捷切换页面布局：
-// 复用设置抽屉的 6 种布局选项与 appStore.setLayout（含缓存、移动端限制），不引入上游 4 种布局
+// 复用设置抽屉的 6 种布局选项与 appStore.setLayout（含缓存、移动端限制）
 // 外部属性（如工具栏的 header-action）落到原生触发按钮上，使整个悬停区域都可点击打开弹层
 defineOptions({ name: 'LayoutSwitcher', inheritAttrs: false })
 

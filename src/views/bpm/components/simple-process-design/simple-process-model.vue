@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { SimpleFlowNode } from './consts'
 import { ZoomOut, ZoomIn, ScaleToOriginal } from '@element-plus/icons-vue'
 
 import { BpmNodeTypeEnum } from '@/utils/constants'
@@ -6,7 +7,7 @@ import { isString } from '@/utils'
 import download from '@/utils/download'
 
 import ProcessNodeTree from './process-node-tree.vue'
-import { SimpleFlowNode, NODE_DEFAULT_TEXT } from './consts'
+import { NODE_DEFAULT_TEXT } from './consts'
 import { useWatchNode } from './node'
 
 defineOptions({
@@ -32,7 +33,6 @@ const processNodeTree = useWatchNode(props)
 provide('readonly', props.readonly)
 
 // TODO 可优化：拖拽有点卡顿
-/** 拖拽、放大缩小等操作 */
 let scaleValue = ref(100)
 const MAX_SCALE_VALUE = 200
 const MIN_SCALE_VALUE = 50

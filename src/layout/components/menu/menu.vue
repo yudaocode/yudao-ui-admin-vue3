@@ -1,7 +1,8 @@
 <script lang="tsx">
 import type { MenuInstance } from 'element-plus'
 
-import { PropType, nextTick, onBeforeUnmount, onMounted } from 'vue'
+import type { PropType } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted } from 'vue'
 
 import { ElMenu, ElScrollbar } from 'element-plus'
 

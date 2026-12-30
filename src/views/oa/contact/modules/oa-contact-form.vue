@@ -3,6 +3,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { OaContactSaveReqVO } from '@/api/oa/contact'
 
 import { createContact, getContact, updateContact } from '@/api/oa/contact'
+import { EMAIL_REGEX } from '@/utils'
 
 import OaContactCategorySelect from './oa-contact-category-select.vue'
 
@@ -13,7 +14,7 @@ const emit = defineEmits<{ success: [] }>()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = computed(() => (formData.value.id ? '修改外部联系人' : '新增外部联系人'))
 const formLoading = ref(false)
 const formData = ref<OaContactSaveReqVO>(createDefaultFormData())
 const formRules = reactive<FormRules>({
@@ -21,7 +22,7 @@ const formRules = reactive<FormRules>({
   mobile: [{ required: true, whitespace: true, message: '手机号码不能为空', trigger: 'blur' }],
   email: [
     { required: true, whitespace: true, message: '邮箱不能为空', trigger: 'blur' },
-    { type: 'email', message: '邮箱格式不正确', trigger: 'blur' }
+    { pattern: EMAIL_REGEX, message: '邮箱格式不正确', trigger: 'blur' }
   ]
 })
 const formRef = ref<FormInstance>()
@@ -29,7 +30,6 @@ const formRef = ref<FormInstance>()
 /** 打开弹窗 */
 async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = id ? '修改外部联系人' : '新增外部联系人'
   resetForm()
 
   formLoading.value = true
@@ -102,7 +102,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="760px">
+  <Dialog v-model="dialogVisible" :title="title" width="760px">
     <ElForm
       ref="formRef"
       v-loading="formLoading"

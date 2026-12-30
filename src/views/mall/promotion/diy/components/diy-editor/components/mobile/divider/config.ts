@@ -1,4 +1,4 @@
-import { DiyComponent } from '@/views/mall/promotion/diy/components/diy-editor/util'
+import type { DiyComponent } from '@/views/mall/promotion/diy/components/diy-editor/util'
 
 /** 分割线属性 */
 export interface DividerProperty {
@@ -9,7 +9,6 @@ export interface DividerProperty {
   borderType: 'solid' | 'dashed' | 'dotted' | 'none' // 类型
 }
 
-// 定义组件
 export const component = {
   id: 'Divider',
   name: '分割线',
@@ -21,4 +20,4 @@ export const component = {
     lineColor: '#dcdfe6',
     borderType: 'solid'
   }
-} as DiyComponent<DividerProperty>
+} as DiyComponent<DividerProperty> // 分割线组件配置

@@ -17,7 +17,7 @@ const dialogVisible = ref(false)
 const accountSetId = ref(0)
 const companyName = ref('')
 const vouchers = ref<FmsVoucherRespVO[]>([]) // 待打印凭证列表
-const formData = ref<VoucherPrintSetting>({ ...DEFAULT_VOUCHER_PRINT_SETTING }) // 打印设置
+const formData = ref<VoucherPrintSetting>({ ...DEFAULT_VOUCHER_PRINT_SETTING })
 const formRules = reactive<FormRules>({
   paperType: [
     { required: true, message: '请选择打印类型', trigger: 'change' },

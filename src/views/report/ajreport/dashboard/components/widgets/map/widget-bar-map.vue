@@ -196,7 +196,7 @@ const options = ref<any>({
             },
             {
               offset: 0.75,
-              color: 'rgb(22,255,255, 0)' // 100% 处的颜色
+              color: 'rgb(22,255,255, 0)' // 75% 处的颜色
             },
             {
               offset: 0.751,

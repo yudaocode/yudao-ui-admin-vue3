@@ -1,15 +1,10 @@
+<!-- 输入框：按 change（回车或失去焦点）向联动目标组件发送输入内容 -->
 <script lang="ts" setup>
 import {
   useWidget,
   widgetProps
 } from '@/views/report/ajreport/dashboard/components/core/widgets/use-widget'
 
-/**
- * 输入框。
- *
- * 走「组件联动」机制（同下拉框）：按 change（回车或失去焦点）向配置的目标组件发 {value: 输入内容, label: 输入内容}，
- * 目标组件按「参数映射」重新取数。
- */
 defineOptions({ name: 'WidgetInput' })
 
 const props = defineProps(widgetProps)

@@ -2,7 +2,8 @@
 import type { ComponentSize } from 'element-plus'
 import type { ColumnPreference, TableColumn } from '../types'
 
-import { defineComponent, unref, computed, PropType, ref } from 'vue'
+import type { PropType } from 'vue'
+import { defineComponent, unref, computed, ref } from 'vue'
 
 import { ElDropdown, ElDropdownMenu, ElDropdownItem } from 'element-plus'
 
@@ -28,16 +29,14 @@ export default defineComponent({
     ColumnSetting
   },
   props: {
-    // 当前列（已叠加用户偏好的渲染列）
     columns: {
       type: Array as PropType<TableColumn[]>,
       default: () => []
-    },
-    // 列设置“还原”使用的默认列
+    }, // 当前列（已叠加用户偏好的渲染列）
     defaultColumns: {
       type: Array as PropType<TableColumn[]>,
       default: undefined
-    }
+    } // 列设置“还原”使用的默认列
   },
   // confirm 事件参数为 ColumnPreference[]（按草稿顺序，仅 key / hidden / fixed）
   emits: ['refresh', 'changSize', 'confirm'],

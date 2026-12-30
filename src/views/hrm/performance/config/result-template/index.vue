@@ -16,7 +16,7 @@ import PerformanceResultTemplateForm from './modules/performance-result-template
 
 defineOptions({ name: 'HrmPerformanceResultTemplate' })
 
-const message = useMessage() // 消息弹窗
+const message = useMessage()
 const loading = ref(false) // 加载中
 const total = ref(0) // 列表总数
 const list = ref<HrmPerformanceResultTemplateRespVO[]>([]) // 列表数据

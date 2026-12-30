@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { SimpleFlowNode } from './consts'
 import {
   BpmNodeTypeEnum,
   BpmSimpleModeConditionTypeEnum,
@@ -9,7 +10,7 @@ import {
 } from '@/utils/constants'
 import { cloneDeep, generateUUID } from '@/utils'
 
-import { NODE_DEFAULT_NAME, SimpleFlowNode, DEFAULT_CONDITION_GROUP_VALUE } from './consts'
+import { NODE_DEFAULT_NAME, DEFAULT_CONDITION_GROUP_VALUE } from './consts'
 
 defineOptions({
   name: 'NodeHandler'

@@ -16,7 +16,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{
   edit: []
-}>() // 定义 edit 事件，用于编辑离职信息
+}>()
 
 const loading = ref(false) // 详情的加载中
 const quitInfo = ref<HrmEmployeeQuitInfoRespVO>() // 离职信息

@@ -1,6 +1,6 @@
 <!-- 弹窗广告 -->
 <script setup lang="ts">
-import { PopoverProperty } from './config'
+import type { PopoverProperty } from './config'
 
 defineOptions({ name: 'Popover' })
 // 定义属性

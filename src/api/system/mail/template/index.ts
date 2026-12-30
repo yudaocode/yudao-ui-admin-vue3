@@ -42,6 +42,7 @@ export interface MailTemplateSimpleRespVO {
   id: number // 模版编号
   name: string // 模版名字
   code: string // 模版编码
+  status: number // 状态，参见 CommonStatusEnum 枚举
 }
 
 /** 邮件发送 Request VO */

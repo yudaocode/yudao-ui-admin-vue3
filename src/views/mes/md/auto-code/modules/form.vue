@@ -20,11 +20,10 @@ import AutoCodePartList from './part-list.vue'
 defineOptions({ name: 'AutoCodeRuleForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}编码规则`)
 const formLoading = ref(false)
 const activeTab = ref('parts')
 const defaultData: Partial<MesMdAutoCodeRuleRespVO> = {
@@ -54,7 +53,6 @@ const formRef = ref<FormInstance>()
 /** 打开表单 */
 async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t(id ? 'action.update' : 'action.create')
   activeTab.value = 'parts'
   resetForm()
   if (!id) {
@@ -108,7 +106,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog :title="dialogTitle" v-model="dialogVisible" width="1000px">
+  <Dialog :title="title" v-model="dialogVisible" width="1000px">
     <ElForm
       ref="formRef"
       :model="formData"

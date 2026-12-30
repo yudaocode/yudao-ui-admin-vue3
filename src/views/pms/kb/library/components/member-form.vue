@@ -152,8 +152,7 @@ defineExpose({ open })
                 v-if="scope.row.deptName"
                 class="mt-4px text-12px text-[var(--el-text-color-secondary)]"
               >
-                {{ scope.row.parentDeptName ? `${scope.row.parentDeptName} / ` : ''
-                }}{{ scope.row.deptName }}
+                {{ [scope.row.parentDeptName, scope.row.deptName].filter(Boolean).join(' / ') }}
               </div>
             </div>
           </template>

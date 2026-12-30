@@ -1,16 +1,11 @@
 <!-- AI 短剧画布：节点卡片 -->
 <script setup lang="ts">
+import type { DramaCanvasKind, DramaCanvasNode } from '../canvas'
 import { Handle, Position } from '@vue-flow/core'
 
 import { DICT_TYPE } from '@/utils/constants'
 
-import {
-  DRAMA_CANVAS_ICONS as ICONS,
-  DRAMA_CANVAS_LABELS,
-  DRAMA_IMAGE_PURPOSES,
-  DramaCanvasKind,
-  DramaCanvasNode
-} from '../canvas'
+import { DRAMA_CANVAS_ICONS as ICONS, DRAMA_CANVAS_LABELS, DRAMA_IMAGE_PURPOSES } from '../canvas'
 
 defineOptions({ name: 'AiDramaCanvasNodeCard' })
 

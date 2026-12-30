@@ -1,6 +1,6 @@
 <!-- 轮播图 -->
 <script setup lang="ts">
-import { CarouselProperty } from './config'
+import type { CarouselProperty } from './config'
 
 defineOptions({ name: 'Carousel' })
 

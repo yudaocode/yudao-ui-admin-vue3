@@ -1,5 +1,5 @@
 // 世界地图 world.json 的国家英文名（properties.name） -> 中文显示名，用作 widgetGlobalMap 的 nameMap；
-// 世界底图及版本来源见 ./mapLoader。键只用当前 world.json（Natural Earth 5.1.1）里的区域名，没有中文名的区域显示英文名
+// 世界底图及版本来源见 ./map-loader。键只用当前 world.json（Natural Earth 5.1.1）里的区域名，没有中文名的区域显示英文名
 export const nameMap: Record<string, string> = {
   Afghanistan: '阿富汗',
   Angola: '安哥拉',

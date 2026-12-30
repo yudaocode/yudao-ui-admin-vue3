@@ -1,9 +1,8 @@
-// 轮播图的渲染常量：渲染组件 widgetSlider.vue 和组件配置 designer/tools/configure/texts/widget-slider.ts 共用
+// 轮播图的渲染常量：渲染组件 widget-slider.vue 和组件配置 designer/tools/configure/texts/widget-slider.ts 共用
 
 export const SLIDER_IMAGE_COUNT = 6 // 图片槽位个数（image1 ~ imageN）
 
-// 本地默认图片（public/ajreport/slider/ 下，随前端发布，不走外链）
-const BASE = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/')
+const BASE = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/') // 本地默认图片（public/ajreport/slider/ 下，随前端发布，不走外链）
 export const SLIDER_DEFAULT_IMAGES = [
   `${BASE}ajreport/slider/default-1.svg`,
   `${BASE}ajreport/slider/default-2.svg`

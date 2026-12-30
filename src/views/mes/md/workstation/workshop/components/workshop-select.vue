@@ -3,6 +3,7 @@
 import type { MesMdWorkshopRespVO } from '@/api/mes/md/workstation/workshop'
 
 import { getSimpleWorkshopList } from '@/api/mes/md/workstation/workshop'
+import { buildStatusOptions } from '@/utils/format'
 
 defineOptions({ name: 'MdWorkshopSelect', inheritAttrs: false })
 
@@ -25,8 +26,10 @@ const emit = defineEmits<{
   change: [item: MesMdWorkshopRespVO | undefined]
 }>()
 
-const allList = ref<MesMdWorkshopRespVO[]>([])
-const filteredList = ref<MesMdWorkshopRespVO[]>([])
+type WorkshopOption = MesMdWorkshopRespVO & { disabled?: boolean }
+
+const allList = ref<WorkshopOption[]>([])
+const filteredList = ref<WorkshopOption[]>([])
 const selectedItem = ref<MesMdWorkshopRespVO | undefined>() // 当前选中的车间对象（用于 tooltip 展示）
 
 const selectValue = computed({
@@ -76,7 +79,7 @@ watch(
 
 /** 加载车间列表 */
 onMounted(async () => {
-  allList.value = await getSimpleWorkshopList()
+  allList.value = buildStatusOptions(await getSimpleWorkshopList())
   filteredList.value = allList.value
   // 列表加载完成后，回显 selectedItem
   if (props.modelValue != null) {
@@ -109,7 +112,13 @@ defineExpose({ format })
       class="!w-1/1"
       @change="handleChange"
     >
-      <ElOption v-for="item in filteredList" :key="item.id" :label="item.name" :value="item.id">
+      <ElOption
+        v-for="item in filteredList"
+        :key="item.id"
+        :label="item.name"
+        :value="item.id"
+        :disabled="item.disabled"
+      >
         <div class="flex items-center gap-8px">
           <span>{{ item.name }}</span>
           <ElTag v-if="item.code" size="small" type="info" class="ml-4px">

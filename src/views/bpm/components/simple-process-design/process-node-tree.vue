@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { SimpleFlowNode } from './consts'
 import { BpmNodeTypeEnum } from '@/utils/constants'
 
 import StartUserNode from './nodes/start-user-node.vue'
@@ -12,7 +13,6 @@ import DelayTimerNode from './nodes/delay-timer-node.vue'
 import RouterNode from './nodes/router-node.vue'
 import TriggerNode from './nodes/trigger-node.vue'
 import ChildProcessNode from './nodes/child-process-node.vue'
-import { SimpleFlowNode } from './consts'
 import { useWatchNode } from './node'
 defineOptions({
   name: 'ProcessNodeTree'

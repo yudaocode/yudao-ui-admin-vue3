@@ -13,22 +13,18 @@ import { dirname, extname, join, resolve } from 'path'
 const VIRTUAL_ID = 'virtual:offline-icons'
 const RESOLVED_VIRTUAL_ID = '\0' + VIRTUAL_ID
 
-// 图标名前缀，与 Icon.vue 的解析规则一致
-const ICON_PREFIX = 'vi-'
+const ICON_PREFIX = 'vi-' // 图标名前缀，与 Icon.vue 的解析规则一致
 
-// 已由 src/plugins/svg-icon 全量注册的集合，不再重复打包（两处需保持一致）
-const FULL_COLLECTIONS = ['ep', 'fa', 'fa-solid']
+const FULL_COLLECTIONS = ['ep', 'fa', 'fa-solid'] // 已由 src/plugins/svg-icon 全量注册的集合，两处需保持一致
 
-// 扫描的源码类型
-const SCAN_EXTENSIONS = ['.vue', '.ts', '.tsx', '.js', '.jsx']
+const SCAN_EXTENSIONS = ['.vue', '.ts', '.tsx', '.js', '.jsx'] // 扫描的源码类型
 
 // 图标名称：prefix:name，二者均为小写字母、数字以'-'连接（Iconify 命名规则）
 const NAME_PART = '[a-z0-9]+(?:-[a-z0-9]+)*'
 const ICON_NAME_REG = new RegExp(`(?<![\\w:-])(${NAME_PART}):(${NAME_PART})(?![\\w:-])`, 'g')
 const CONFIG_NAME_REG = new RegExp(`^(${NAME_PART}):(${NAME_PART})$`)
 
-// 子集保留的集合级属性：默认尺寸与偏移
-const COLLECTION_PROPS = ['width', 'height', 'left', 'top']
+const COLLECTION_PROPS = ['width', 'height', 'left', 'top'] // 子集保留的集合级属性：默认尺寸与偏移
 
 interface IconifyCollection {
   prefix: string
@@ -47,7 +43,9 @@ interface OfflineIconsResult {
 const listFiles = (dir: string, files: string[] = []): string[] => {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     // 不跟随源码符号链接，避免目录环路或扫描项目外内容。
-    if (entry.isSymbolicLink()) continue
+    if (entry.isSymbolicLink()) {
+      continue
+    }
     const file = join(dir, entry.name)
     if (entry.isDirectory()) {
       if (entry.name !== 'node_modules') {
@@ -64,7 +62,9 @@ const listFiles = (dir: string, files: string[] = []): string[] => {
 const normalizePrefix = (prefix: string, available: Set<string>) => {
   if (prefix.startsWith(ICON_PREFIX)) {
     const stripped = prefix.slice(ICON_PREFIX.length)
-    if (!available.has(prefix) && available.has(stripped)) return stripped
+    if (!available.has(prefix) && available.has(stripped)) {
+      return stripped
+    }
   }
   return prefix
 }
@@ -107,10 +107,11 @@ export const createOfflineIconsPlugin = (env: Record<string, string> = {}): Plug
       )
     }
 
-    // prefix -> 图标名称集合
-    const picked = new Map<string, Set<string>>()
+    const picked = new Map<string, Set<string>>() // prefix -> 图标名称集合
     const pick = (prefix: string, name: string) => {
-      if (FULL_COLLECTIONS.includes(prefix)) return
+      if (FULL_COLLECTIONS.includes(prefix)) {
+        return
+      }
       let names = picked.get(prefix)
       if (!names) {
         picked.set(prefix, (names = new Set()))
@@ -136,7 +137,9 @@ export const createOfflineIconsPlugin = (env: Record<string, string> = {}): Plug
     let extraCount = 0
     for (const raw of (env.VITE_OFFLINE_ICONS || '').split(',')) {
       const value = raw.trim()
-      if (!value) continue
+      if (!value) {
+        continue
+      }
       const match = CONFIG_NAME_REG.exec(value)
       const prefix = match ? normalizePrefix(match[1], available) : ''
       if (!match) {
@@ -171,8 +174,9 @@ export const createOfflineIconsPlugin = (env: Record<string, string> = {}): Plug
         if (
           Object.hasOwn(subset.icons, name) ||
           (subset.aliases && Object.hasOwn(subset.aliases, name))
-        )
+        ) {
           return
+        }
         if (Object.hasOwn(data.icons, name)) {
           subset.icons[name] = data.icons[name]
           return
@@ -198,7 +202,9 @@ export const createOfflineIconsPlugin = (env: Record<string, string> = {}): Plug
       config = resolvedConfig
     },
     buildStart() {
-      if (!enabled || result) return
+      if (!enabled || result) {
+        return
+      }
       result = generate()
       config?.logger.info(
         `[offline-icons] 离线图标子集：${result.collections.length} 个图标集，${result.iconCount} 个图标` +
@@ -209,8 +215,12 @@ export const createOfflineIconsPlugin = (env: Record<string, string> = {}): Plug
       return id === VIRTUAL_ID ? RESOLVED_VIRTUAL_ID : undefined
     },
     load(id) {
-      if (id !== RESOLVED_VIRTUAL_ID) return
-      if (!enabled) return 'export const offline = false\nexport const collections = []\n'
+      if (id !== RESOLVED_VIRTUAL_ID) {
+        return
+      }
+      if (!enabled) {
+        return 'export const offline = false\nexport const collections = []\n'
+      }
       if (!result) {
         result = generate()
       }

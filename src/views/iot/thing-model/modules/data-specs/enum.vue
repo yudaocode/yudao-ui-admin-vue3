@@ -34,7 +34,7 @@ function handleRemove(index: number) {
 }
 
 /** 校验枚举值 */
-const validateEnumValue: any = (_: any, value: any) => {
+function validateEnumValue(_: any, value: any): any {
   if (isEmpty(value)) {
     return Promise.reject(new Error('枚举值不能为空'))
   }
@@ -50,7 +50,7 @@ const validateEnumValue: any = (_: any, value: any) => {
 }
 
 /** 校验枚举描述 */
-const validateEnumName: any = (_: any, value: string) => {
+function validateEnumName(_: any, value: string): any {
   if (isEmpty(value)) {
     return Promise.reject(new Error('枚举描述不能为空'))
   }
@@ -70,7 +70,7 @@ const validateEnumName: any = (_: any, value: string) => {
 }
 
 /** 校验整个枚举列表 */
-const validateEnumList: any = (_: any, __: any) => {
+function validateEnumList(_: any, __: any): any {
   if (isEmpty(dataSpecsList.value)) {
     return Promise.reject(new Error('请至少添加一个枚举项'))
   }

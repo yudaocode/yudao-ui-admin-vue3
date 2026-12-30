@@ -1,1 +1,1 @@
-export { default as ChannelSelect } from './channel-select.vue'
+export { default as ChannelSelect } from './select.vue'

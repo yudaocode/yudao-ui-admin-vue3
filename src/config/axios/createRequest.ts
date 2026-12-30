@@ -88,7 +88,7 @@ export const createRequest = (options: CreateRequestOptions = {}): RequestClient
     }
   }
 
-  // 取消键优先级：requestKey > getRequestKey(config) > url > ''
+  /** 取消键优先级：requestKey > getRequestKey(config) > url > '' */
   const resolveKey = <Data>(config: RequestConfig<Data>) =>
     config.requestKey ?? options.getRequestKey?.(config) ?? config.url ?? ''
 

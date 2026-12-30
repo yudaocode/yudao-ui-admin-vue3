@@ -108,7 +108,6 @@ const statusMap = computed(() => {
   return result
 }) // nodeKey → 节点运行状态；循环体内的节点取最近一轮
 
-/** 表格行：已执行的节点按开始时间在前，未执行的节点按图中顺序在后 */
 const nodeRows = computed<NodeRow[]>(() => {
   const graphNodes = new Map(graph.value.nodes.map((node) => [node.id, node]))
   const toRow = (nodeKey: string, summary?: NodeSummary): NodeRow => {
@@ -127,7 +126,7 @@ const nodeRows = computed<NodeRow[]>(() => {
     .filter((node) => !executedKeys.has(node.id))
     .map((node) => toRow(node.id))
   return [...executed, ...pending]
-})
+}) // 表格行：已执行的节点按开始时间在前，未执行的节点按图中顺序在后
 
 const waitingRow = computed(() =>
   nodeRows.value.find((row) => row.status === AiWorkflowNodeRunStatusEnum.WAITING)

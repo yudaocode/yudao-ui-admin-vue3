@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import type { SimpleFlowNode } from '../consts'
 import { BpmNodeTypeEnum } from '@/utils/constants'
 import { generateUUID } from '@/utils'
 
 import NodeHandler from '../node-handler.vue'
 import ProcessNodeTree from '../process-node-tree.vue'
-import { SimpleFlowNode, NODE_DEFAULT_TEXT } from '../consts'
+import { NODE_DEFAULT_TEXT } from '../consts'
 import { useTaskStatusClass } from '../node'
 const { proxy } = getCurrentInstance() as any
 defineOptions({
@@ -25,8 +26,7 @@ const emits = defineEmits<{
 }>()
 
 const currentNode = ref<SimpleFlowNode>(props.flowNode)
-// 是否只读
-const readonly = inject<Boolean>('readonly')
+const readonly = inject<Boolean>('readonly') // 是否只读
 
 watch(
   () => props.flowNode,

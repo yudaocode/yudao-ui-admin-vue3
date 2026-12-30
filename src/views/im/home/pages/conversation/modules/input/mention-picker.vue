@@ -17,8 +17,7 @@ defineOptions({ name: 'ImMentionPicker' })
 const props = withDefaults(
   defineProps<{
     visible: boolean // 是否显示
-    // 浮层位置：x 横坐标 + top / bottom 二选一（bottom 锚定时 picker 下沿贴 @ 上方）
-    position?: { x: number; top?: number; bottom?: number }
+    position?: { x: number; top?: number; bottom?: number } // 浮层位置：x 横坐标 + top / bottom 二选一（bottom 锚定时 picker 下沿贴 @ 上方）
     members: GroupMemberLite[] // 当前群的成员列表
     searchText?: string // @ 后输入的过滤文本
     canAtAll?: boolean // 当前用户是否能 @ 全员（群主 / 管理员），父组件按角色算好传入
@@ -60,7 +59,6 @@ const allItem = computed<GroupMemberLite | null>(() => {
   }
 })
 
-/** 真成员：过滤自己 / 退群 / 不匹配关键字；不截断数量，浮层 max-height + el-scrollbar 撑滚动 */
 const memberItems = computed<GroupMemberLite[]>(() =>
   props.members.filter(
     (member) =>
@@ -69,12 +67,11 @@ const memberItems = computed<GroupMemberLite[]>(() =>
       !!member.showName &&
       member.showName.startsWith(props.searchText)
   )
-)
+) // 真成员：过滤自己 / 退群 / 不匹配关键字；不截断数量，浮层 max-height + el-scrollbar 撑滚动
 
-/** 键盘导航与 pickActive 走的扁平列表，allItem 在前、memberItems 在后 */
 const showMembers = computed<GroupMemberLite[]>(() =>
   allItem.value ? [allItem.value, ...memberItems.value] : memberItems.value
-)
+) // 键盘导航与 pickActive 走的扁平列表，allItem 在前、memberItems 在后
 
 /** 候选列表变化（用户输入关键词在过滤）→ 重置高亮到首项 + 滚回顶 */
 watch(showMembers, (list) => {

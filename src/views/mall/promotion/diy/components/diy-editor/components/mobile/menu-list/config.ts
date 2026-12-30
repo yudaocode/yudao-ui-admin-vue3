@@ -1,4 +1,7 @@
-import { ComponentStyle, DiyComponent } from '@/views/mall/promotion/diy/components/diy-editor/util'
+import type {
+  ComponentStyle,
+  DiyComponent
+} from '@/views/mall/promotion/diy/components/diy-editor/util'
 import { cloneDeep } from '@/utils'
 
 /** 列表导航属性 */
@@ -24,7 +27,6 @@ export const EMPTY_MENU_LIST_ITEM_PROPERTY = {
   subtitleColor: '#bbb'
 }
 
-// 定义组件
 export const component = {
   id: 'MenuList',
   name: '列表导航',
@@ -37,4 +39,4 @@ export const component = {
       marginBottom: 8
     } as ComponentStyle
   }
-} as DiyComponent<MenuListProperty>
+} as DiyComponent<MenuListProperty> // 列表导航组件配置

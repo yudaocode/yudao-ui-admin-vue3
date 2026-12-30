@@ -42,7 +42,7 @@ async function handleRefresh() {
 }
 
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = ref('')
 const formLoading = ref(false)
 const formRef = ref<FormInstance>()
 const formData = ref({
@@ -58,7 +58,7 @@ const formRules = reactive<FormRules>({
 /** 添加项目 */
 async function handleForm(type: string) {
   dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
+  title.value = t('action.' + type)
   resetForm()
 }
 
@@ -151,7 +151,7 @@ watch(
     </ElTable>
 
     <!-- 表单弹窗 -->
-    <Dialog :title="dialogTitle" v-model="dialogVisible" width="500px">
+    <Dialog :title="title" v-model="dialogVisible" width="500px">
       <ElForm
         ref="formRef"
         :model="formData"
