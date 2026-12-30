@@ -258,8 +258,20 @@ export const ExamPortalAnswerResultEnum = {
 export const ExamPracticeModeEnum = {
   ORDER: 1, // 顺序练习
   RANDOM: 2, // 随机练习
-  WRONG: 3 // 错题重练
+  WRONG: 3, // 错题重练
+  UNPRACTICED: 4, // 未练专项
+  FAVORITE: 5, // 收藏专项
+  RECITE: 6 // 背题模式，只看题与答案，不作答
 } as const
+
+export const ExamPracticeModeOptions = [
+  { label: '顺序练习', value: ExamPracticeModeEnum.ORDER },
+  { label: '随机练习', value: ExamPracticeModeEnum.RANDOM },
+  { label: '错题重练', value: ExamPracticeModeEnum.WRONG },
+  { label: '未练专项', value: ExamPracticeModeEnum.UNPRACTICED },
+  { label: '收藏专项', value: ExamPracticeModeEnum.FAVORITE },
+  { label: '背题模式', value: ExamPracticeModeEnum.RECITE }
+] // 刷题模式选项
 
 /** 收藏业务类型枚举 */
 export const ExamFavoriteBizTypeEnum = {

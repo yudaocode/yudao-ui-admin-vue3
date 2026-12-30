@@ -8,7 +8,7 @@ import type { FormInstance } from 'element-plus'
 
 import { getPracticeBankList } from '@/api/exam/portal/practice'
 import { getUserQuestionPage, updateFavorite } from '@/api/exam/portal/user-question'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, ExamPracticeModeEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { ExamBankSelect } from '@/views/exam/bank/components'
 import { ExamQuestionView } from '@/views/exam/question/components'
@@ -16,6 +16,7 @@ import { ExamQuestionView } from '@/views/exam/question/components'
 defineOptions({ name: 'ExamFavoriteQuestionList' })
 
 const message = useMessage() // 消息弹窗
+const router = useRouter()
 
 const loading = ref(true) // 列表的加载中
 const list = ref<ExamPortalUserQuestionRespVO[]>([]) // 列表的数据
@@ -75,6 +76,16 @@ async function handleCancel(questionId: number) {
   await getList()
 }
 
+/** 收藏专项练习；题库编号为 0 表示全部收藏的试题 */
+function handleStart() {
+  void router.push({
+    name: 'ExamPortalPracticeDetail',
+    query: { id: queryParams.bankId ?? 0, mode: ExamPracticeModeEnum.FAVORITE },
+    // 刷题页只使用一次；刷新页面时不再重新开始
+    state: { practiceStart: 'new' }
+  })
+}
+
 /** 从其它页面返回后，刷新列表 */
 onActivated(() => {
   if (deactivated) {
@@ -125,6 +136,9 @@ onMounted(getList)
     <ElFormItem>
       <ElButton @click="handleQuery"><Icon class="mr-5px" icon="ep:search" />搜索</ElButton>
       <ElButton @click="handleReset"><Icon class="mr-5px" icon="ep:refresh" />重置</ElButton>
+      <ElButton :disabled="total === 0" type="primary" @click="handleStart">
+        {{ queryParams.bankId ? '练习本题库收藏' : '收藏专项练习' }}
+      </ElButton>
     </ElFormItem>
   </ElForm>
 

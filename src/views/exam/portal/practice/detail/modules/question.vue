@@ -1,4 +1,4 @@
-<!-- 刷题题面：作答、判分结果与简答题自评 -->
+<!-- 刷题题面：作答、判分结果、简答题自评与背题 -->
 <script lang="ts" setup>
 import type {
   ExamPortalPracticeAnswerRespVO,
@@ -35,9 +35,16 @@ const emit = defineEmits<{
 }>()
 
 const userAnswer = defineModel<string[]>({ required: true }) // 当前作答
+const answerVisible = defineModel<boolean>('answerVisible', { required: true }) // 背题模式是否显示答案
 
 const isEssay = computed(() => props.question.type === ExamQuestionTypeEnum.ESSAY)
+const isRecite = computed(() => props.mode === ExamPracticeModeEnum.RECITE)
 const waitJudge = computed(() => props.result?.result === ExamAnswerResultEnum.NONE)
+const removeStreak = computed(() => props.result?.wrongRemoveStreak ?? 3) // 连对多少次后，移出错题本
+const favoriteCanceled = computed(
+  () => props.mode === ExamPracticeModeEnum.FAVORITE && !props.question.favorite
+) // 收藏专项中已取消收藏；服务端只允许作答已收藏的试题
+const answerDisabled = computed(() => props.submitting || favoriteCanceled.value)
 </script>
 
 <template>
@@ -45,6 +52,10 @@ const waitJudge = computed(() => props.result?.result === ExamAnswerResultEnum.N
     <DictTag :type="DICT_TYPE.EXAM_QUESTION_TYPE" :value="question.type" />
     <DictTag :type="DICT_TYPE.EXAM_QUESTION_DIFFICULTY" :value="question.difficulty" />
     <div class="ml-auto">
+      <ElButton v-if="isRecite" link type="primary" @click="answerVisible = !answerVisible">
+        <Icon :icon="answerVisible ? 'ep:hide' : 'ep:view'" class="mr-4px" />
+        {{ answerVisible ? '隐藏答案' : '显示答案' }}
+      </ElButton>
       <ElButton link type="primary" @click="emit('favorite')">
         <Icon :icon="question.favorite ? 'ep:star-filled' : 'ep:star'" class="mr-4px" />
         {{ question.favorite ? '取消收藏' : '收藏' }}
@@ -52,8 +63,19 @@ const waitJudge = computed(() => props.result?.result === ExamAnswerResultEnum.N
     </div>
   </div>
 
+  <!-- 背题：直接展示答案与解析 -->
+  <ExamQuestionView
+    v-if="isRecite"
+    :analysis="answerVisible ? question.analysis : undefined"
+    :options="question.options"
+    :score-rule="question.scoreRule"
+    :show-type="false"
+    :standard-answer="answerVisible ? question.standardAnswer : undefined"
+    :stem="question.stem"
+    :type="question.type"
+  />
   <!-- 已判分：展示答案与解析 -->
-  <template v-if="result">
+  <template v-else-if="result">
     <ExamQuestionView
       :analysis="result.analysis"
       :standard-answer="result.standardAnswer"
@@ -85,7 +107,8 @@ const waitJudge = computed(() => props.result?.result === ExamAnswerResultEnum.N
         <DictTag :type="DICT_TYPE.EXAM_ANSWER_RESULT" :value="result.result" />
         <span v-if="result.wrong" class="text-[var(--el-text-color-secondary)]">
           <template v-if="mode === ExamPracticeModeEnum.WRONG">
-            连续答对 {{ result.rightStreak }} / 3 次，满 3 次自动移出错题本
+            连续答对 {{ result.rightStreak }} / {{ removeStreak }} 次，满
+            {{ removeStreak }} 次自动移出错题本
           </template>
           <template v-else-if="result.result === ExamAnswerResultEnum.RIGHT">
             该题仍在错题本中，可在错题重练中移出
@@ -108,7 +131,7 @@ const waitJudge = computed(() => props.result?.result === ExamAnswerResultEnum.N
       v-if="question.type === ExamQuestionTypeEnum.BLANK && question.blankCount"
       v-model="userAnswer"
       :blank-count="question.blankCount"
-      :disabled="submitting"
+      :disabled="answerDisabled"
       :stem="question.stem"
       class="text-16px"
       @change="emit('change')"
@@ -121,14 +144,17 @@ const waitJudge = computed(() => props.result?.result === ExamAnswerResultEnum.N
       <ExamAnswerForm
         v-model="userAnswer"
         :blank-count="question.blankCount"
-        :disabled="submitting"
+        :disabled="answerDisabled"
         :options="question.options"
         :type="question.type"
         @change="emit('change')"
       />
     </template>
+    <div v-if="favoriteCanceled" class="mt-16px text-[var(--el-text-color-secondary)]">
+      已取消收藏，重新收藏后可以继续作答
+    </div>
     <ElButton
-      :disabled="userAnswer.length === 0 && !isEssay"
+      :disabled="favoriteCanceled || (userAnswer.length === 0 && !isEssay)"
       :loading="submitting"
       class="mt-16px"
       type="primary"

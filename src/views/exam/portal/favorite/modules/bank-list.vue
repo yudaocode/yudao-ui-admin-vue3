@@ -3,17 +3,12 @@
 import type { ExamPortalPracticeBankRespVO } from '@/api/exam/portal/practice'
 
 import { getFavoriteBankList } from '@/api/exam/portal/favorite'
-import { checkPermi } from '@/utils/permission'
 import { ExamPortalPracticeBankCard } from '@/views/exam/portal/practice/components'
 
 defineOptions({ name: 'ExamFavoriteBankList' })
 
 const loading = ref(true) // 列表的加载中
 const list = ref<ExamPortalPracticeBankRespVO[]>([]) // 题库列表
-const practicePermission = checkPermi([
-  'exam:portal-practice:query',
-  'exam:portal-user-question:query'
-]) // 是否有刷题权限；没有时不能刷题
 let deactivated = false // 是否离开过页面
 
 /** 查询题库列表 */
@@ -47,7 +42,6 @@ onMounted(getList)
         v-for="bank in list"
         :key="bank.id"
         :bank="bank"
-        :readonly="!practicePermission"
         @favorite="getList"
       />
     </div>

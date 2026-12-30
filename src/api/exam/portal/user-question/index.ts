@@ -21,6 +21,7 @@ export interface ExamPortalUserQuestionRespVO {
   wrong: boolean // 是否错题
   wrongCount: number // 累计错误次数
   rightStreak: number // 错题重练的连对次数
+  wrongRemoveStreak: number // 错题重练连对多少次后，移出错题
   lastWrongTime?: Date // 最近错误时间
   lastWrongSourceType?: number // 最近错误来源，参见 ExamWrongSourceTypeEnum 枚举
   favorite: boolean // 是否收藏

@@ -1,4 +1,4 @@
-<!-- 刷题：路由 /exam/portal/practice-detail?id=&mode=；id 为题库编号，仅错题重练允许不传或传 0（表示全部错题）；结束后按 history.state.back 返回来源页 -->
+<!-- 刷题：路由 /exam/portal/practice-detail?id=&mode=；id 为题库编号，仅错题重练、收藏专项允许不传或传 0（表示全部错题、全部收藏的试题）；结束后按 history.state.back 返回来源页 -->
 <script lang="ts" setup>
 import type {
   ExamPortalPracticeAnswerRespVO,
@@ -6,7 +6,7 @@ import type {
   ExamPortalPracticeStartRespVO
 } from '@/api/exam/portal/practice'
 
-import { useFullscreen } from '@vueuse/core'
+import { useFullscreen, useMediaQuery } from '@vueuse/core'
 
 import {
   answerPractice,
@@ -18,20 +18,27 @@ import { updateFavorite } from '@/api/exam/portal/user-question'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { useUserStore } from '@/store/modules/user'
 import { getTenantId } from '@/utils/auth'
-import { ExamAnswerResultEnum, ExamPracticeModeEnum, ExamQuestionTypeEnum } from '@/utils/constants'
+import {
+  ExamAnswerResultEnum,
+  ExamPracticeModeEnum,
+  ExamPracticeModeOptions,
+  ExamQuestionTypeEnum
+} from '@/utils/constants'
 import { parseId } from '@/utils'
 
+import PracticeCard from './modules/card.vue'
 import PracticeHeader from './modules/header.vue'
 import PracticeQuestion from './modules/question.vue'
 
 defineOptions({ name: 'ExamPortalPracticeDetail' })
 
-/** 暂存的刷题会话；刷新页面后，随机练习、错题重练仍使用原来的试题 */
+/** 暂存的刷题会话；刷新页面后，除顺序练习外，仍使用原来的试题 */
 interface PracticeSession extends ExamPortalPracticeStartRespVO {
   mode: number // 刷题模式，参见 ExamPracticeModeEnum 枚举
-  bankId?: number // 题库编号；为空表示全部错题
+  bankId?: number // 题库编号；为空表示全部错题、全部收藏的试题
   results: Record<number, ExamPortalPracticeAnswerRespVO> // 试题编号与判分结果的映射
-  removedQuestions: Record<number, ExamPortalPracticeQuestionRespVO> // 已移出错题本的试题；移出后服务端不再返回，留作回看
+  removedQuestions: Record<number, ExamPortalPracticeQuestionRespVO> // 已移出错题本、已取消收藏的试题；服务端不再返回，留作回看
+  viewedIds: number[] // 背题模式已浏览的试题编号列表
 }
 
 /** 开始方式：从入口新开、从第 1 题重新开始、恢复刷新前的会话 */
@@ -43,17 +50,20 @@ const message = useMessage() // 消息弹窗
 const tagsViewStore = useTagsViewStore()
 const userStore = useUserStore()
 
-const bankId = computed(() => parseId(route.query.id) || undefined) // 题库编号；错题重练时，不传或 0 表示全部错题
+const bankId = computed(() => parseId(route.query.id) || undefined) // 题库编号；错题重练、收藏专项时，不传或 0 表示全部
 const mode = computed(() =>
   route.query.mode ? Number(route.query.mode) : ExamPracticeModeEnum.ORDER
 ) // 刷题模式；不传时为顺序练习
 const modeValid = computed(() =>
   (Object.values(ExamPracticeModeEnum) as number[]).includes(mode.value)
 ) // 刷题模式是否合法
-const backPath = window.history.state?.back as null | string // 结束后返回的来源页：我的练习或我的题本
+const backPath = window.history.state?.back as null | string // 结束后返回的来源页：我的练习、我的题本或我的收藏
 
 const containerRef = ref<HTMLElement>() // 专注模式的全屏容器
 const { isFullscreen, toggle: toggleFullscreen } = useFullscreen(containerRef)
+const wideScreen = useMediaQuery('(min-width: 1100px)') // 宽屏在左侧展示答题卡，窄屏使用弹窗
+const cardExpanded = ref(true) // 宽屏的答题卡是否展开
+const cardVisible = ref(false) // 窄屏的答题卡弹窗是否展示
 
 const loading = ref(true) // 是否加载中
 const submitting = ref(false) // 是否提交中
@@ -62,6 +72,7 @@ const index = ref(0) // 当前位置
 const question = ref<ExamPortalPracticeQuestionRespVO>() // 当前试题
 const questionFailed = ref(false) // 当前试题是否加载失败
 const userAnswer = ref<string[]>([]) // 当前作答
+const answerVisible = ref(true) // 背题模式是否显示答案；切换试题后保持
 let startNo = 0 // 开始刷题的序号，只使用最后一次的会话
 
 const total = computed(() => session.value?.questionIds.length ?? 0)
@@ -69,19 +80,28 @@ const questionId = computed(() => session.value?.questionIds[index.value])
 const result = computed(() =>
   questionId.value ? session.value?.results[questionId.value] : undefined
 )
-const modeName = computed(() => {
-  if (mode.value === ExamPracticeModeEnum.WRONG) {
-    return '错题重练'
+const isRecite = computed(() => mode.value === ExamPracticeModeEnum.RECITE)
+const bankOptional = computed(
+  () => mode.value === ExamPracticeModeEnum.WRONG || mode.value === ExamPracticeModeEnum.FAVORITE
+) // 是否可以不指定题库
+const modeName = computed(
+  () => ExamPracticeModeOptions.find((item) => item.value === mode.value)?.label ?? ''
+)
+const title = computed(() => {
+  if (!session.value) {
+    return undefined
   }
-  return mode.value === ExamPracticeModeEnum.RANDOM ? '随机练习' : '顺序练习'
+  const allName = mode.value === ExamPracticeModeEnum.FAVORITE ? '全部收藏' : '全部错题'
+  return session.value.bankName || allName
 })
 const summary = computed(() => {
-  const results = Object.values(session.value?.results ?? {})
-  return {
-    answered: results.length,
-    right: results.filter((item) => item.result === ExamAnswerResultEnum.RIGHT).length
+  if (isRecite.value) {
+    return `已浏览 ${session.value?.viewedIds.length ?? 0} / ${total.value} 题`
   }
-})
+  const results = Object.values(session.value?.results ?? {})
+  const rightCount = results.filter((item) => item.result === ExamAnswerResultEnum.RIGHT).length
+  return `已答 ${results.length} / ${total.value} 题，答对 ${rightCount} 题`
+}) // 本次统计
 
 /** 开始刷题 */
 async function handleStart(type: PracticeStartType) {
@@ -97,7 +117,8 @@ async function handleStart(type: PracticeStartType) {
       })),
       ...practice,
       results: {},
-      removedQuestions: {}
+      removedQuestions: {},
+      viewedIds: []
     }
     // 等待期间已切换题库或模式
     if (currentNo !== startNo) {
@@ -105,7 +126,11 @@ async function handleStart(type: PracticeStartType) {
     }
     session.value = data
     writeSession(data)
-    index.value = cache ? getFirstUnansweredIndex() : data.startIndex
+    // 背题模式没有作答，恢复到最近浏览的位置
+    index.value =
+      cache && practice.mode !== ExamPracticeModeEnum.RECITE
+        ? getFirstUnansweredIndex()
+        : data.startIndex
     await getQuestion()
   } finally {
     if (currentNo === startNo) {
@@ -178,6 +203,7 @@ async function getQuestion() {
     // 等待期间可能已切换会话
     if (current === session.value) {
       question.value = data
+      markViewed(current)
     }
   } catch {
     if (current === session.value) {
@@ -190,14 +216,41 @@ async function getQuestion() {
   }
 }
 
-/** 切换试题 */
-async function handleMove(offset: number) {
-  const target = index.value + offset
-  if (loading.value || submitting.value || target < 0 || target >= total.value) {
+/** 背题模式：标记当前试题已浏览，并记录位置，用于刷新后恢复 */
+function markViewed(current: PracticeSession) {
+  if (current.mode !== ExamPracticeModeEnum.RECITE || !questionId.value) {
+    return
+  }
+  if (!current.viewedIds.includes(questionId.value)) {
+    current.viewedIds.push(questionId.value)
+  }
+  current.startIndex = index.value
+  writeSession(current)
+}
+
+/** 切换到指定位置的试题 */
+async function handleSelect(target: number) {
+  cardVisible.value = false
+  if (
+    loading.value ||
+    submitting.value ||
+    target === index.value ||
+    target < 0 ||
+    target >= total.value
+  ) {
     return
   }
   index.value = target
   await getQuestion()
+}
+
+/** 答题卡按钮操作：宽屏展开、收起，窄屏打开弹窗 */
+function handleToggleCard() {
+  if (wideScreen.value) {
+    cardExpanded.value = !cardExpanded.value
+  } else {
+    cardVisible.value = true
+  }
 }
 
 /** 保存判分结果到作答时的会话 */
@@ -275,6 +328,14 @@ async function handleFavorite() {
   if (question.value?.id === targetId) {
     question.value.favorite = favorite
   }
+  // 收藏专项：取消收藏后服务端不再返回，留作回看
+  if (current.mode === ExamPracticeModeEnum.FAVORITE) {
+    if (favorite) {
+      delete current.removedQuestions[targetId]
+    } else {
+      current.removedQuestions[targetId] = target
+    }
+  }
   writeSession(current)
   message.success(favorite ? '已收藏' : '已取消收藏')
 }
@@ -298,22 +359,22 @@ async function handleClose() {
     await router.push(backPath)
     return
   }
-  await router.push(
-    router.hasRoute('ExamPortalPractice')
-      ? { name: 'ExamPortalPractice' }
-      : { name: 'ExamPortalUserQuestion' }
+  // 直接打开地址时没有来源页，返回有权限的菜单
+  const name = ['ExamPortalPractice', 'ExamPortalUserQuestion', 'ExamPortalFavorite'].find((item) =>
+    router.hasRoute(item)
   )
+  await router.push(name ? { name } : { path: '/' })
 }
 
 /** 按地址中的题库与模式，开始刷题 */
 async function initPractice() {
-  // 校验参数：刷题模式合法；只有错题重练可以不指定题库
+  // 校验参数：刷题模式合法；只有错题重练、收藏专项可以不指定题库
   if (!modeValid.value) {
     message.warning('刷题模式不正确')
     await handleClose()
     return
   }
-  if (!bankId.value && mode.value !== ExamPracticeModeEnum.WRONG) {
+  if (!bankId.value && !bankOptional.value) {
     message.warning('题库编号不正确')
     await handleClose()
     return
@@ -344,55 +405,91 @@ onMounted(initPractice)
   <div ref="containerRef" class="practice">
     <ContentWrap>
       <PracticeHeader
-        :answered="summary.answered"
-        :bank-name="session?.bankName"
         :fullscreen="isFullscreen"
         :index="index"
-        :loaded="!!session"
         :mode-name="modeName"
-        :right="summary.right"
+        :summary="summary"
+        :title="title"
         :total="total"
         @close="handleClose"
+        @toggle-card="handleToggleCard"
         @toggle-fullscreen="toggleFullscreen"
       />
     </ContentWrap>
 
-    <ContentWrap>
-      <div v-loading="loading" class="min-h-320px">
-        <ElEmpty v-if="!loading && total === 0" description="没有可以练习的试题">
-          <ElButton @click="handleClose">返回</ElButton>
-        </ElEmpty>
-        <ElResult v-else-if="questionFailed" icon="warning" title="试题加载失败">
-          <template #extra><ElButton @click="getQuestion">重 试</ElButton></template>
-        </ElResult>
-        <PracticeQuestion
-          v-else-if="question"
-          v-model="userAnswer"
-          :mode="mode"
-          :question="question"
-          :result="result"
-          :submitting="submitting"
-          @change="handleChange"
-          @favorite="handleFavorite"
-          @self-judge="handleSelfJudge"
-          @submit="handleSubmit"
+    <div class="flex items-start gap-16px">
+      <!-- 宽屏的答题卡 -->
+      <ContentWrap v-if="session && wideScreen && cardExpanded" class="w-292px flex-none">
+        <ElScrollbar max-height="65vh">
+          <PracticeCard
+            :index="index"
+            :question-ids="session.questionIds"
+            :recite="isRecite"
+            :results="session.results"
+            :summary="summary"
+            :viewed-ids="session.viewedIds"
+            class="p-4px"
+            @select="handleSelect"
+          />
+        </ElScrollbar>
+      </ContentWrap>
+      <ContentWrap class="min-w-0 flex-1">
+        <div v-loading="loading" class="min-h-320px">
+          <ElEmpty v-if="!loading && total === 0" description="没有可以练习的试题">
+            <ElButton @click="handleClose">返回</ElButton>
+          </ElEmpty>
+          <ElResult v-else-if="questionFailed" icon="warning" title="试题加载失败">
+            <template #extra><ElButton @click="getQuestion">重 试</ElButton></template>
+          </ElResult>
+          <PracticeQuestion
+            v-else-if="question"
+            v-model="userAnswer"
+            v-model:answer-visible="answerVisible"
+            :mode="mode"
+            :question="question"
+            :result="result"
+            :submitting="submitting"
+            @change="handleChange"
+            @favorite="handleFavorite"
+            @self-judge="handleSelfJudge"
+            @submit="handleSubmit"
+          />
+        </div>
+        <div v-if="total > 0" class="mt-20px flex justify-between">
+          <ElButton :disabled="index === 0" @click="handleSelect(index - 1)">上一题</ElButton>
+          <ElButton v-if="index < total - 1" type="primary" @click="handleSelect(index + 1)">
+            下一题
+          </ElButton>
+          <ElButton v-else :disabled="loading || submitting" type="primary" @click="handleRestart">
+            {{ isRecite ? '重新背题' : '再练一次' }}
+          </ElButton>
+        </div>
+      </ContentWrap>
+    </div>
+
+    <!-- 窄屏的答题卡 -->
+    <Dialog v-model="cardVisible" :fullscreen="false" title="答题卡" width="90%">
+      <ElScrollbar max-height="65vh">
+        <PracticeCard
+          v-if="session"
+          :index="index"
+          :question-ids="session.questionIds"
+          :recite="isRecite"
+          :results="session.results"
+          :summary="summary"
+          :viewed-ids="session.viewedIds"
+          class="p-4px"
+          @select="handleSelect"
         />
-      </div>
-      <div v-if="total > 0" class="mt-20px flex justify-between">
-        <ElButton :disabled="index === 0" @click="handleMove(-1)">上一题</ElButton>
-        <ElButton v-if="index < total - 1" type="primary" @click="handleMove(1)">下一题</ElButton>
-        <ElButton v-else :disabled="loading || submitting" type="primary" @click="handleRestart">
-          再练一次
-        </ElButton>
-      </div>
-    </ContentWrap>
+      </ElScrollbar>
+    </Dialog>
   </div>
 </template>
 
 <style lang="scss" scoped>
 // 专注模式下，全屏容器默认没有背景和滚动
 .practice:fullscreen {
-  padding: 24px max(24px, calc((100vw - 1000px) / 2));
+  padding: 24px max(24px, calc((100vw - 1200px) / 2));
   overflow: auto;
   background-color: var(--el-bg-color-page);
 }

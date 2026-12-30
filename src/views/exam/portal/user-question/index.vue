@@ -94,11 +94,14 @@ async function handleRemove(questionId: number) {
   await getList()
 }
 
-/** 错题重练；题库编号为 0 表示全部错题 */
+/** 错题重练、收藏专项练习；题库编号为 0 表示全部错题、全部收藏的试题 */
 function handleStart() {
   void router.push({
     name: 'ExamPortalPracticeDetail',
-    query: { id: queryParams.bankId ?? 0, mode: ExamPracticeModeEnum.WRONG },
+    query: {
+      id: queryParams.bankId ?? 0,
+      mode: isWrong.value ? ExamPracticeModeEnum.WRONG : ExamPracticeModeEnum.FAVORITE
+    },
     // 刷题页只使用一次；刷新页面时不再重新开始
     state: { practiceStart: 'new' }
   })
@@ -175,6 +178,9 @@ onMounted(getList)
         <ElButton v-if="isWrong" :disabled="total === 0" plain type="danger" @click="handleStart">
           {{ queryParams.bankId ? '重练本题库错题' : '重练全部错题' }}
         </ElButton>
+        <ElButton v-else :disabled="total === 0" type="primary" @click="handleStart">
+          {{ queryParams.bankId ? '练习本题库收藏' : '收藏专项练习' }}
+        </ElButton>
       </ElFormItem>
     </ElForm>
   </ContentWrap>
@@ -204,7 +210,9 @@ onMounted(getList)
       <ElTableColumn label="题库" min-width="140" prop="bankName" show-overflow-tooltip />
       <ElTableColumn v-if="isWrong" align="center" label="答错次数" prop="wrongCount" width="90" />
       <ElTableColumn v-if="isWrong" align="center" label="连对" width="80">
-        <template #default="scope">{{ scope.row.rightStreak }} / 3</template>
+        <template #default="scope">
+          {{ scope.row.rightStreak }} / {{ scope.row.wrongRemoveStreak }}
+        </template>
       </ElTableColumn>
       <ElTableColumn
         v-if="isWrong"

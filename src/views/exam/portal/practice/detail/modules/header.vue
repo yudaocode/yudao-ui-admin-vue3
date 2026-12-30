@@ -3,27 +3,24 @@
 defineOptions({ name: 'ExamPracticeHeader' })
 
 defineProps<{
-  answered: number // 本次已答题数
-  bankName?: string // 题库名称；为空表示全部错题
   fullscreen: boolean // 是否专注模式
   index: number // 当前位置
-  loaded: boolean // 刷题会话是否已加载
   modeName: string // 刷题模式名称
-  right: number // 本次答对题数
+  summary: string // 本次统计
+  title?: string // 题库名称，或全部错题、全部收藏；刷题会话未加载时为空
   total: number // 试题总数
 }>()
 
-const emit = defineEmits<{ close: []; toggleFullscreen: [] }>()
+const emit = defineEmits<{ close: []; toggleCard: []; toggleFullscreen: [] }>()
 </script>
 
 <template>
   <div class="flex flex-wrap items-center gap-12px">
-    <span v-if="loaded" class="text-16px font-bold">{{ bankName || '全部错题' }}</span>
+    <span v-if="title" class="text-16px font-bold">{{ title }}</span>
     <ElTag>{{ modeName }}</ElTag>
-    <span class="text-[var(--el-text-color-secondary)]">
-      本次已答 {{ answered }} 题，答对 {{ right }} 题
-    </span>
+    <span class="text-[var(--el-text-color-secondary)]">本次{{ summary }}</span>
     <div class="ml-auto">
+      <ElButton :disabled="total === 0" @click="emit('toggleCard')">答题卡</ElButton>
       <ElButton @click="emit('toggleFullscreen')">
         {{ fullscreen ? '退出专注' : '专注模式' }}
       </ElButton>

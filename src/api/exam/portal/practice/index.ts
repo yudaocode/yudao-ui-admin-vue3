@@ -1,4 +1,8 @@
-import type { ExamQuestionOption, ExamQuestionStandardAnswer } from '@/api/exam/question'
+import type {
+  ExamQuestionOption,
+  ExamQuestionStandardAnswer,
+  ExamScoreRule
+} from '@/api/exam/question'
 
 import request from '@/config/axios'
 
@@ -12,6 +16,7 @@ export interface ExamPortalPracticeBankRespVO {
   practicedCount: number // 练习过的试题数
   rightRate?: number // 正确率，单位：%；没有刷题时为空
   wrongCount: number // 错题数
+  favoriteQuestionCount?: number // 本人收藏的启用试题数
   favorite: boolean // 是否已收藏
   practiceUserCount: number // 刷题人数
   favoriteCount: number // 收藏人数
@@ -20,19 +25,19 @@ export interface ExamPortalPracticeBankRespVO {
 /** 考试中心的开始刷题 Request VO */
 export interface ExamPortalPracticeStartReqVO {
   mode: number // 模式，参见 ExamPracticeModeEnum 枚举
-  bankId?: number // 题库编号；错题重练时允许为空，表示全部错题
+  bankId?: number // 题库编号；错题重练、收藏专项时允许为空，表示全部错题、全部收藏的试题
   restart?: boolean // 顺序练习时，是否从第 1 题重新开始
 }
 
 /** 考试中心的开始刷题 Response VO */
 export interface ExamPortalPracticeStartRespVO {
   groupUuid: string // 刷题分组 UUID
-  bankName?: string // 题库名称；练习全部错题时为空
+  bankName?: string // 题库名称；练习全部错题、全部收藏的试题时为空
   questionIds: number[] // 试题编号列表，按练习顺序
   startIndex: number // 开始的位置，从 0 开始
 }
 
-/** 考试中心的刷题试题 Response VO；不包含答案与解析 */
+/** 考试中心的刷题试题 Response VO；只有背题模式包含答案与解析 */
 export interface ExamPortalPracticeQuestionRespVO {
   id: number // 试题编号
   type: number // 题型，参见 ExamQuestionTypeEnum 枚举
@@ -41,6 +46,9 @@ export interface ExamPortalPracticeQuestionRespVO {
   options?: ExamQuestionOption[] // 选项列表
   blankCount?: number // 填空题的空位数量
   favorite: boolean // 是否已收藏
+  standardAnswer?: ExamQuestionStandardAnswer // 标准答案，只在背题模式返回
+  scoreRule?: ExamScoreRule // 判分规则，只在背题模式返回
+  analysis?: string // 答案解析，只在背题模式返回
 }
 
 /** 考试中心的刷题作答 Request VO */
@@ -60,6 +68,7 @@ export interface ExamPortalPracticeAnswerRespVO {
   analysis?: string // 答案解析
   wrong: boolean // 是否在错题本中
   rightStreak: number // 错题重练的连对次数
+  wrongRemoveStreak?: number // 错题重练连对多少次后，移出错题
 }
 
 /** 考试中心的简答题自评 Request VO */

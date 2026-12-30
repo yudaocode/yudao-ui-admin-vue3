@@ -10,7 +10,6 @@ defineOptions({ name: 'ExamPortalPracticeBankCard' })
 
 defineProps<{
   bank: ExamPortalPracticeBankRespVO // 题库
-  readonly?: boolean // 是否只读；只读时不展示刷题按钮
 }>()
 const emit = defineEmits<{ favorite: [] }>()
 
@@ -46,6 +45,11 @@ function getTypeCounts(bank: ExamPortalPracticeBankRespVO) {
       count: bank.typeCounts[dict.value] ?? 0
     }))
     .filter((item) => item.count > 0)
+}
+
+/** 查询未练过的试题数 */
+function getUnpracticedCount(bank: ExamPortalPracticeBankRespVO) {
+  return Math.max(bank.questionCount - bank.practicedCount, 0)
 }
 
 /** 查询练习进度 */
@@ -89,7 +93,7 @@ function getPercentage(bank: ExamPortalPracticeBankRespVO) {
     <div class="text-12px text-[var(--el-text-color-secondary)]">
       {{ bank.practiceUserCount }} 人练过 · {{ bank.favoriteCount }} 人收藏
     </div>
-    <div v-if="!readonly" class="mt-12px flex flex-wrap gap-8px">
+    <div class="mt-12px flex flex-wrap gap-8px">
       <ElButton
         :disabled="bank.questionCount === 0"
         size="small"
@@ -115,6 +119,24 @@ function getPercentage(bank: ExamPortalPracticeBankRespVO) {
         随机练习
       </ElButton>
       <ElButton
+        :disabled="bank.questionCount === 0"
+        class="!ml-0"
+        size="small"
+        @click="handleStart(ExamPracticeModeEnum.RECITE, bank.id)"
+      >
+        背题模式
+      </ElButton>
+      <ElButton
+        :disabled="getUnpracticedCount(bank) === 0"
+        class="!ml-0"
+        plain
+        size="small"
+        type="primary"
+        @click="handleStart(ExamPracticeModeEnum.UNPRACTICED, bank.id)"
+      >
+        未练专项（{{ getUnpracticedCount(bank) }}）
+      </ElButton>
+      <ElButton
         :disabled="bank.wrongCount === 0"
         class="!ml-0"
         plain
@@ -123,6 +145,16 @@ function getPercentage(bank: ExamPortalPracticeBankRespVO) {
         @click="handleStart(ExamPracticeModeEnum.WRONG, bank.id)"
       >
         错题重练（{{ bank.wrongCount }}）
+      </ElButton>
+      <ElButton
+        :disabled="!bank.favoriteQuestionCount"
+        class="!ml-0"
+        plain
+        size="small"
+        type="warning"
+        @click="handleStart(ExamPracticeModeEnum.FAVORITE, bank.id)"
+      >
+        收藏专项（{{ bank.favoriteQuestionCount ?? 0 }}）
       </ElButton>
     </div>
   </div>
