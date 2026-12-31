@@ -21,7 +21,7 @@ const accessItems = computed(() => [
 
 /** 获取接口的完整地址；接口与页面同域部署时，基础路径不含域名 */
 function getSyncUrl(name: string, query = '') {
-  const path = `${config.base_url}/survey/share/sync/${name}`
+  const path = `${config.base_url}/survey/open/sync/${name}`
   const code = encodeURIComponent(survey.value.code)
   const key = encodeURIComponent(apiKey.value)
   return new URL(`${path}?code=${code}&apiKey=${key}${query}`, window.location.origin).href
