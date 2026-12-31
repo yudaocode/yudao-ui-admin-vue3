@@ -1,6 +1,10 @@
 import type { SurveyEvaluationConfig, SurveyQuestion, SurveySchema } from '@/api/survey/types'
 
+import { EventStreamContentType, fetchEventSource } from '@microsoft/fetch-event-source'
+
 import request from '@/config/axios'
+import { config } from '@/config/axios/config'
+import { getAccessToken, getTenantId, getVisitTenantId } from '@/utils/auth'
 
 /** 问卷分页 Request VO */
 export interface SurveyPageReqVO extends PageParam {
@@ -129,17 +133,57 @@ export interface SurveyImportExcelQuestionsRespVO {
   }[] // 解析失败的行
 }
 
+/** AI 调整题目时，携带的现有题目 */
+export interface SurveyAiGenerateQuestion {
+  type: string // 题型，参见 SurveyQuestionTypeEnum 枚举
+  title: string // 标题，纯文本
+  description?: string // 说明，纯文本
+  required?: boolean // 是否必答
+  options?: string[] // 选项；矩阵单选、矩阵多选为列
+  rows?: string[] // 矩阵行
+  min?: number // 最小值
+  max?: number // 最大值
+}
+
 /** AI 生成题目 Request VO */
 export interface SurveyAiGenerateReqVO {
   id?: number // 问卷编号，新建问卷时为空
-  prompt: string // 需求描述
+  prompt: string // 需求描述；传入现有题目时为调整要求
   scene?: string // 使用场景
   questionCount?: number // 题目数量，1 至 30
+  currentQuestions?: SurveyAiGenerateQuestion[] // 现有题目，非空时在其基础上调整
 }
 
 /** AI 生成题目 Response VO */
 export interface SurveyAiGenerateRespVO {
   questions: SurveyQuestion[] // 题目
+}
+
+/** AI 流式生成题目 Response VO */
+export interface SurveyAiGenerateStreamRespVO {
+  delta?: string // 本次新增的正文片段
+  reasoning?: string // 本次新增的思考片段，模型不支持时为空
+  finished: boolean // 是否已结束
+  questions?: SurveyQuestion[] // 完整的题目，仅结束时返回
+}
+
+/** AI 生成公式的可引用题目 */
+export interface SurveyAiFormulaReference {
+  token: string // 引用标记，例如 {q_1}、{q_1.r_1}
+  label: string // 题目、行、列的名称
+  list: boolean // 是否为多行的列，只能放在聚合函数内
+}
+
+/** AI 生成公式 Request VO */
+export interface SurveyAiFormulaReqVO {
+  surveyId: number // 问卷编号
+  prompt: string // 公式需求
+  references: SurveyAiFormulaReference[] // 可引用的前置题目
+}
+
+/** AI 生成公式 Response VO */
+export interface SurveyAiFormulaRespVO {
+  expression: string // 公式
 }
 
 /** 问卷版本 Response VO */
@@ -462,6 +506,74 @@ export const importSurveyExcelQuestions = async (id: number, file: File, signal?
 export const aiGenerateSurvey = async (data: SurveyAiGenerateReqVO, signal?: AbortSignal) => {
   return await request.post<SurveyAiGenerateRespVO>({
     url: '/survey/survey/ai-generate',
+    data,
+    timeout: 130_000,
+    signal,
+    silentCancel: true
+  })
+}
+
+/** AI 流式生成题目，只返回结果，不保存；signal 用于停止生成，停止后正常结束，不抛出异常 */
+export const aiGenerateSurveyStream = async (
+  data: SurveyAiGenerateReqVO,
+  signal: AbortSignal,
+  onMessage: (data: SurveyAiGenerateStreamRespVO) => void
+) => {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    Authorization: `Bearer ${getAccessToken()}`
+  }
+  if (import.meta.env.VITE_APP_TENANT_ENABLE === 'true') {
+    const tenantId = getTenantId()
+    if (tenantId) {
+      headers['tenant-id'] = String(tenantId)
+    }
+    const visitTenantId = getVisitTenantId()
+    if (visitTenantId) {
+      headers['visit-tenant-id'] = String(visitTenantId)
+    }
+  }
+  let finished = false
+  await fetchEventSource(`${config.base_url}/survey/survey/ai-generate-stream`, {
+    method: 'post',
+    headers,
+    body: JSON.stringify(data),
+    signal,
+    openWhenHidden: true,
+    onopen: async (response) => {
+      const contentType = response.headers.get('content-type') ?? ''
+      if (response.ok && contentType.toLowerCase().startsWith(EventStreamContentType)) {
+        return
+      }
+      // 权限、参数等错误在开始生成前返回，此时为 JSON
+      const result = contentType.includes('json') ? await response.json() : undefined
+      throw new Error(result?.msg || `AI 生成失败（HTTP ${response.status}），请稍后重试`)
+    },
+    onmessage: (event) => {
+      if (!event.data) {
+        return
+      }
+      const result = JSON.parse(event.data)
+      if (result.code !== 0) {
+        throw new Error(result.msg)
+      }
+      finished = result.data.finished
+      onMessage(result.data)
+    },
+    onerror: (error) => {
+      // 抛出后不再自动重连，避免重复生成；网络错误为英文，需要转换
+      throw error instanceof TypeError ? new Error('后端接口连接异常') : error
+    }
+  })
+  if (!finished && !signal.aborted) {
+    throw new Error('AI 生成中断，请稍后重试')
+  }
+}
+
+/** AI 生成公式，只返回结果，不保存；signal 用于关闭弹窗时丢弃进行中的请求 */
+export const aiGenerateFormula = async (data: SurveyAiFormulaReqVO, signal?: AbortSignal) => {
+  return await request.post<SurveyAiFormulaRespVO>({
+    url: '/survey/survey/ai-generate-formula',
     data,
     timeout: 130_000,
     signal,

@@ -1,9 +1,10 @@
-<!-- 公式编辑：插入引用与函数、实时校验、试算 -->
+<!-- 公式编辑：AI 生成、插入引用与函数、实时校验、试算 -->
 <script lang="ts" setup>
 import type { InputInstance } from 'element-plus'
 
 import type { SurveyQuestion } from '@/api/survey/types'
 
+import { aiGenerateFormula } from '@/api/survey/survey'
 import { SURVEY_FORMULA_FUNCTIONS } from '@/views/survey/components/schema'
 
 import { useDesigner } from '../composables/use-designer'
@@ -26,13 +27,16 @@ const emit = defineEmits<{ change: [question: SurveyQuestion, input?: boolean] }
 
 const OPERATORS = ['+', '-', '*', '/', '(', ')', ',']
 
-const { labels, questionMap, questions, schema } = useDesigner()
+const { labels, questionMap, questions, schema, surveyId } = useDesigner()
 
 const dialogVisible = ref(false)
 const expression = ref('') // 编辑中的公式
 const keyword = ref('') // 引用搜索
 const samples = ref<Record<string, string>>({}) // 引用 → 试算输入
 const inputRef = ref<InputInstance>()
+const aiPrompt = ref('') // AI 生成公式的需求
+const aiLoading = ref(false)
+let controller: AbortController | undefined // 进行中的 AI 生成请求
 
 const savedExpression = computed<string>(() => props.question.props?.expression ?? '')
 const precedingQuestions = computed(() => {
@@ -64,6 +68,7 @@ function handleOpen() {
   expression.value = savedExpression.value
   keyword.value = ''
   samples.value = {}
+  aiPrompt.value = ''
   dialogVisible.value = true
 }
 
@@ -83,12 +88,54 @@ async function handleInsert(content: string, offset = 0) {
   element?.setSelectionRange(position, position)
 }
 
+/** AI 生成公式，覆盖编辑中的公式；失败时保留原公式 */
+async function handleAiGenerate() {
+  const prompt = aiPrompt.value.trim()
+  if (!prompt || references.value.length === 0 || aiLoading.value) {
+    return
+  }
+  controller = new AbortController()
+  const { signal } = controller
+  aiLoading.value = true
+  try {
+    const data = await aiGenerateFormula({ surveyId, prompt, references: references.value }, signal)
+    if (!signal.aborted) {
+      expression.value = data.expression
+    }
+  } catch (error) {
+    if (!signal.aborted) {
+      throw error
+    }
+  } finally {
+    if (!signal.aborted) {
+      aiLoading.value = false
+    }
+  }
+}
+
+/** 回车生成；输入法选词时不处理 */
+function handleAiEnter(event: Event | KeyboardEvent) {
+  const { isComposing, keyCode } = event as KeyboardEvent
+  if (!isComposing && keyCode !== 229) {
+    handleAiGenerate()
+  }
+}
+
+/** 取消进行中的 AI 生成，忽略其结果 */
+function cancelAiGenerate() {
+  controller?.abort()
+  aiLoading.value = false
+}
+
 /** 确定 */
 function handleConfirm() {
   const data = patchObject(props.question.props ?? {}, { expression: expression.value.trim() })
   dialogVisible.value = false
   emit('change', patchObject(props.question, { props: data }))
 }
+
+/** 卸载 */
+onBeforeUnmount(cancelAiGenerate)
 </script>
 
 <template>
@@ -110,7 +157,32 @@ function handleConfirm() {
     </div>
     <ElButton class="mt-6px" @click="handleOpen">编辑公式</ElButton>
 
-    <Dialog v-model="dialogVisible" title="编辑公式" width="860">
+    <Dialog v-model="dialogVisible" title="编辑公式" width="860" @close="cancelAiGenerate">
+      <!-- AI 生成公式 -->
+      <div class="mb-12px flex items-center gap-8px">
+        <ElInput
+          v-model="aiPrompt"
+          :disabled="references.length === 0 || aiLoading"
+          :maxlength="500"
+          :placeholder="
+            references.length > 0
+              ? '描述计算需求，例如：单价乘以数量再加运费'
+              : '前面没有可以计算的题目，暂时不能使用 AI 生成'
+          "
+          aria-label="AI 生成公式的需求"
+          class="min-w-0 flex-1"
+          @keydown.enter.prevent="handleAiEnter"
+        />
+        <ElButton
+          type="primary"
+          plain
+          :disabled="references.length === 0 || !aiPrompt.trim()"
+          :loading="aiLoading"
+          @click="handleAiGenerate"
+        >
+          AI 生成
+        </ElButton>
+      </div>
       <!-- 两列不拉伸：ElScrollbar 默认高 100%，在拉伸列中会溢出并盖住底部按钮 -->
       <div class="flex items-start gap-16px">
         <!-- 可引用的题目 -->
@@ -161,6 +233,7 @@ function handleConfirm() {
             ref="inputRef"
             v-model="expression"
             type="textarea"
+            :disabled="aiLoading"
             :rows="4"
             maxlength="1000"
             placeholder="点击左侧题目插入引用，例如：{单价} * {数量}"
@@ -198,7 +271,9 @@ function handleConfirm() {
         </div>
       </div>
       <template #footer>
-        <ElButton type="primary" :disabled="!!error" @click="handleConfirm">确 定</ElButton>
+        <ElButton type="primary" :disabled="!!error || aiLoading" @click="handleConfirm"
+          >确 定</ElButton
+        >
         <ElButton @click="dialogVisible = false">取 消</ElButton>
       </template>
     </Dialog>

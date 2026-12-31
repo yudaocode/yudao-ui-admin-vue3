@@ -621,6 +621,7 @@ export function useDesignerState(surveyId: number, confirmImpact: ImpactConfirm)
   }) // 题目 Key → 最高的问题级别
 
   return {
+    surveyId,
     document,
     savedDocument,
     history,
