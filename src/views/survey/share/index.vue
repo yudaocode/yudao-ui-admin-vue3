@@ -10,6 +10,7 @@ import {
   getSurveyShareForm,
   getSurveyShareQuota,
   saveSurveyShareDraft,
+  sendSurveyShareSmsCode,
   submitSurveyShare,
   uploadSurveyShareFile
 } from '@/api/survey/share'
@@ -94,6 +95,7 @@ let formDraftKey = '' // 当前表单的草稿键
 const {
   form,
   answers,
+  smsCodes,
   restored,
   restoredSource,
   start,
@@ -249,6 +251,19 @@ function handleUpload(questionKey: string, file: File) {
   return uploadSurveyShareFile(gate.value, questionKey, file, form.value?.version)
 }
 
+/** 发送短信验证码，返回是否发送成功 */
+async function handleSendSmsCode(questionKey: string, mobile: string): Promise<boolean> {
+  const currentGate = gate.value
+  try {
+    return await sendSurveyShareSmsCode({ ...currentGate, questionKey, mobile })
+  } catch (error) {
+    if (gate.value === currentGate) {
+      await handleSubmitError(error)
+    }
+    return false
+  }
+}
+
 /** 提交前按设置二次确认，再完成滑块验证 */
 async function handleSubmit(data: SurveyAnswers) {
   if (!fill.validateDuration(data) || !(await fill.confirmSubmit())) {
@@ -316,7 +331,7 @@ async function submit(captchaVerification?: string) {
   }
 }
 
-/** 处理提交、暂存失败；已填内容始终保留 */
+/** 处理提交、暂存或验证码发送失败；已填内容始终保留 */
 async function handleSubmitError(error: unknown) {
   const currentGate = gate.value
   const text = getErrorMessage(error, '网络异常，已填内容保留在本页，请稍后重试')
@@ -495,6 +510,7 @@ onMounted(initialize)
       <SurveyRenderer
         ref="rendererRef"
         :key="rendererKey"
+        v-model:sms-codes="smsCodes"
         :class="{ 'scroll-mt-40px': form.answerTimeLimit }"
         mode="fill"
         :schema="form.schema"
@@ -510,6 +526,8 @@ onMounted(initialize)
         :saving-draft="savingDraft"
         :upload-file="handleUpload"
         :load-area-tree="getShareAreaTree"
+        :send-sms-code="handleSendSmsCode"
+        :vote-stats="form.voteStats"
         @update:model-value="updateAnswers"
         @page-change="handlePageChange"
         @save-draft="handleSaveDraft"

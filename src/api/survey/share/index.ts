@@ -50,6 +50,13 @@ export interface SurveyShareSubmitReqVO extends SurveyShareGateReqVO {
   autoSubmit?: boolean // 是否为答题限时结束后的自动提交
   captchaVerification?: string // 滑块验证凭证
   deviceId?: string // 设备标识，浏览器没有携带设备 Cookie 时使用
+  smsCodes?: Record<string, string> // 短信验证码，题目 Key → 验证码
+}
+
+/** 短信验证码发送 Request VO */
+export interface SurveyShareSmsCodeSendReqVO extends SurveyShareGateReqVO {
+  questionKey: string // 手机号题目 Key
+  mobile: string // 手机号
 }
 
 /** 答卷草稿暂存 Request VO */
@@ -110,6 +117,15 @@ export const uploadSurveyShareFile = async (
     data,
     headersType: 'multipart/form-data',
     timeout: 120000
+  })
+}
+
+/** 发送公开填报的短信验证码 */
+export const sendSurveyShareSmsCode = async (data: SurveyShareSmsCodeSendReqVO) => {
+  return await request.post<boolean>({
+    ...SHARE_REQUEST_CONFIG,
+    url: '/survey/share/send-sms-code',
+    data
   })
 }
 

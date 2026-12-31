@@ -5,9 +5,12 @@ import type { SurveyWidgetProps } from './types'
 import { getCodePointLength } from '@/utils'
 import { SurveyQuestionTypeEnum } from '@/utils/constants'
 
-import { getIntProp, getNumberProp, getProp, toText } from '../schema'
+import { getIntProp, getNumberProp, getProp, isSmsVerified, toText } from '../schema'
+import { useRenderContext } from './context'
 import AnswerText from './controls/answer-text.vue'
 import NumberField from './controls/number-field.vue'
+import SmsCodeField from './controls/sms-code-field.vue'
+import { SMS_CODE_COLUMN_KEY } from './validation'
 
 defineOptions({ name: 'SurveyInput' })
 
@@ -37,6 +40,8 @@ const INPUT_ATTRS: Record<
   }
 } // 输入框属性：手机键盘类型、自动填充与默认提示
 
+const { mode } = useRenderContext()
+
 const type = computed(() => props.question.type)
 const isNumber = computed(() => type.value === SurveyQuestionTypeEnum.INPUT_NUMBER)
 const isTextarea = computed(() => type.value === SurveyQuestionTypeEnum.INPUT_TEXTAREA)
@@ -50,7 +55,18 @@ const unit = computed(() => toText(getProp(props.question, 'unit')))
 const min = computed(() => getNumberProp(props.question, 'min') ?? undefined)
 const text = computed(() => toText(modelValue.value))
 const maxLength = computed(() => getIntProp(props.question, 'maxLength', 0))
-const invalid = computed(() => (props.errors?.length ?? 0) > 0)
+const invalid = computed(
+  () => props.errors?.some((error) => error.columnKey !== SMS_CODE_COLUMN_KEY) ?? false
+)
+const smsInvalid = computed(
+  () => props.errors?.some((error) => error.columnKey === SMS_CODE_COLUMN_KEY) ?? false
+)
+const showSmsCode = computed(
+  () =>
+    !props.child &&
+    isSmsVerified(props.question) &&
+    (mode.value === 'fill' || mode.value === 'preview')
+)
 </script>
 
 <template>
@@ -86,5 +102,12 @@ const invalid = computed(() => (props.errors?.length ?? 0) > 0)
     >
       {{ getCodePointLength(text) }} / {{ maxLength }}
     </div>
+    <SmsCodeField
+      v-if="showSmsCode"
+      :question="question"
+      :mobile="text"
+      :disabled="disabled"
+      :invalid="smsInvalid"
+    />
   </div>
 </template>

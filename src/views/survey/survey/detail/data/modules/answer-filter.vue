@@ -5,7 +5,8 @@ import type { SurveyOption } from '@/api/survey/types'
 import type { FilterForm, FilterRule } from '../utils'
 
 import { toPlainText } from '@/utils'
-import { SurveyAnswerFilterLogicOptions, SurveyQuestionTypeEnum } from '@/utils/constants'
+import { SurveyAnswerFilterLogicOptions } from '@/utils/constants'
+import { defaultProps, handleTree } from '@/utils/tree'
 
 import { useDataContext } from '../use-data-context'
 import {
@@ -28,7 +29,7 @@ defineProps<{
 const forms = defineModel<FilterForm[]>({ required: true })
 const logic = defineModel<string>('logic', { required: true }) // 条件之间的关系，参见 SurveyAnswerFilterLogicEnum 枚举
 
-const { areas, loadAreas, questions } = useDataContext()
+const { areas, depts, loadAreas, loadDepts, loadUsers, questions, users } = useDataContext()
 
 const items = computed(() =>
   forms.value.map((form) => {
@@ -49,6 +50,21 @@ const items = computed(() =>
   })
 )
 const areaOptions = computed<any[]>(() => areas.value)
+const userOptions = computed(() =>
+  users.value.map(({ deptName, id, nickname }) => ({
+    value: String(id),
+    label: deptName ? `${nickname}（${deptName}）` : nickname
+  }))
+)
+const deptTree = computed(() =>
+  handleTree(
+    depts.value.map(({ id, name, parentId }) => ({
+      id: String(id),
+      name,
+      parentId: String(parentId)
+    }))
+  )
+)
 const cascaderProps = { value: 'key', label: 'label', checkStrictly: true, emitPath: false }
 const areaProps = { value: 'id', label: 'name', checkStrictly: true, emitPath: false }
 
@@ -94,9 +110,14 @@ async function handleQuestionChange(form: FilterForm) {
   }
   form.rowKey = ''
   form.columnKey = getFilterCols(question)[0]?.key ?? ''
-  resetRule(form, getFilterRule(question, form.columnKey))
-  if (question.type === SurveyQuestionTypeEnum.ADDRESS) {
+  const rule = getFilterRule(question, form.columnKey)
+  resetRule(form, rule)
+  if (rule.control === 'area') {
     await loadAreas()
+  } else if (rule.control === 'user') {
+    await loadUsers()
+  } else if (rule.control === 'dept') {
+    await loadDepts()
   }
 }
 
@@ -260,6 +281,28 @@ function toPlainOptions(
             placeholder="选择任意一级地区"
             class="!w-220px"
             @update:model-value="(value) => (item.form.value = String(value ?? ''))"
+          />
+          <ElSelectV2
+            v-else-if="item.rule.control === 'user'"
+            v-model="item.form.value"
+            filterable
+            :options="userOptions"
+            placeholder="选择成员"
+            aria-label="成员"
+            class="!w-220px"
+          />
+          <ElTreeSelect
+            v-else-if="item.rule.control === 'dept'"
+            v-model="item.form.value"
+            filterable
+            check-strictly
+            :data="deptTree"
+            :props="defaultProps"
+            node-key="id"
+            :render-after-expand="false"
+            placeholder="选择部门"
+            aria-label="部门"
+            class="!w-220px"
           />
           <ElDatePicker
             v-else-if="item.rule.control === 'date' || item.rule.control === 'booking'"

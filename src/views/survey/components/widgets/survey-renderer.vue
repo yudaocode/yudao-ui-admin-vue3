@@ -8,7 +8,16 @@ import type {
 } from '@/api/survey/types'
 import type { SurveyAnswerError, SurveyEvaluateResult } from '../schema'
 
-import type { SurveyAreaLoader, SurveyQuota, SurveyRendererMode, SurveyUploadFile } from './types'
+import type {
+  SurveyAreaLoader,
+  SurveyDeptLoader,
+  SurveyQuota,
+  SurveyRendererMode,
+  SurveySmsSender,
+  SurveyUploadFile,
+  SurveyUserLoader,
+  SurveyVoteStats
+} from './types'
 
 import { useElementSize } from '@vueuse/core'
 
@@ -24,7 +33,8 @@ import {
   isAnswerable,
   parsePipingReferences,
   readKey,
-  shuffleSchema
+  shuffleSchema,
+  SURVEY_GENERATED_TYPES
 } from '../schema'
 import { createRenderContext, SURVEY_RENDER_CONTEXT } from './context'
 import { buildPages } from './pagination'
@@ -49,6 +59,10 @@ const props = withDefaults(
     fields?: Record<string, number> // 字段权限，参见 SurveyShareQueryFieldPermissionEnum 枚举，仅修改模式使用
     uploadFile?: SurveyUploadFile // 上传方法，预览时不传，文件只留在页面
     loadAreaTree?: SurveyAreaLoader // 省市区数据
+    loadUserList?: SurveyUserLoader // 可选成员，免登录页面不传，对应题目不可选择
+    loadDeptList?: SurveyDeptLoader // 可选部门，免登录页面不传，对应题目不可选择
+    sendSmsCode?: SurveySmsSender // 发送短信验证码的方法，仅填写模式使用
+    voteStats?: SurveyVoteStats // 实时票数，预览时不传，使用示例票数
     maxUploadMb?: number // 单文件上限，单位 MB
     submitting?: boolean // 是否提交中
     submitText?: string // 提交按钮文案，缺省时使用问卷外观中的文案
@@ -64,6 +78,8 @@ const emit = defineEmits<{
   submit: [answers: SurveyAnswers]
   'update:modelValue': [answers: SurveyAnswers]
 }>()
+
+const smsCodes = defineModel<Record<string, string>>('smsCodes', { default: () => ({}) }) // 短信验证码，题目 Key → 验证码；不属于答案，也不保存到草稿
 
 const COMPACT_WIDTH = 640 // 容器窄于该宽度时使用手机布局
 
@@ -117,9 +133,9 @@ const pages = computed(() =>
 const currentPage = computed(() => pages.value[pageIndex.value])
 const isLastPage = computed(() => pageIndex.value >= pages.value.length - 1)
 const progress = computed(() => {
-  // 公式自动计算，不计入进度
+  // 公式、随机编号由系统产生，不计入进度
   const questions = answerableQuestions.value.filter(
-    (question) => question.type !== SurveyQuestionTypeEnum.FORMULA
+    (question) => !SURVEY_GENERATED_TYPES.includes(question.type)
   )
   if (questions.length === 0) {
     return 100
@@ -139,7 +155,12 @@ const context = createRenderContext({
   serverTime: () => props.serverTime,
   maxUploadMb: () => props.maxUploadMb,
   uploadFile: () => props.uploadFile,
-  loadAreaTree: () => props.loadAreaTree
+  loadAreaTree: () => props.loadAreaTree,
+  loadUserList: () => props.loadUserList,
+  loadDeptList: () => props.loadDeptList,
+  voteStats: () => props.voteStats,
+  sendSmsCode: () => props.sendSmsCode,
+  smsCodes
 })
 provide(SURVEY_RENDER_CONTEXT, context)
 
@@ -169,7 +190,7 @@ const errorMap = computed(() => {
 
 /** 题目是否可作答 */
 function isQuestionEditable(question: SurveyQuestion): boolean {
-  if (!editable.value || question.type === SurveyQuestionTypeEnum.FORMULA) {
+  if (!editable.value || SURVEY_GENERATED_TYPES.includes(question.type)) {
     return false
   }
   return props.mode !== 'edit' || readKey(props.fields, question.key) === 2
@@ -249,6 +270,7 @@ function getAnswers(): SurveyAnswers {
 /** 重新作答；修改模式恢复为打开时的答案 */
 function reset() {
   answers.value = props.mode === 'edit' ? cloneDeep(initialAnswers) : {}
+  smsCodes.value = {}
   checkedKeys.value = new Set()
   shuffleSeed.value = createShuffleSeed()
   pageId.value = pages.value[0]?.id ?? ''

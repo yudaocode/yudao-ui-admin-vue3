@@ -1,4 +1,11 @@
-import type { SurveyAxis, SurveyFileAnswer, SurveyOption, SurveyQuestion } from '@/api/survey/types'
+import type { SurveyDeptSimpleRespVO, SurveyUserSimpleRespVO } from '@/api/survey/portal/answer'
+import type {
+  SurveyAxis,
+  SurveyFileAnswer,
+  SurveyFormRespVO,
+  SurveyOption,
+  SurveyQuestion
+} from '@/api/survey/types'
 import type { SurveyAnswerError, SurveySlot } from '../schema'
 
 /** 渲染模式：填写、预览、只读回看、修改已提交的答卷、查看问卷结构 */
@@ -24,6 +31,18 @@ export type SurveyUploadFile = (questionKey: string, file: File) => Promise<Surv
 /** 加载省市区 */
 export type SurveyAreaLoader = () => Promise<SurveyAreaNode[]>
 
+/** 加载可选成员，需要登录 */
+export type SurveyUserLoader = () => Promise<SurveyUserSimpleRespVO[]>
+
+/** 加载可选部门，需要登录 */
+export type SurveyDeptLoader = () => Promise<SurveyDeptSimpleRespVO[]>
+
+/** 发送短信验证码，返回是否已发送；失败原因由页面提示 */
+export type SurveySmsSender = (questionKey: string, mobile: string) => Promise<boolean>
+
+/** 实时票数，题目 Key → 票数 */
+export type SurveyVoteStats = NonNullable<SurveyFormRespVO['voteStats']>
+
 /** 题型组件的公共属性，答案通过 v-model 传递 */
 export interface SurveyWidgetProps {
   question: SurveyQuestion // 题目
@@ -34,6 +53,7 @@ export interface SurveyWidgetProps {
   errors?: SurveyAnswerError[] // 本题的校验错误
   labelId?: string // 题干元素编号，用于无障碍标签
   formula?: string | null // 公式题的计算值
+  child?: boolean // 是否为子表单的子题
 }
 
 /** 选择面板的选项；用 type 才能直接传给 ElCascader，interface 缺少隐式索引签名 */

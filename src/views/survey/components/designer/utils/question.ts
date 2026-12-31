@@ -22,6 +22,7 @@ import {
   SURVEY_CARRY_SOURCE_TYPES,
   SURVEY_DATE_TYPES,
   SURVEY_FIXED_MATRIX_TYPES,
+  SURVEY_GENERATED_TYPES,
   SURVEY_MATRIX_NUMBER_TYPES,
   SURVEY_MULTI_CHOICE_TYPES,
   SURVEY_NUMBER_TYPES,
@@ -117,9 +118,9 @@ export function isRichText(html?: string): boolean {
   return /<[a-zA-Z][^>]*>/.test(html ?? '')
 }
 
-/** 是否支持设置必填；公式自动计算，不需要填写 */
+/** 是否支持设置必填；公式、随机编号由系统产生，不需要填写 */
 export function isRequiredSupported(type: string): boolean {
-  return isAnswerable(type) && type !== SurveyQuestionTypeEnum.FORMULA
+  return isAnswerable(type) && !SURVEY_GENERATED_TYPES.includes(type)
 }
 
 /** 批量设置必填，子表单的子题一并处理；全部未变化时返回原列表 */

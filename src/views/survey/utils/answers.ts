@@ -8,7 +8,8 @@ import {
   getQuestionTypeMeta,
   isAnswerable,
   normalizeAnswer,
-  readKey
+  readKey,
+  SURVEY_GENERATED_TYPES
 } from '@/views/survey/components/schema'
 
 /** 归一化后的数值与原文大小不同时换回原文，由校验提示修改，避免静默变成近似值 */
@@ -42,14 +43,14 @@ function normalizeFillAnswer(question: SurveyQuestion, source: unknown): unknown
   return rows.length > 0 ? rows : null
 }
 
-/** 遍历可填写的题目，收集非空答案；公式由引擎计算，不收集 */
+/** 遍历可填写的题目，收集非空答案；公式、随机编号由系统产生，不收集 */
 function collectAnswers(
   schema: SurveySchema,
   getAnswer: (question: SurveyQuestion) => unknown
 ): SurveyAnswers {
   const answers: SurveyAnswers = {}
   for (const question of schema.questions) {
-    if (!isAnswerable(question.type) || question.type === SurveyQuestionTypeEnum.FORMULA) {
+    if (!isAnswerable(question.type) || SURVEY_GENERATED_TYPES.includes(question.type)) {
       continue
     }
     const answer = normalizeFillAnswer(question, getAnswer(question))

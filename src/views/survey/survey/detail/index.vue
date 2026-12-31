@@ -499,6 +499,7 @@ useEventListener(window, 'beforeunload', handleBeforeUnload)
           ref="designerRef"
           :key="`${surveyId}-${designerKey}`"
           :survey-id="surveyId"
+          :anonymous="!!survey.anonymous"
           @saved="handleDesignSaved"
         />
         <SurveyDesignReadonly

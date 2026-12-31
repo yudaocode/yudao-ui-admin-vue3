@@ -7,7 +7,7 @@ import type { StatisticPrintData } from '../types'
 
 import { isNumber } from '@/utils'
 import { formatDateTime } from '@/utils/date'
-import { getQuestionTypeMeta } from '@/views/survey/components/schema'
+import { getQuestionTypeMeta, SURVEY_MEMBER_TYPES } from '@/views/survey/components/schema'
 import {
   buildDimensionOption,
   buildHistogramOption,
@@ -266,7 +266,13 @@ function getItemRate(count: number, items: { count: number }[]) {
             </template>
             <h4 v-if="section.title">{{ section.title }}</h4>
             <img v-if="section.image" :src="section.image" :alt="item.stat.title" />
-            <p v-if="section.empty" class="print-note">没有人选择</p>
+            <p v-if="section.empty" class="print-note">
+              {{
+                SURVEY_MEMBER_TYPES.includes(item.stat.type)
+                  ? '公开报表不展示成员、部门明细'
+                  : '没有人选择'
+              }}
+            </p>
           </div>
           <table v-if="section.table" class="print-table--fixed">
             <colgroup>

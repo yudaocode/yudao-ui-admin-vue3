@@ -16,7 +16,7 @@ import {
   SURVEY_NUMBER_MAX_SCALE,
   SURVEY_QUESTION_TYPES
 } from '../../schema'
-import { patchObject, toRichText } from './question'
+import { isRequiredSupported, patchObject, toRichText } from './question'
 
 const TEXT_IMPORT_MAX_QUESTIONS = 200 // 单次导入的题目上限
 
@@ -340,7 +340,7 @@ function parseBlock(block: QuestionBlock, errors: TextImportError[]): SurveyQues
   } else {
     question.title = toRichText(parsed.title)
   }
-  question.required = parsed.required
+  question.required = parsed.required && isRequiredSupported(type)
   if (fields['说明']) {
     question.description = toRichText(fields['说明'])
   }

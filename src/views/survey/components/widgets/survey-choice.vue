@@ -4,9 +4,17 @@ import type { SurveyOption } from '@/api/survey/types'
 
 import type { SurveyWidgetProps } from './types'
 
+import { formatRatioAsPercent } from '@/utils'
 import { SurveyQuestionTypeEnum } from '@/utils/constants'
 
-import { asMap, getIntProp, getProp, SURVEY_MULTI_CHOICE_TYPES } from '../schema'
+import {
+  asMap,
+  getIntProp,
+  getProp,
+  readKey,
+  SURVEY_MULTI_CHOICE_TYPES,
+  SURVEY_VOTE_TYPES
+} from '../schema'
 import { getSlotTip, isSlotUnavailable, useRenderContext } from './context'
 import AnswerText from './controls/answer-text.vue'
 import {
@@ -21,6 +29,8 @@ defineOptions({ name: 'SurveyChoice' })
 
 const props = defineProps<SurveyWidgetProps>()
 const modelValue = defineModel<any>()
+
+const SAMPLE_VOTES = [12, 8, 5] // 预览时前几个选项的示例票数，其余选项为 0
 
 const context = useRenderContext()
 const { compact, renderLabel } = context
@@ -64,6 +74,32 @@ const answerText = computed(() =>
   formatChoice(props.question.options ?? [], modelValue.value, renderLabel)
 )
 const invalid = computed(() => (props.errors?.length ?? 0) > 0)
+const votable = computed(() => !props.child && SURVEY_VOTE_TYPES.includes(props.question.type))
+const showVoteCount = computed(
+  () => votable.value && getProp(props.question, 'showVoteCount') === true
+)
+const showVotePercent = computed(
+  () => votable.value && getProp(props.question, 'showVotePercent') === true
+)
+const realVotes = computed(() => readKey(context.voteStats.value, props.question.key))
+const isSampleVotes = computed(
+  () =>
+    context.mode.value === 'preview' &&
+    !realVotes.value &&
+    (showVoteCount.value || showVotePercent.value)
+) // 预览没有真实票数，使用示例票数
+const votes = computed(() => {
+  if (!isSampleVotes.value) {
+    return realVotes.value
+  }
+  const counts = Object.fromEntries(
+    (props.question.options ?? []).map((option, index) => [option.key, SAMPLE_VOTES[index] ?? 0])
+  )
+  return {
+    counts,
+    total: Object.values(counts).reduce((sum, count) => sum + count, 0)
+  }
+})
 
 /** 选项是否已选 */
 function isSelected(option: SurveyOption): boolean {
@@ -78,6 +114,22 @@ function isDisabled(option: SurveyOption): boolean {
   const reachMax =
     maxSelect.value > 0 && selectedKeys.value.length >= maxSelect.value && !option.exclusive
   return reachMax || isSlotUnavailable(context, props.question, option.key)
+}
+
+/** 获取选项的票数，没有票时为 0 */
+function getVoteCount(option: SurveyOption): number {
+  return readKey(votes.value?.counts, option.key) ?? 0
+}
+
+/** 获取选项的票数占比；多选题按作答人数计算，各选项合计可能超过 100% */
+function getVotePercent(option: SurveyOption): string {
+  return `${formatRatioAsPercent(getVoteCount(option), votes.value?.total ?? 0, 1)}%`
+}
+
+/** 获取选项旁的提示：票数与名额余量 */
+function getOptionTip(option: SurveyOption): string {
+  const voteText = showVoteCount.value && votes.value ? `${getVoteCount(option)} 票` : ''
+  return [voteText, getSlotTip(context, props.question, option.key)].filter(Boolean).join(' · ')
 }
 
 /** 选中或取消选项 */
@@ -111,6 +163,7 @@ function handleText(option: SurveyOption, text: string) {
   <AnswerText v-if="readonly" :text="answerText" />
   <div v-else class="survey-choice" :class="{ 'is-compact': compact, 'is-image': isImage }">
     <div v-if="limitTip" class="survey-choice__limit">{{ limitTip }}</div>
+    <div v-if="isSampleVotes" class="survey-choice__limit">票数为示例，正式填写时展示实时票数</div>
     <div
       class="survey-choice__list"
       :class="{ 'is-horizontal': isHorizontal && !isImage }"
@@ -143,9 +196,15 @@ function handleText(option: SurveyOption, text: string) {
               @click="handleClick(option)"
             />
             <span class="survey-choice__label">{{ renderLabel(option.label) }}</span>
-            <span v-if="getSlotTip(context, question, option.key)" class="survey-choice__tip">
-              {{ getSlotTip(context, question, option.key) }}
+            <span v-if="getOptionTip(option)" class="survey-choice__tip">
+              {{ getOptionTip(option) }}
             </span>
+          </span>
+          <span v-if="showVotePercent && votes" class="survey-choice__vote">
+            <span class="survey-choice__track">
+              <span class="survey-choice__bar" :style="{ width: getVotePercent(option) }"></span>
+            </span>
+            <span class="survey-choice__percent">{{ getVotePercent(option) }}</span>
           </span>
         </label>
         <ElInput
@@ -230,6 +289,36 @@ function handleText(option: SurveyOption, text: string) {
     white-space: nowrap;
   }
 
+  &__vote {
+    display: flex;
+    min-width: 160px;
+    padding: 0 0 6px 28px;
+    font-size: 12px;
+    color: var(--survey-text-secondary);
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__track {
+    height: 6px;
+    overflow: hidden;
+    background: var(--survey-border);
+    border-radius: 3px;
+    flex: 1;
+  }
+
+  &__bar {
+    display: block;
+    height: 100%;
+    background: var(--survey-primary);
+  }
+
+  &__percent {
+    width: 44px;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
   &__other {
     max-width: 360px;
     margin: 0 0 8px 28px;
@@ -269,6 +358,11 @@ function handleText(option: SurveyOption, text: string) {
       padding: 6px 12px;
     }
 
+    .survey-choice__vote {
+      min-width: 0;
+      padding: 0 12px 8px;
+    }
+
     .survey-choice__other {
       width: 100%;
       max-width: none;
@@ -294,6 +388,11 @@ function handleText(option: SurveyOption, text: string) {
 
     .survey-choice__content {
       padding: 6px 12px;
+    }
+
+    .survey-choice__vote {
+      min-width: 0;
+      padding: 0 12px 8px;
     }
 
     .survey-choice__other {

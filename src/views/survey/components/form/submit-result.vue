@@ -1,4 +1,4 @@
-<!-- 提交结果页：感谢、跳转、投票、测评、甄别与重复提交 -->
+<!-- 提交结果页：感谢、编号、跳转、投票、测评、甄别与重复提交 -->
 <script lang="ts" setup>
 import type { SurveySubmitRespVO } from '@/api/survey/types'
 
@@ -10,6 +10,7 @@ import { isUrl } from '@/utils/validator'
 import { vSurveyHtml } from '@/views/survey/components/widgets'
 
 import EvaluationResult from './evaluation-result.vue'
+import GeneratedCodes from './generated-codes.vue'
 import Panel from './panel.vue'
 import VoteResult from './vote-result.vue'
 
@@ -85,9 +86,9 @@ const { isActive, pause, resume } = useIntervalFn(
   { immediate: false }
 )
 
-/** 有跳转地址时开始倒计时 */
+/** 有跳转地址时开始倒计时；生成了编号时不自动跳转，避免来不及保存编号 */
 onMounted(() => {
-  if (redirectUrl.value) {
+  if (redirectUrl.value && !props.result.generatedCodes?.length) {
     resume()
   }
 })
@@ -99,6 +100,7 @@ onMounted(() => {
       <img v-if="imageUrl" :src="imageUrl" alt="" class="submit-result__image" />
     </template>
     <div v-if="richMessage" v-survey-html="richMessage" class="submit-result__message"></div>
+    <GeneratedCodes v-if="result.generatedCodes?.length" :codes="result.generatedCodes" />
     <template v-if="!isDuplicated">
       <EvaluationResult v-if="result.evaluation" :evaluation="result.evaluation" :color="color" />
       <VoteResult v-if="result.votes?.length" :votes="result.votes" />

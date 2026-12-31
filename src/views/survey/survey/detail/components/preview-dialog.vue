@@ -5,6 +5,10 @@ import type { SurveyAnswers } from '@/api/survey/types'
 
 import type { SurveyPreviewOptions } from './types'
 
+import {
+  getPortalAnswerDeptSimpleList,
+  getPortalAnswerUserSimpleList
+} from '@/api/survey/portal/answer'
 import { createSurveyPreviewToken } from '@/api/survey/survey'
 import { getSurveyOptionQuotaList } from '@/api/survey/survey/option-quota'
 import { getAreaTree } from '@/api/system/area'
@@ -204,6 +208,8 @@ defineExpose({ open })
           :quotas="quotas"
           :server-time="serverTime"
           :load-area-tree="getAreaTree"
+          :load-user-list="getPortalAnswerUserSimpleList"
+          :load-dept-list="getPortalAnswerDeptSimpleList"
           @submit="handleSubmit"
         />
       </div>

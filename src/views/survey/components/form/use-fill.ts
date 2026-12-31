@@ -24,6 +24,7 @@ export function useFill() {
 
   const form = shallowRef<SurveyFormRespVO>()
   const answers = shallowRef<SurveyAnswers>({})
+  const smsCodes = shallowRef<Record<string, string>>({}) // 短信验证码，题目 Key → 验证码；不保存到草稿
   const restoredSource = ref<'' | 'cloud' | 'last_answer' | 'local'>('') // 已填内容的恢复来源，空表示没有恢复
   const restored = computed(() => restoredSource.value !== '')
   const dirty = ref(false) // 是否有未提交的填写内容
@@ -61,6 +62,7 @@ export function useFill() {
     clientAnswerId = createClientAnswerId()
     baseDuration = 0
     startedAt = Date.now()
+    smsCodes.value = {}
     restoredSource.value = ''
     dirty.value = false
     finished = false
@@ -163,11 +165,20 @@ export function useFill() {
     }
   }
 
+  /** 获取随答卷提交的短信验证码，只包含已作答的题目；没有时不提交 */
+  function getSubmitSmsCodes(data: SurveyAnswers): Record<string, string> | undefined {
+    const entries = Object.entries(smsCodes.value).filter(
+      ([key, code]) => code && !isEmptyValue(data[key])
+    )
+    return entries.length > 0 ? Object.fromEntries(entries) : undefined
+  }
+
   /** 组装提交内容；autoSubmit 表示答题限时结束后的自动提交 */
   function getSubmitData(data: SurveyAnswers, autoSubmit = false) {
     return {
       clientAnswerId,
       ...getDraftData(data),
+      smsCodes: getSubmitSmsCodes(data),
       autoSubmit
     }
   }
@@ -237,6 +248,7 @@ export function useFill() {
   return {
     form,
     answers,
+    smsCodes,
     restored,
     restoredSource,
     dirty,

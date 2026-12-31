@@ -1,19 +1,32 @@
 import type { Component, ComputedRef, InjectionKey, Ref } from 'vue'
 
+import type { SurveyDeptSimpleRespVO, SurveyUserSimpleRespVO } from '@/api/survey/portal/answer'
 import type { SurveyQuestion } from '@/api/survey/types'
 import type { SurveySlot } from '../schema'
 import type {
   SurveyAreaLoader,
   SurveyAreaNode,
+  SurveyDeptLoader,
   SurveyQuota,
   SurveyRendererMode,
-  SurveyUploadFile
+  SurveySmsSender,
+  SurveyUploadFile,
+  SurveyUserLoader,
+  SurveyVoteStats
 } from './types'
 
 import { toPlainText } from '@/utils'
 import { SurveyQuestionTypeEnum } from '@/utils/constants'
 
 import { getSlotKey } from '../schema'
+
+/** 按需加载的列表 */
+export interface SurveyLazyList<T> {
+  list: Ref<T[]>
+  state: Ref<'failed' | 'idle' | 'loading' | 'ready'>
+  available: ComputedRef<boolean> // 当前页面是否提供了加载方法
+  load: () => Promise<void> // 加载列表；失败后可再次调用重试
+}
 
 /** 渲染上下文，由渲染器提供，题型组件读取 */
 export interface SurveyRenderContext {
@@ -28,8 +41,14 @@ export interface SurveyRenderContext {
   pendingUploads: Ref<number> // 上传中的文件数，不为 0 时不能翻页和提交
   areaTree: Ref<SurveyAreaNode[]>
   areaNames: ComputedRef<Map<string, string>> // 行政码 → 地区名
-  areaState: Ref<'failed' | 'idle' | 'loading' | 'ready'>
+  areaState: SurveyLazyList<SurveyAreaNode>['state']
   loadArea: () => Promise<void>
+  users: SurveyLazyList<SurveyUserSimpleRespVO> // 可选成员，免登录页面不提供
+  depts: SurveyLazyList<SurveyDeptSimpleRespVO> // 可选部门，免登录页面不提供
+  voteStats: ComputedRef<SurveyVoteStats | undefined>
+  sendSmsCode: ComputedRef<SurveySmsSender | undefined>
+  smsCodes: Ref<Record<string, string>> // 已填写的短信验证码，题目 Key → 验证码
+  smsSentTimes: Ref<Record<string, number>> // 短信验证码的发送时间，翻页后仍可继续倒计时
   getWidget: (type: string) => Component | undefined // 获取题型对应的组件，供子表单渲染子题
   renderHtml: (html?: string) => string // 替换引用后的富文本，答案已转义
   renderLabel: (label?: string) => string // 替换引用后的纯文本
@@ -46,6 +65,11 @@ export interface SurveyRenderContextOptions {
   maxUploadMb?: () => number | undefined
   uploadFile?: () => SurveyUploadFile | undefined
   loadAreaTree?: () => SurveyAreaLoader | undefined
+  loadUserList?: () => SurveyUserLoader | undefined
+  loadDeptList?: () => SurveyDeptLoader | undefined
+  voteStats?: () => SurveyVoteStats | undefined
+  sendSmsCode?: () => SurveySmsSender | undefined
+  smsCodes?: Ref<Record<string, string>>
 }
 
 export const SURVEY_RENDER_CONTEXT: InjectionKey<SurveyRenderContext> =
@@ -60,26 +84,38 @@ function collectAreaNames(nodes: SurveyAreaNode[], names: Map<string, string>) {
   return names
 }
 
-/** 创建渲染上下文 */
-export function createRenderContext(options: SurveyRenderContextOptions = {}): SurveyRenderContext {
-  const areaTree = shallowRef<SurveyAreaNode[]>([])
-  const areaState = ref<'failed' | 'idle' | 'loading' | 'ready'>('idle')
+/** 创建按需加载的列表，同一渲染器内只加载一次 */
+function createLazyList<T>(getLoader: () => (() => Promise<T[]>) | undefined): SurveyLazyList<T> {
+  const list: Ref<T[]> = shallowRef([])
+  const state = ref<'failed' | 'idle' | 'loading' | 'ready'>('idle')
 
-  /** 加载省市区；失败后可再次调用重试 */
-  async function loadArea() {
-    const loader = options.loadAreaTree?.()
-    if (!loader || areaState.value === 'loading' || areaState.value === 'ready') {
+  /** 加载列表；失败后可再次调用重试 */
+  async function load() {
+    const loader = getLoader()
+    if (!loader || state.value === 'loading' || state.value === 'ready') {
       return
     }
-    areaState.value = 'loading'
+    state.value = 'loading'
     try {
-      areaTree.value = await loader()
-      areaState.value = 'ready'
+      list.value = await loader()
+      state.value = 'ready'
     } catch {
-      // 由省市区题目展示重试入口
-      areaState.value = 'failed'
+      // 由使用该列表的题目展示重试入口
+      state.value = 'failed'
     }
   }
+
+  return {
+    list,
+    state,
+    available: computed(() => !!getLoader()),
+    load
+  }
+}
+
+/** 创建渲染上下文 */
+export function createRenderContext(options: SurveyRenderContextOptions = {}): SurveyRenderContext {
+  const area = createLazyList<SurveyAreaNode>(() => options.loadAreaTree?.())
 
   return {
     mode: computed(() => options.mode?.() ?? 'preview'),
@@ -93,10 +129,16 @@ export function createRenderContext(options: SurveyRenderContextOptions = {}): S
     maxUploadMb: computed(() => options.maxUploadMb?.()),
     uploadFile: computed(() => options.uploadFile?.()),
     pendingUploads: ref(0),
-    areaTree,
-    areaNames: computed(() => collectAreaNames(areaTree.value, new Map())),
-    areaState,
-    loadArea,
+    areaTree: area.list,
+    areaNames: computed(() => collectAreaNames(area.list.value, new Map())),
+    areaState: area.state,
+    loadArea: area.load,
+    users: createLazyList(() => options.loadUserList?.()),
+    depts: createLazyList(() => options.loadDeptList?.()),
+    voteStats: computed(() => options.voteStats?.()),
+    sendSmsCode: computed(() => options.sendSmsCode?.()),
+    smsCodes: options.smsCodes ?? shallowRef({}),
+    smsSentTimes: shallowRef({}),
     getWidget: () => undefined,
     renderHtml: (html) => html ?? '',
     renderLabel: (label) => toPlainText(label)

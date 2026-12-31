@@ -93,6 +93,7 @@ onMounted(loadPreview)
         :server-time="form.serverTime"
         :max-upload-mb="form.maxUploadMb"
         :load-area-tree="getShareAreaTree"
+        :vote-stats="form.voteStats"
         @submit="handleSubmit"
       />
     </template>

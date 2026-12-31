@@ -1,10 +1,11 @@
-<!-- 下拉题：下拉单选、下拉多选、级联、省市区 -->
+<!-- 下拉题：下拉单选、下拉多选、级联、省市区、成员、部门 -->
 <script lang="ts" setup>
 import type { SurveyOption } from '@/api/survey/types'
 
 import type { SurveyAreaNode, SurveySheetOption, SurveyWidgetProps } from './types'
 
 import { SurveyQuestionTypeEnum } from '@/utils/constants'
+import { defaultProps } from '@/utils/tree'
 
 import { asKeys, asMap, findByKey, getIntProp, getProp, isChoiceType, toText } from '../schema'
 import { getSlotTip, isSlotUnavailable, useRenderContext } from './context'
@@ -16,6 +17,7 @@ import {
   getValidChoiceKeys,
   toggleChoiceKey
 } from './controls/choice'
+import { useMember } from './controls/member'
 import OptionSheet from './controls/option-sheet.vue'
 
 defineOptions({ name: 'SurveySelect' })
@@ -25,22 +27,61 @@ const modelValue = defineModel<any>()
 
 const context = useRenderContext()
 const { areaNames, areaState, areaTree, compact, popupContainer, renderLabel } = context
+const {
+  isMember,
+  isUser,
+  memberName,
+  memberMultiple,
+  memberState,
+  memberAvailable,
+  memberValues,
+  memberText,
+  memberOptions,
+  userOptions,
+  deptTree,
+  deptCache,
+  loadMembers,
+  updateMembers
+} = useMember(() => props.question, modelValue, context)
 
 const sheetVisible = ref(false)
 
 const isChoice = computed(() => isChoiceType(props.question.type))
 const isAddress = computed(() => props.question.type === SurveyQuestionTypeEnum.ADDRESS)
-const multiple = computed(() => props.question.type === SurveyQuestionTypeEnum.SELECT_CHECKBOX)
+const multiple = computed(() =>
+  isMember.value
+    ? memberMultiple.value
+    : props.question.type === SurveyQuestionTypeEnum.SELECT_CHECKBOX
+)
 const invalid = computed(() => (props.errors?.length ?? 0) > 0)
+const memberDisabled = computed(
+  () => props.disabled || !memberAvailable.value || memberState.value === 'loading'
+)
+const controlDisabled = computed(() => (isMember.value ? memberDisabled.value : props.disabled))
+const failedText = computed(() => {
+  if (isAddress.value && areaState.value === 'failed') {
+    return '地区数据加载失败'
+  }
+  return isMember.value && memberState.value === 'failed' ? `${memberName.value}列表加载失败` : ''
+}) // 选项数据加载失败的提示
 const level = computed(() => Math.max(1, Math.min(3, getIntProp(props.question, 'level', 3))))
 const maxSelect = computed(() =>
   multiple.value ? Math.max(0, getIntProp(props.question, 'maxSelect', 0)) : 0
 )
 const hasDetail = computed(() => isAddress.value && getProp(props.question, 'detail') === true)
-const placeholder = computed(
-  () =>
-    toText(getProp(props.question, 'placeholder')) || (isAddress.value ? '请选择省市区' : '请选择')
-)
+const placeholder = computed(() => {
+  if (isMember.value && memberState.value === 'loading') {
+    return `${memberName.value}加载中`
+  }
+  const text = toText(getProp(props.question, 'placeholder'))
+  if (text) {
+    return text
+  }
+  if (isMember.value) {
+    return `请选择${memberName.value}`
+  }
+  return isAddress.value ? '请选择省市区' : '请选择'
+})
 
 const validOptions = computed(() => props.options ?? props.question.options ?? []) // 当前有效的选项
 
@@ -81,16 +122,26 @@ const treeOptions = computed(() => {
   }
   return isChoice.value ? [] : toCascaderOptions(props.question.options ?? [])
 })
-const sheetOptions = computed(() => (isChoice.value ? choiceOptions.value : treeOptions.value))
+const sheetOptions = computed(() => {
+  if (isMember.value) {
+    return memberOptions.value
+  }
+  return isChoice.value ? choiceOptions.value : treeOptions.value
+})
 const structureOptions = computed(() =>
-  context.mode.value === 'structure' && !isAddress.value ? flattenOptions(sheetOptions.value) : []
+  context.mode.value === 'structure' && !isAddress.value && !isMember.value
+    ? flattenOptions(sheetOptions.value)
+    : []
 ) // 查看结构时下拉框不能展开，直接列出全部选项
 
-const selectedKeys = computed(() =>
-  isChoice.value
+const selectedKeys = computed(() => {
+  if (isMember.value) {
+    return memberValues.value
+  }
+  return isChoice.value
     ? getValidChoiceKeys(validOptions.value, modelValue.value)
     : asKeys(asMap(modelValue.value).paths)
-)
+})
 const detail = computed(() => toText(asMap(modelValue.value).detail))
 const otherOptions = computed(() =>
   isChoice.value
@@ -113,19 +164,25 @@ const pathText = computed(() => {
   return labels.join(' / ')
 }) // 级联与省市区的展示文本
 const answerText = computed(() => {
+  if (isMember.value) {
+    return memberText.value
+  }
   if (isChoice.value) {
     return formatChoice(props.question.options ?? [], modelValue.value, renderLabel)
   }
   return [pathText.value, hasDetail.value ? detail.value : ''].filter(Boolean).join(' ')
 })
-const triggerText = computed(() =>
-  isChoice.value
+const triggerText = computed(() => {
+  if (isMember.value) {
+    return memberText.value
+  }
+  return isChoice.value
     ? choiceOptions.value
         .filter((option) => selectedKeys.value.includes(option.value))
         .map((option) => option.label)
         .join('、')
     : pathText.value
-)
+})
 
 /** 按层级展开选项，路径用作列表的唯一标识 */
 function flattenOptions(
@@ -188,40 +245,47 @@ function handleText(option: SurveyOption, text: string) {
 
 /** 面板确认 */
 function handleConfirm(value: string[]) {
-  if (isChoice.value) {
+  if (isMember.value) {
+    updateMembers(value)
+  } else if (isChoice.value) {
     updateKeys(value)
   } else {
     updatePath(value)
   }
 }
 
-/** 省市区题目展示时加载地区数据 */
-watch(
-  isAddress,
-  (address) => {
-    if (address) {
-      context.loadArea()
-    }
-  },
-  { immediate: true }
-)
+/** 加载省市区、成员或部门；回看时成员、部门直接展示作答时的名称，不需要加载 */
+function loadOptions() {
+  if (isAddress.value) {
+    context.loadArea()
+  } else if (isMember.value && !props.readonly) {
+    loadMembers()
+  }
+}
+
+/** 题目展示时加载选项数据 */
+watch(() => props.question.type, loadOptions, { immediate: true })
 </script>
 
 <template>
   <AnswerText v-if="readonly" :text="answerText" />
   <div v-else class="survey-select">
-    <div v-if="isAddress && areaState === 'failed'" class="survey-select__failed">
-      地区数据加载失败
-      <button type="button" class="survey-select__retry" @click="context.loadArea()">
-        重新加载
-      </button>
+    <div v-if="failedText" class="survey-select__failed">
+      {{ failedText }}
+      <button type="button" class="survey-select__retry" @click="loadOptions">重新加载</button>
+    </div>
+    <div
+      v-else-if="isMember && !memberAvailable && !disabled"
+      class="mb-8px text-13px text-[var(--survey-text-secondary)]"
+    >
+      仅限内部员工登录后选择，当前页面不展示{{ memberName }}列表
     </div>
     <template v-if="compact">
       <button
         type="button"
         class="survey-select__trigger"
         :class="{ 'is-empty': !triggerText }"
-        :disabled="disabled"
+        :disabled="controlDisabled"
         :aria-labelledby="labelId"
         :aria-invalid="invalid || undefined"
         aria-haspopup="listbox"
@@ -237,9 +301,45 @@ watch(
         :value="selectedKeys"
         :multiple="multiple"
         :max-select="maxSelect"
+        :filterable="isMember"
         @confirm="handleConfirm"
       />
     </template>
+    <ElSelectV2
+      v-else-if="isMember && isUser"
+      class="survey-select__control"
+      :model-value="multiple ? selectedKeys : selectedKeys[0]"
+      :options="userOptions"
+      :multiple="multiple"
+      :disabled="controlDisabled"
+      :placeholder="placeholder"
+      :append-to="popupContainer"
+      :aria-label="renderLabel(question.title)"
+      :aria-invalid="invalid || undefined"
+      filterable
+      clearable
+      @update:model-value="updateMembers"
+    />
+    <ElTreeSelect
+      v-else-if="isMember"
+      class="survey-select__control"
+      :model-value="multiple ? selectedKeys : selectedKeys[0]"
+      :data="deptTree"
+      :cache-data="deptCache"
+      :props="defaultProps"
+      node-key="id"
+      :multiple="multiple"
+      :disabled="controlDisabled"
+      :placeholder="placeholder"
+      :append-to="popupContainer"
+      :aria-label="renderLabel(question.title)"
+      :aria-invalid="invalid || undefined"
+      check-strictly
+      :render-after-expand="false"
+      filterable
+      clearable
+      @update:model-value="updateMembers"
+    />
     <ElSelect
       v-else-if="isChoice"
       class="survey-select__control"

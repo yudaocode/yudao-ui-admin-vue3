@@ -30,6 +30,7 @@ defineOptions({ name: 'SurveyDesigner' })
 
 const props = defineProps<{
   surveyId: number // 问卷编号
+  anonymous?: boolean // 是否匿名问卷，决定部分题型属性能否开启
 }>()
 const emit = defineEmits<{
   saved: [title: string]
@@ -56,7 +57,8 @@ const styleRef = ref<InstanceType<typeof StylePanel>>()
 
 const designer = useDesignerState(
   props.surveyId,
-  (action, references) => impactRef.value?.open(action, references) ?? Promise.resolve(false)
+  (action, references) => impactRef.value?.open(action, references) ?? Promise.resolve(false),
+  () => props.anonymous
 )
 provide(DESIGNER_KEY, designer)
 provide(RICH_TEXT_KEY, (request) => richTextRef.value?.open(request))

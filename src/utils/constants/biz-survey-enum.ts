@@ -107,9 +107,25 @@ export const SurveyQuestionTypeEnum = {
   UPLOAD: 'upload', // 文件上传
   SIGNATURE: 'signature', // 手写签名
   LOCATION: 'location', // 地理定位
+  USER_SELECT: 'user_select', // 成员选择
+  DEPT_SELECT: 'dept_select', // 部门选择
+  RANDOM_NUMBER: 'random_number', // 随机编号
   DESCRIPTION: 'description', // 图文说明
   PAGE_BREAK: 'page_break' // 分页符
 } as const
+
+/** 问卷随机编号的生成规则 */
+export const SurveyRandomNumberRuleEnum = {
+  DATE_RANDOM: 'date_random', // 日期 + 随机数字
+  RANDOM_DIGITS: 'random_digits', // 随机数字
+  RANDOM_ALNUM: 'random_alnum' // 随机字母数字
+} as const
+
+export const SurveyRandomNumberRuleOptions = [
+  { label: '日期 + 数字', value: SurveyRandomNumberRuleEnum.DATE_RANDOM },
+  { label: '纯数字', value: SurveyRandomNumberRuleEnum.RANDOM_DIGITS },
+  { label: '字母 + 数字', value: SurveyRandomNumberRuleEnum.RANDOM_ALNUM }
+] // 问卷随机编号的生成规则选项
 
 /** 问卷矩阵单元格类型 */
 export const SurveyCellTypeEnum = {

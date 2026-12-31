@@ -1155,6 +1155,9 @@ function getAnswerText(
     case SurveyQuestionTypeEnum.RATE:
     case SurveyQuestionTypeEnum.NPS:
       return toText(getScoreAnswerValue(answer)) // 只引用分值，不带补充说明
+    case SurveyQuestionTypeEnum.USER_SELECT:
+    case SurveyQuestionTypeEnum.DEPT_SELECT:
+      return asList(answer.names).filter(Boolean).join('、')
     default:
       return getQuestionTypeMeta(question.type)?.pipeable ? trimBlank(toText(answer)) : ''
   }

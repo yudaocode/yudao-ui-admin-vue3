@@ -15,6 +15,7 @@ import {
   SURVEY_CARRY_OPTION_TARGET_TYPES,
   SURVEY_CARRY_ROW_TARGET_TYPES,
   SURVEY_CARRY_SOURCE_TYPES,
+  SURVEY_MEMBER_TYPES,
   SURVEY_SCORE_CONFIG_TYPES
 } from '@/views/survey/components/schema'
 
@@ -300,6 +301,14 @@ watch(hasAddress, (value) => value && loadAreas(), { immediate: true })
       <ElAlert
         v-if="question.type === SurveyQuestionTypeEnum.BOOKING"
         title="预约日期、时段和名额在「设置 - 名额与预约」中维护。"
+        type="info"
+        :closable="false"
+        class="!mb-16px"
+      />
+
+      <ElAlert
+        v-if="SURVEY_MEMBER_TYPES.includes(question.type)"
+        title="仅限内部员工问卷：访问方式须为内部员工登录填写，公开分享的问卷不能使用该题型。"
         type="info"
         :closable="false"
         class="!mb-16px"

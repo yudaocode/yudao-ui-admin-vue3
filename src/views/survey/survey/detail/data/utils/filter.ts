@@ -19,7 +19,7 @@ import {
 
 /** 取值控件 */
 export type FilterControl =
-  'select' | 'cascader' | 'area' | 'number' | 'date' | 'time' | 'booking' | 'text'
+  'select' | 'cascader' | 'area' | 'user' | 'dept' | 'number' | 'date' | 'time' | 'booking' | 'text'
 
 /** 下拉选项 */
 export interface FilterOption {
@@ -221,6 +221,16 @@ export function getFilterRule(question: SurveyQuestion, columnKey?: string): Fil
     case SurveyQuestionTypeEnum.ADDRESS:
       return {
         control: 'area',
+        operators: OPTION_OPERATORS
+      }
+    case SurveyQuestionTypeEnum.USER_SELECT:
+      return {
+        control: 'user',
+        operators: OPTION_OPERATORS
+      }
+    case SurveyQuestionTypeEnum.DEPT_SELECT:
+      return {
+        control: 'dept',
         operators: OPTION_OPERATORS
       }
     case SurveyQuestionTypeEnum.MATRIX_RADIO:

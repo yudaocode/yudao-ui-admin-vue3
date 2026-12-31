@@ -1,6 +1,7 @@
 import type {
   SurveyAnswers,
   SurveyAxis,
+  SurveyMemberAnswer,
   SurveyOption,
   SurveyQuestion,
   SurveySchema,
@@ -51,6 +52,7 @@ import {
   isStorableNumber,
   SURVEY_MAX_DYNAMIC_ROWS,
   SURVEY_MAX_UPLOAD_COUNT,
+  SURVEY_MEMBER_TYPES,
   SURVEY_MULTI_CHOICE_TYPES,
   SURVEY_NUMBER_TYPES,
   SURVEY_SCORE_CONFIG_TYPES,
@@ -152,6 +154,15 @@ export function getScoreConfig(question: SurveyQuestion, value: number | null): 
   return asMap(readKey(asMap(getProp(question, 'scoreConfigs')), toNumberText(value)))
 }
 
+/** 获取成员、部门答案的展示文本，使用作答时的名称；没有名称时展示编号 */
+export function getMemberText(raw: unknown): string {
+  const names = asList(readKey(asMap(raw), 'names'))
+  return asList(readKey(asMap(raw), 'ids'))
+    .map((id, index) => toText(names[index]) || toText(id))
+    .filter(Boolean)
+    .join('、')
+}
+
 // ========== 归一化 ==========
 
 /**
@@ -223,6 +234,11 @@ export function normalizeAnswer(
       return normalizeFiles(value)
     case SurveyQuestionTypeEnum.LOCATION:
       return normalizeLocation(value)
+    case SurveyQuestionTypeEnum.USER_SELECT:
+    case SurveyQuestionTypeEnum.DEPT_SELECT:
+      return normalizeMember(value)
+    case SurveyQuestionTypeEnum.RANDOM_NUMBER:
+      return normalizeAnswerText(type, value)
     default:
       return null
   }
@@ -445,6 +461,24 @@ function normalizeLocation(value: unknown) {
   return lng === null || lat === null ? null : { lng, lat, addr: trimBlank(toText(source.addr)) }
 }
 
+/** 归一化成员、部门；编号去重并剔除无效值，名称与编号逐个对应，缺少时为空串 */
+function normalizeMember(value: unknown): SurveyMemberAnswer | null {
+  const names = asList(readKey(asMap(value), 'names'))
+  const members = new Map<number, string>()
+  asList(readKey(asMap(value), 'ids')).forEach((item, index) => {
+    const id = parseNumber(item)
+    if (isMemberId(id) && !members.has(id)) {
+      members.set(id, toText(names[index]))
+    }
+  })
+  return members.size > 0 ? { ids: [...members.keys()], names: [...members.values()] } : null
+}
+
+/** 是否为有效的用户、部门编号 */
+function isMemberId(id: number | null): id is number {
+  return id !== null && Number.isSafeInteger(id) && id > 0
+}
+
 /** 按求值结果中的有效选项与行，归一化单题答案 */
 export function normalizeEvaluated(
   question: SurveyQuestion,
@@ -510,7 +544,7 @@ export function cleanAnswers(
 // ========== 格式 ==========
 
 /** 是否为问卷可填写的手机号 */
-function isSurveyMobile(text: string): boolean {
+export function isSurveyMobile(text: string): boolean {
   return MOBILE_PATTERN.test(text)
 }
 
@@ -610,7 +644,7 @@ function validateValue(
   rowKeys?: string[]
 ) {
   const type = question.type
-  if (!isAnswerable(type)) {
+  if (!isAnswerable(type) || type === SurveyQuestionTypeEnum.RANDOM_NUMBER) {
     return
   }
   // 1. 整题未答：必填时只报一条；填空与固定矩阵继续检查各项自己的必填标记
@@ -688,16 +722,23 @@ function validateValue(
     case SurveyQuestionTypeEnum.LOCATION:
       validateLocation(addError, raw, location)
       break
+    case SurveyQuestionTypeEnum.USER_SELECT:
+    case SurveyQuestionTypeEnum.DEPT_SELECT:
+      validateMember(addError, question, raw, location)
+      break
   }
 }
 
-/** 是否未答；选择类只看选中项，级联只看路径，评分、NPS 只看分值，星级 0 分等同未评 */
+/** 是否未答；选择类只看选中项，级联只看路径，成员、部门只看编号，评分、NPS 只看分值，星级 0 分等同未评 */
 function isUnanswered(type: string, raw: unknown): boolean {
   if (isPlainObject(raw) && SURVEY_SCORE_CONFIG_TYPES.includes(type)) {
     return isUnanswered(type, readKey(raw, 'value'))
   }
   if (isPlainObject(raw) && isChoiceType(type)) {
     return isEmptyValue(readKey(raw, 'keys'))
+  }
+  if (isPlainObject(raw) && SURVEY_MEMBER_TYPES.includes(type)) {
+    return isEmptyValue(readKey(raw, 'ids'))
   }
   if (
     isPlainObject(raw) &&
@@ -1051,6 +1092,21 @@ function validateLocation(addError: AddAnswerError, raw: unknown, location: Answ
   const lat = parseNumber(asMap(raw).lat)
   if (lng === null || lat === null || Math.abs(lng) > LNG_MAX || Math.abs(lat) > LAT_MAX) {
     addError('FORMAT', INVALID_FORMAT, location)
+  }
+}
+
+/** 校验成员、部门；是否存在由服务端校验 */
+function validateMember(
+  addError: AddAnswerError,
+  question: SurveyQuestion,
+  raw: unknown,
+  location: AnswerLocation
+) {
+  const ids = asList(readKey(asMap(raw), 'ids')).map(parseNumber)
+  if (ids.length === 0 || !ids.every(isMemberId)) {
+    addError('FORMAT', INVALID_FORMAT, location)
+  } else if (getProp(question, 'multiple') !== true && new Set(ids).size > 1) {
+    addError('COUNT', '只能选择 1 项', location)
   }
 }
 

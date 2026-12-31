@@ -78,7 +78,11 @@ function hasQuestion(page: DesignerPage, key?: string): boolean {
 }
 
 /** 设计器的编辑状态与操作 */
-export function useDesignerState(surveyId: number, confirmImpact: ImpactConfirm) {
+export function useDesignerState(
+  surveyId: number,
+  confirmImpact: ImpactConfirm,
+  isAnonymous: () => boolean
+) {
   const message = useMessage()
 
   // ========== 文档与撤销 ==========
@@ -622,6 +626,7 @@ export function useDesignerState(surveyId: number, confirmImpact: ImpactConfirm)
 
   return {
     surveyId,
+    anonymous: computed(isAnonymous),
     document,
     savedDocument,
     history,

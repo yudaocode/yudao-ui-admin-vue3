@@ -5,9 +5,12 @@ import type { SurveyAnswers, SurveySubmitRespVO } from '@/api/survey/types'
 import { updateFile } from '@/api/infra/file'
 import {
   deletePortalAnswerDraft,
+  getPortalAnswerDeptSimpleList,
   getPortalAnswerForm,
   getPortalAnswerQuota,
+  getPortalAnswerUserSimpleList,
   savePortalAnswerDraft,
+  sendPortalAnswerSmsCode,
   submitPortalAnswer
 } from '@/api/survey/portal/answer'
 import { getAreaTree } from '@/api/system/area'
@@ -42,6 +45,7 @@ const rendererRef = ref<InstanceType<typeof SurveyRenderer>>()
 const {
   form,
   answers,
+  smsCodes,
   dirty,
   restored,
   restoredSource,
@@ -76,6 +80,16 @@ async function handleUpload(_questionKey: string, file: File) {
   data.append('directory', 'survey-answer')
   const { data: url } = await updateFile(data)
   return { name: file.name, url, size: file.size }
+}
+
+/** 发送短信验证码，返回是否发送成功 */
+async function handleSendSmsCode(questionKey: string, mobile: string): Promise<boolean> {
+  try {
+    return await sendPortalAnswerSmsCode({ surveyId: id!, questionKey, mobile })
+  } catch {
+    // 失败原因已由请求层提示
+    return false
+  }
 }
 
 /** 提交失败可能是名额变化或问卷已更新：版本未变时只刷新名额，否则重新获取表单，已填答案按题目保留 */
@@ -194,6 +208,7 @@ onMounted(loadForm)
       <SurveyRenderer
         ref="rendererRef"
         :key="rendererKey"
+        v-model:sms-codes="smsCodes"
         :class="{ 'scroll-mt-40px': form.answerTimeLimit }"
         mode="fill"
         :schema="form.schema"
@@ -209,6 +224,10 @@ onMounted(loadForm)
         :saving-draft="savingDraft"
         :upload-file="handleUpload"
         :load-area-tree="getAreaTree"
+        :load-user-list="getPortalAnswerUserSimpleList"
+        :load-dept-list="getPortalAnswerDeptSimpleList"
+        :send-sms-code="handleSendSmsCode"
+        :vote-stats="form.voteStats"
         @update:model-value="updateAnswers"
         @save-draft="handleSaveDraft"
         @submit="handleSubmit"

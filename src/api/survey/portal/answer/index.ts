@@ -18,6 +18,29 @@ export interface SurveyPortalSubmitReqVO {
   ext?: string // 外部透传参数
   duration: number // 作答用时，单位秒
   autoSubmit?: boolean // 是否为答题限时结束后的自动提交
+  smsCodes?: Record<string, string> // 短信验证码，题目 Key → 验证码
+}
+
+/** 短信验证码发送 Request VO */
+export interface SurveyPortalSmsCodeSendReqVO {
+  surveyId: number // 问卷编号
+  questionKey: string // 手机号题目 Key
+  mobile: string // 手机号
+}
+
+/** 可选成员 Response VO */
+export interface SurveyUserSimpleRespVO {
+  id: number // 用户编号
+  nickname: string // 用户昵称
+  deptId: number | null // 部门编号，没有部门时为空
+  deptName: string | null // 部门名称，没有部门时为空
+}
+
+/** 可选部门 Response VO */
+export interface SurveyDeptSimpleRespVO {
+  id: number // 部门编号
+  name: string // 部门名称
+  parentId: number // 上级部门编号
 }
 
 /** 我的问卷草稿暂存 Request VO */
@@ -54,6 +77,25 @@ export const getPortalAnswerQuota = async (id: number) => {
   return await request.get<SurveyFormQuotaRespVO>({
     url: '/survey/portal/answer/get-quota?id=' + id
   })
+}
+
+/** 查询成员题的可选成员 */
+export const getPortalAnswerUserSimpleList = async () => {
+  return await request.get<SurveyUserSimpleRespVO[]>({
+    url: '/survey/portal/answer/user-simple-list'
+  })
+}
+
+/** 查询部门题的可选部门 */
+export const getPortalAnswerDeptSimpleList = async () => {
+  return await request.get<SurveyDeptSimpleRespVO[]>({
+    url: '/survey/portal/answer/dept-simple-list'
+  })
+}
+
+/** 发送内部填报的短信验证码 */
+export const sendPortalAnswerSmsCode = async (data: SurveyPortalSmsCodeSendReqVO) => {
+  return await request.post<boolean>({ url: '/survey/portal/answer/send-sms-code', data })
 }
 
 /** 提交内部答卷 */

@@ -172,6 +172,12 @@ export interface SurveyLocationAnswer {
   addr: string // 地址
 }
 
+/** 成员、部门答案 */
+export interface SurveyMemberAnswer {
+  ids: number[] // 用户或部门编号
+  names: string[] // 选择时的名称，与编号逐个对应
+}
+
 /** 单题答案，形态由题型决定，见契约第三节总表 */
 export type SurveyAnswerValue = any
 
@@ -208,6 +214,13 @@ export interface SurveyFormRespVO {
   draftAnswers?: SurveyAnswers | null // 预填答案，没有时为空
   draftSource?: string | null // 预填答案的来源，参见 SurveyDraftSourceEnum 枚举
   draftDuration?: number | null // 云端暂存时已累计的作答用时，单位秒
+  voteStats?: Record<
+    string,
+    {
+      total: number // 作答人数
+      counts: Record<string, number> // 选项 Key → 票数，没有票的选项不出现
+    }
+  > // 实时票数，题目 Key → 票数；没有开启展示的题目不出现
 }
 
 /** 名额余量 Response VO */
@@ -267,4 +280,9 @@ export interface SurveySubmitRespVO {
   redirectUrl?: string // 跳转地址
   votes?: SurveyQuestionStatRespVO[] // 投票结果
   evaluation?: SurveyScoreResultVO // 测评结果
+  generatedCodes?: {
+    questionKey: string // 题目 Key
+    title: string // 纯文本题干
+    code: string // 生成的编号
+  }[] // 提交后生成的编号，没有可展示的编号时为空
 }

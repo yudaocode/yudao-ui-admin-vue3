@@ -2,6 +2,7 @@ import type { ComputedRef, InjectionKey, Ref } from 'vue'
 
 import type { SurveyRespVO } from '@/api/survey/survey'
 import type { SurveyAnswerColumnRespVO } from '@/api/survey/answer'
+import type { SurveyDeptSimpleRespVO, SurveyUserSimpleRespVO } from '@/api/survey/portal/answer'
 import type { SurveyQuestion, SurveySchema } from '@/api/survey/types'
 import type { SurveyStatisticsOverviewRespVO } from '@/api/survey/statistics'
 import type { AreaNodeRespVO } from '@/api/system/area'
@@ -9,6 +10,10 @@ import type { AreaNodeRespVO } from '@/api/system/area'
 import type { DataView, AnswerPreset } from './utils'
 
 import { getSurveyAnswerColumnList } from '@/api/survey/answer'
+import {
+  getPortalAnswerDeptSimpleList,
+  getPortalAnswerUserSimpleList
+} from '@/api/survey/portal/answer'
 import { getSurveyStatisticsOverview } from '@/api/survey/statistics'
 import { getSurveyVersion } from '@/api/survey/survey'
 import { getAreaTree } from '@/api/system/area'
@@ -42,6 +47,10 @@ interface DataContext {
   areas: Ref<AreaNodeRespVO[]> // 地区树，调用 loadAreas 后可用
   loadAreas: () => Promise<void> // 加载地区树，已加载时跳过
   resolveArea: (code: string) => string | undefined // 行政码转地区名
+  users: Ref<SurveyUserSimpleRespVO[]> // 成员列表，调用 loadUsers 后可用
+  loadUsers: () => Promise<void> // 加载成员列表，已加载时跳过
+  depts: Ref<SurveyDeptSimpleRespVO[]> // 部门列表，调用 loadDepts 后可用
+  loadDepts: () => Promise<void> // 加载部门列表，已加载时跳过
   navigate: (view: DataView, preset?: AnswerPreset) => void // 切换视图
 }
 
@@ -58,6 +67,8 @@ export function useDataProvider(
   const columns = shallowRef<SurveyAnswerColumnRespVO[]>([])
   const schemas = shallowReactive(new Map<number, SurveySchema>()) // 版本号 → 内容
   const areas = shallowRef<AreaNodeRespVO[]>([])
+  const users = shallowRef<SurveyUserSimpleRespVO[]>([])
+  const depts = shallowRef<SurveyDeptSimpleRespVO[]>([])
   const preset = ref<AnswerPreset>()
 
   const anonymous = computed(() => !!overview.value?.anonymous)
@@ -125,6 +136,20 @@ export function useDataProvider(
     }
   }
 
+  /** 加载成员列表 */
+  async function loadUsers() {
+    if (users.value.length === 0) {
+      users.value = await getPortalAnswerUserSimpleList()
+    }
+  }
+
+  /** 加载部门列表 */
+  async function loadDepts() {
+    if (depts.value.length === 0) {
+      depts.value = await getPortalAnswerDeptSimpleList()
+    }
+  }
+
   /** 切换视图 */
   function navigate(view: DataView, value?: AnswerPreset) {
     preset.value = value
@@ -148,6 +173,10 @@ export function useDataProvider(
     areas,
     loadAreas,
     resolveArea: (code) => areaNames.value.get(code),
+    users,
+    loadUsers,
+    depts,
+    loadDepts,
     navigate
   })
   return {

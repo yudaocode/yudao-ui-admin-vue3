@@ -7,6 +7,7 @@ import type { PropField } from '../utils'
 import { isNumber, roundNumber } from '@/utils'
 import { SURVEY_IMAGE_EXTENSIONS } from '@/views/survey/components/schema'
 
+import { useDesigner } from '../composables/use-designer'
 import { FILE_EXTENSIONS, normalizeExtensions, patchObject, QUESTION_PROP_FIELDS } from '../utils'
 
 defineOptions({ name: 'SurveyDesignerPropFields' })
@@ -17,6 +18,8 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{ change: [question: SurveyQuestion, input?: boolean] }>()
+
+const { anonymous } = useDesigner()
 
 const fields = computed(() =>
   (QUESTION_PROP_FIELDS[props.question.type] ?? []).filter(
@@ -30,6 +33,17 @@ const extensions = computed(() =>
 /** 获取当前生效的值 */
 function getValue(field: PropField) {
   return props.question.props?.[field.name] ?? field.defaultValue
+}
+
+/** 是否因问卷匿名而不能开启；已开启的仍可关闭 */
+function isAnonymousLocked(field: PropField): boolean {
+  return !!field.nonAnonymousOnly && anonymous.value && getValue(field) !== true
+}
+
+/** 修改文本属性，移除不允许的字符 */
+function handleText(field: PropField, value: string) {
+  const text = field.excludePattern ? value.replace(field.excludePattern, '') : value
+  handleChange(field.name, text, true)
 }
 
 /** 修改数值属性，超出的小数位四舍五入 */
@@ -65,8 +79,8 @@ function handleChange(name: string, value: unknown, input = false) {
         v-if="field.control === 'text'"
         :model-value="getValue(field)"
         :placeholder="field.placeholder"
-        maxlength="100"
-        @update:model-value="(value) => handleChange(field.name, value, true)"
+        :maxlength="field.maxLength ?? 100"
+        @update:model-value="(value) => handleText(field, value)"
       />
       <ElInputNumber
         v-else-if="field.control === 'number'"
@@ -80,11 +94,19 @@ function handleChange(name: string, value: unknown, input = false) {
         class="!w-full"
         @change="(value) => handleNumber(field, value)"
       />
-      <ElSwitch
-        v-else-if="field.control === 'switch'"
-        :model-value="getValue(field) === true"
-        @change="(value) => handleChange(field.name, value)"
-      />
+      <template v-else-if="field.control === 'switch'">
+        <ElSwitch
+          :model-value="getValue(field) === true"
+          :disabled="isAnonymousLocked(field)"
+          @change="(value) => handleChange(field.name, value)"
+        />
+        <div
+          v-if="field.nonAnonymousOnly && anonymous"
+          class="w-full text-12px text-[var(--el-text-color-secondary)] leading-20px"
+        >
+          匿名问卷不支持在作答页公开实时票数
+        </div>
+      </template>
       <ElRadioGroup
         v-else-if="field.control === 'radio'"
         :model-value="getValue(field) ?? ''"

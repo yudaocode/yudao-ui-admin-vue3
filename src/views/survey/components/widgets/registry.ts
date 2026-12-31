@@ -12,6 +12,7 @@ import SurveyFormula from './survey-formula.vue'
 import SurveyInput from './survey-input.vue'
 import SurveyMatrix from './survey-matrix.vue'
 import SurveyMultiBlank from './survey-multi-blank.vue'
+import SurveyRandomNumber from './survey-random-number.vue'
 import SurveyRate from './survey-rate.vue'
 import SurveySelect from './survey-select.vue'
 import SurveySignature from './survey-signature.vue'
@@ -37,6 +38,7 @@ const WIDGETS: Record<SurveyComponentName, Component> = {
   SurveyUpload,
   SurveySignature,
   SurveyLocation,
+  SurveyRandomNumber,
   SurveyStatic
 }
 
@@ -49,6 +51,7 @@ export {
   SurveyLocation,
   SurveyMatrix,
   SurveyMultiBlank,
+  SurveyRandomNumber,
   SurveyRate,
   SurveySelect,
   SurveySignature,

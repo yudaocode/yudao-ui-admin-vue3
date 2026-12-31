@@ -3,7 +3,7 @@
 import type { SurveyQuestionStatRespVO } from '@/api/survey/statistics'
 import type { DistributionChartType } from '@/views/survey/utils'
 
-import { getQuestionTypeMeta } from '@/views/survey/components/schema'
+import { getQuestionTypeMeta, SURVEY_MEMBER_TYPES } from '@/views/survey/components/schema'
 import {
   buildQuestionChart,
   buildQuestionTable,
@@ -43,6 +43,9 @@ const view = computed(() => ({
 const chart = computed(() => buildQuestionChart(props.stat, view.value))
 const table = computed(() => buildQuestionTable(props.stat, view.value))
 const metrics = computed(() => getQuestionMetrics(props.stat))
+const memberHidden = computed(
+  () => props.publicMode && SURVEY_MEMBER_TYPES.includes(props.stat.type)
+) // 公开报表不返回成员、部门的分布
 const stacked = computed(() => props.stat.card === 'MATRIX' || props.stat.card === 'SORT') // 列数较多，图与表上下排列
 </script>
 
@@ -71,7 +74,7 @@ const stacked = computed(() => props.stat.card === 'MATRIX' || props.stat.card =
           />
         </ElSelect>
         <ElRadioGroup
-          v-if="chartTypes.length"
+          v-if="chartTypes.length && !memberHidden"
           v-model="chartType"
           size="small"
           aria-label="图表类型"
@@ -85,6 +88,9 @@ const stacked = computed(() => props.stat.card === 'MATRIX' || props.stat.card =
 
     <p v-if="stat.answerCount === 0" class="m-0 text-13px text-[var(--el-text-color-secondary)]">
       还没有人作答
+    </p>
+    <p v-else-if="memberHidden" class="m-0 text-13px text-[var(--el-text-color-secondary)]">
+      公开报表不展示成员、部门明细
     </p>
     <template v-else>
       <dl v-if="metrics.length" class="m-0 mb-12px flex flex-wrap gap-x-32px gap-y-8px">

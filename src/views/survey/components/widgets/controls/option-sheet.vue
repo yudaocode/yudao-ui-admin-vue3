@@ -1,4 +1,4 @@
-<!-- 底部选择面板：手机端的下拉、级联与省市区共用 -->
+<!-- 底部选择面板：手机端的下拉、级联、省市区与成员部门共用 -->
 <script lang="ts" setup>
 import type { SurveySheetOption } from '../types'
 
@@ -7,6 +7,7 @@ import { useRenderContext } from '../context'
 defineOptions({ name: 'SurveyOptionSheet' })
 
 const props = defineProps<{
+  filterable?: boolean // 是否可搜索，选项较多时使用；只支持单层选项
   maxSelect?: number // 最多选择数，仅多选
   multiple?: boolean // 是否多选；多选只支持单层选项
   options: SurveySheetOption[] // 选项，含 children 时逐级选择
@@ -16,9 +17,12 @@ const props = defineProps<{
 
 const emit = defineEmits<{ confirm: [value: string[]] }>()
 
+const MAX_FILTERABLE_COUNT = 200 // 可搜索时最多展示的选项数，避免一次渲染过多
+
 const visible = defineModel<boolean>({ default: false })
 const { popupContainer } = useRenderContext()
 
+const keyword = ref('')
 const draft = ref<string[]>([])
 const level = ref(0) // 当前正在选择的层级
 const listRef = ref<HTMLElement>()
@@ -34,7 +38,16 @@ const levels = computed(() => {
   }
   return result
 })
-const currentOptions = computed(() => levels.value[level.value] ?? [])
+const matchedOptions = computed(() => {
+  const list = levels.value[level.value] ?? []
+  const text = keyword.value.trim().toLowerCase()
+  return text
+    ? list.filter(({ label, tip }) => `${label} ${tip ?? ''}`.toLowerCase().includes(text))
+    : list
+})
+const currentOptions = computed(() =>
+  props.filterable ? matchedOptions.value.slice(0, MAX_FILTERABLE_COUNT) : matchedOptions.value
+)
 const isCascade = computed(() => props.options.some((item) => item.children?.length))
 const selectedValues = computed(() =>
   props.multiple
@@ -112,6 +125,7 @@ function handleClear() {
 /** 打开时从当前值开始选择 */
 watch(visible, (open) => {
   if (open) {
+    keyword.value = ''
     draft.value = [...props.value]
     level.value = props.multiple
       ? 0
@@ -142,6 +156,15 @@ watch(visible, (open) => {
         {{ getLevelLabel(index) }}
       </button>
     </div>
+    <ElInput
+      v-if="filterable"
+      v-model="keyword"
+      class="option-sheet__search"
+      size="large"
+      aria-label="搜索选项"
+      placeholder="搜索名称"
+      clearable
+    />
     <div ref="listRef" class="option-sheet__list" role="listbox" :aria-multiselectable="multiple">
       <button
         v-for="option in currentOptions"
@@ -159,6 +182,9 @@ watch(visible, (open) => {
         <Icon v-if="isSelected(option)" icon="ep:check" />
       </button>
       <div v-if="currentOptions.length === 0" class="option-sheet__empty">暂无选项</div>
+      <div v-else-if="matchedOptions.length > currentOptions.length" class="option-sheet__empty">
+        仅展示前 {{ currentOptions.length }} 项，请搜索后选择
+      </div>
     </div>
     <template #footer>
       <div class="option-sheet__footer">
@@ -197,6 +223,12 @@ watch(visible, (open) => {
     &.is-active {
       color: var(--survey-primary);
     }
+  }
+
+  // iOS 聚焦字号小于 16px 的输入框时会自动放大页面
+  &__search {
+    margin-bottom: 8px;
+    font-size: 16px;
   }
 
   &__item {

@@ -1,10 +1,15 @@
-import { SurveyQuestionTypeEnum } from '@/utils/constants'
+import {
+  SurveyQuestionTypeEnum,
+  SurveyRandomNumberRuleEnum,
+  SurveyRandomNumberRuleOptions
+} from '@/utils/constants'
 
 import {
   SURVEY_DENIED_EXTENSIONS,
   SURVEY_MAX_DYNAMIC_ROWS,
   SURVEY_MAX_UPLOAD_COUNT,
-  SURVEY_NUMBER_MAX_SCALE
+  SURVEY_NUMBER_MAX_SCALE,
+  SURVEY_RANDOM_NUMBER_LENGTH
 } from '../../schema'
 
 /** 题型属性的编辑控件 */
@@ -20,6 +25,9 @@ export interface PropField {
   options?: { value: number | string | undefined; label: string }[] // 单选项；value 为 undefined 表示移除该属性
   tip?: string // 补充说明
   topLevelOnly?: boolean // 是否仅顶层题目可用，子表单的子题不展示
+  maxLength?: number // 文本长度上限，缺省 100
+  excludePattern?: RegExp // 文本中不允许的字符，输入时自动移除
+  nonAnonymousOnly?: boolean // 是否仅非匿名问卷可开启
 }
 
 const placeholder: PropField = {
@@ -127,6 +135,30 @@ const textFields: PropField[] = [
   }
 ]
 
+const voteFields: PropField[] = [
+  {
+    name: 'showVoteCount',
+    label: '作答页显示实时票数',
+    control: 'switch',
+    tip: '作答时在选项旁显示当前票数，可能影响填写者的选择',
+    topLevelOnly: true,
+    nonAnonymousOnly: true
+  },
+  {
+    name: 'showVotePercent',
+    label: '作答页显示占比进度条',
+    control: 'switch',
+    tip: '占比为选择该选项的人数除以已作答该题的人数，多选题合计可能超过 100%',
+    topLevelOnly: true,
+    nonAnonymousOnly: true
+  }
+]
+
+const memberFields: PropField[] = [
+  placeholder,
+  { name: 'multiple', label: '允许多选', control: 'switch' }
+]
+
 const layoutFields: PropField[] = [
   {
     name: 'display',
@@ -185,7 +217,17 @@ const dateRange = range({ control: 'date' })
 export const QUESTION_PROP_FIELDS: Partial<Record<string, PropField[]>> = {
   [SurveyQuestionTypeEnum.INPUT_TEXT]: [...textFields, notRepeat],
   [SurveyQuestionTypeEnum.INPUT_TEXTAREA]: textFields,
-  [SurveyQuestionTypeEnum.INPUT_MOBILE]: [placeholder, notRepeat],
+  [SurveyQuestionTypeEnum.INPUT_MOBILE]: [
+    placeholder,
+    {
+      name: 'verifySms',
+      label: '短信验证码校验',
+      control: 'switch',
+      tip: '开启后，填写者须通过短信验证码验证手机号才能提交',
+      topLevelOnly: true
+    },
+    notRepeat
+  ],
   [SurveyQuestionTypeEnum.INPUT_EMAIL]: [placeholder, notRepeat],
   [SurveyQuestionTypeEnum.INPUT_ID_CARD]: [placeholder, notRepeat],
   [SurveyQuestionTypeEnum.INPUT_NUMBER]: [
@@ -195,13 +237,25 @@ export const QUESTION_PROP_FIELDS: Partial<Record<string, PropField[]>> = {
     unit,
     notRepeat
   ],
-  [SurveyQuestionTypeEnum.RADIO]: [...layoutFields, shuffleOptions],
-  [SurveyQuestionTypeEnum.CHECKBOX]: [...layoutFields, ...selectLimitFields, shuffleOptions],
-  [SurveyQuestionTypeEnum.IMAGE_RADIO]: [...layoutFields, shuffleOptions],
-  [SurveyQuestionTypeEnum.IMAGE_CHECKBOX]: [...layoutFields, ...selectLimitFields, shuffleOptions],
+  [SurveyQuestionTypeEnum.RADIO]: [...layoutFields, shuffleOptions, ...voteFields],
+  [SurveyQuestionTypeEnum.CHECKBOX]: [
+    ...layoutFields,
+    ...selectLimitFields,
+    shuffleOptions,
+    ...voteFields
+  ],
+  [SurveyQuestionTypeEnum.IMAGE_RADIO]: [...layoutFields, shuffleOptions, ...voteFields],
+  [SurveyQuestionTypeEnum.IMAGE_CHECKBOX]: [
+    ...layoutFields,
+    ...selectLimitFields,
+    shuffleOptions,
+    ...voteFields
+  ],
   [SurveyQuestionTypeEnum.SELECT_RADIO]: [shuffleOptions],
   [SurveyQuestionTypeEnum.SELECT_CHECKBOX]: [...selectLimitFields, shuffleOptions],
   [SurveyQuestionTypeEnum.BOOLEAN]: layoutFields,
+  [SurveyQuestionTypeEnum.USER_SELECT]: memberFields,
+  [SurveyQuestionTypeEnum.DEPT_SELECT]: memberFields,
   [SurveyQuestionTypeEnum.ADDRESS]: [
     {
       name: 'level',
@@ -264,6 +318,40 @@ export const QUESTION_PROP_FIELDS: Partial<Record<string, PropField[]>> = {
     { name: 'showRemain', label: '显示剩余名额', control: 'switch', defaultValue: true }
   ],
   [SurveyQuestionTypeEnum.FORMULA]: [{ ...precision, defaultValue: 2 }, unit],
+  [SurveyQuestionTypeEnum.RANDOM_NUMBER]: [
+    {
+      name: 'prefix',
+      label: '编号前缀',
+      control: 'text',
+      placeholder: '例如：BM-',
+      tip: '最多 16 个字符，只支持字母、数字、连接符和下划线',
+      maxLength: 16,
+      excludePattern: /[^\w-]/g
+    },
+    {
+      name: 'ruleType',
+      label: '生成规则',
+      control: 'radio',
+      defaultValue: SurveyRandomNumberRuleEnum.DATE_RANDOM,
+      options: SurveyRandomNumberRuleOptions
+    },
+    {
+      name: 'length',
+      label: '随机位数',
+      control: 'number',
+      min: SURVEY_RANDOM_NUMBER_LENGTH.min,
+      max: SURVEY_RANDOM_NUMBER_LENGTH.max,
+      precision: 0,
+      defaultValue: SURVEY_RANDOM_NUMBER_LENGTH.default
+    },
+    {
+      name: 'showOnResult',
+      label: '提交后展示编号',
+      control: 'switch',
+      defaultValue: true,
+      tip: '开启后，填写者在提交结果页可以查看并复制编号'
+    }
+  ],
   [SurveyQuestionTypeEnum.UPLOAD]: [
     {
       name: 'uploadKind',

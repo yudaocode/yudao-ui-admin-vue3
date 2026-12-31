@@ -81,6 +81,7 @@ function handleChange(index: number, child: SurveyQuestion, value: unknown) {
             :readonly="readonly"
             :errors="getErrors(index, child)"
             :label-id="`${id}-${index}-${child.key}`"
+            child
             @update:model-value="handleChange(index, child, $event)"
           />
         </div>

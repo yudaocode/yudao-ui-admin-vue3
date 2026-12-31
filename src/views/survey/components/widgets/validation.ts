@@ -13,15 +13,20 @@ import {
   createDefaultStyle,
   isListReference,
   isNumberReference,
+  isSmsVerified,
   normalizeAnswer,
   normalizeEvaluated,
   readKey,
+  SURVEY_GENERATED_TYPES,
+  SURVEY_MEMBER_TYPES,
   SURVEY_SCORE_CONFIG_TYPES,
   validateQuestionAnswer
 } from '../schema'
 import { getQuota, isSlotUnavailable } from './context'
 
 const INEXACT_NUMBER = '数字位数过多，无法准确保存，请减少位数'
+
+export const SMS_CODE_COLUMN_KEY = 'smsCode' // 短信验证码错误的位置标识，与手机号自身的错误区分
 
 /** 取用于校验的答案：先清洗，再校验；动态行保留空行，使错误行号与界面一致 */
 function getCheckedValue(
@@ -117,6 +122,17 @@ function getInexactErrors(
   return errors
 }
 
+/** 成员、部门题在免登录预览时没有可选数据，不校验，避免无法继续预览 */
+function isMemberUnavailable(question: SurveyQuestion, context: SurveyRenderContext): boolean {
+  const { available } =
+    question.type === SurveyQuestionTypeEnum.USER_SELECT ? context.users : context.depts
+  return (
+    context.mode.value === 'preview' &&
+    SURVEY_MEMBER_TYPES.includes(question.type) &&
+    !available.value
+  )
+}
+
 /** 校验单题，提示不含题号，供题目下方直接展示 */
 export function getQuestionErrors(
   question: SurveyQuestion,
@@ -124,7 +140,7 @@ export function getQuestionErrors(
   answers: SurveyAnswers,
   context: SurveyRenderContext
 ): SurveyAnswerError[] {
-  if (question.type === SurveyQuestionTypeEnum.FORMULA) {
+  if (SURVEY_GENERATED_TYPES.includes(question.type) || isMemberUnavailable(question, context)) {
     return []
   }
   // 1. 校验答案；无法准确保存的数字只提示位数问题，不提示近似值的错误
@@ -154,7 +170,23 @@ export function getQuestionErrors(
   if (errors.length > 0 || value === null) {
     return errors
   }
-  // 2. 校验名额；最终以服务端为准
+  // 2. 校验短信验证码；预览不发送短信，不校验
+  if (
+    context.mode.value === 'fill' &&
+    isSmsVerified(question) &&
+    !readKey(context.smsCodes.value, question.key)
+  ) {
+    return [
+      {
+        questionKey: question.key,
+        rowKey: '',
+        columnKey: SMS_CODE_COLUMN_KEY,
+        code: 'REQUIRED',
+        message: '请获取并填写短信验证码'
+      }
+    ]
+  }
+  // 3. 校验名额；最终以服务端为准
   const slots = buildSlots(
     { questions: [question], logicRules: [], style: createDefaultStyle() },
     { [question.key]: value }

@@ -6,7 +6,7 @@ import type { SurveySettingShareQuerySaveVO, SurveySettingShareQueryVO } from '@
 import type { SurveyQuestion } from '@/api/survey/types'
 
 import { SurveyQuestionTypeEnum, SurveyShareQueryFieldPermissionEnum } from '@/utils/constants'
-import { getQuestionTypeMeta } from '@/views/survey/components/schema'
+import { getQuestionTypeMeta, isSmsVerified } from '@/views/survey/components/schema'
 
 import { useSettingContext } from '../../use-setting-context'
 
@@ -26,12 +26,16 @@ const CONDITION_TYPES: string[] = [
   SurveyQuestionTypeEnum.IMAGE_RADIO,
   SurveyQuestionTypeEnum.BOOLEAN,
   SurveyQuestionTypeEnum.SELECT_RADIO,
-  SurveyQuestionTypeEnum.DATE
+  SurveyQuestionTypeEnum.DATE,
+  SurveyQuestionTypeEnum.RANDOM_NUMBER
 ] // 答案为单个确定值，可以精确匹配
 const LOCKED_TYPES: string[] = [
   SurveyQuestionTypeEnum.UPLOAD,
   SurveyQuestionTypeEnum.SIGNATURE,
-  SurveyQuestionTypeEnum.FORMULA
+  SurveyQuestionTypeEnum.FORMULA,
+  SurveyQuestionTypeEnum.USER_SELECT,
+  SurveyQuestionTypeEnum.DEPT_SELECT,
+  SurveyQuestionTypeEnum.RANDOM_NUMBER
 ] // 不能由填写者在查询页修改
 
 const message = useMessage()
@@ -107,6 +111,9 @@ function getLockedReason(key: string, question: SurveyQuestion) {
   if (LOCKED_TYPES.includes(question.type)) {
     return '该题型不能在查询页修改'
   }
+  if (isSmsVerified(question)) {
+    return '开启短信验证码校验的手机号不能在查询页修改'
+  }
   return formData.value.conditionKeys.includes(key)
     ? '查询条件题不能修改，避免修改后查不到答卷'
     : ''
@@ -122,12 +129,12 @@ function handleFillFields(level: number) {
   }
 }
 
-/** 将可修改的条件题退回只读，并告知用户 */
-function resetConditionFields() {
-  const { conditionKeys, fields } = formData.value
+/** 将不能修改的题从可修改退回只读，并告知用户 */
+function resetLockedFields() {
+  const { fields } = formData.value
   const items = questions.value.filter(
-    ({ key }) =>
-      conditionKeys.includes(key) && fields[key] === SurveyShareQueryFieldPermissionEnum.WRITE
+    ({ key, question }) =>
+      fields[key] === SurveyShareQueryFieldPermissionEnum.WRITE && getLockedReason(key, question)
   )
   if (items.length === 0) {
     return
@@ -136,7 +143,7 @@ function resetConditionFields() {
     fields[key] = SurveyShareQueryFieldPermissionEnum.READ
   }
   const labels = items.map((item) => item.label).join('、')
-  message.warning(`查询条件题「${labels}」不能设为可修改，已改为只读`)
+  message.warning(`「${labels}」不能设为可修改，已改为只读`)
 }
 
 /** 关闭修改时，可修改的题退回只读 */
@@ -170,8 +177,8 @@ function open(row?: SurveySettingShareQueryVO) {
   formData.value = { ...data, conditionKeys, fields, password: '' }
   formRef.value?.clearValidate()
   dialogVisible.value = true
-  // 旧配置可能将条件题设为可修改
-  resetConditionFields()
+  // 旧配置可能将条件题，或之后才开启短信验证码校验的手机号设为可修改
+  resetLockedFields()
 }
 
 /** 提交表单 */
@@ -240,7 +247,7 @@ defineExpose({ open })
           placeholder="请选择 1 至 3 道题，须全部匹配才能查到"
           no-data-text="问卷中没有可以精确匹配的题目"
           class="!w-full"
-          @change="resetConditionFields"
+          @change="resetLockedFields"
         >
           <ElOption
             v-for="item in conditionQuestions"

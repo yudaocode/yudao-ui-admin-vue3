@@ -9,6 +9,7 @@ import {
   findByKey,
   getCellOptions,
   getCellType,
+  getMemberText,
   getScoreAnswerReason,
   getScoreAnswerValue,
   isChoiceType,
@@ -247,6 +248,9 @@ export function formatAnswer(
       const { addr, lng, lat } = asMap(value)
       return toText(addr) || [toText(lng), toText(lat)].filter(Boolean).join(', ')
     }
+    case SurveyQuestionTypeEnum.USER_SELECT:
+    case SurveyQuestionTypeEnum.DEPT_SELECT:
+      return getMemberText(value)
     default:
       return type.startsWith('matrix_') ? formatMatrix(question, value, options) : toText(value)
   }

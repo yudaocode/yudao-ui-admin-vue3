@@ -4,10 +4,11 @@ import { parseNumber, roundNumber } from '@/utils'
 import {
   SurveyCellTypeEnum,
   SurveyLogicOperatorEnum,
-  SurveyQuestionTypeEnum
+  SurveyQuestionTypeEnum,
+  SurveyRandomNumberRuleEnum
 } from '@/utils/constants'
 
-/** 共享组件名，共 15 个 */
+/** 共享组件名，共 16 个 */
 export type SurveyComponentName =
   | 'SurveyInput'
   | 'SurveyMultiBlank'
@@ -23,6 +24,7 @@ export type SurveyComponentName =
   | 'SurveyUpload'
   | 'SurveySignature'
   | 'SurveyLocation'
+  | 'SurveyRandomNumber'
   | 'SurveyStatic'
 
 /** 题型分组 */
@@ -55,6 +57,8 @@ export const SURVEY_MAX_SUBFORM_CHILDREN = 20 // 子表单的子题数上限
 export const SURVEY_MAX_CASCADER_DEPTH = 4 // 级联最大层数
 
 export const SURVEY_MAX_UPLOAD_COUNT = 9 // 单题最大文件数
+
+export const SURVEY_RANDOM_NUMBER_LENGTH = { min: 4, max: 12, default: 6 } // 随机编号中随机部分的位数
 
 export const SURVEY_NUMBER_MAX_SCALE = 4 // 小数位数上限，对应 decimal(18,4)
 
@@ -109,6 +113,23 @@ export const SURVEY_DATE_TYPES: string[] = [
   SurveyQuestionTypeEnum.DATE_RANGE,
   SurveyQuestionTypeEnum.TIME
 ] // 答案为日期或时间的题型
+
+export const SURVEY_MEMBER_TYPES: string[] = [
+  SurveyQuestionTypeEnum.USER_SELECT,
+  SurveyQuestionTypeEnum.DEPT_SELECT
+] // 答案为成员或部门的题型，仅限内部员工问卷
+
+export const SURVEY_GENERATED_TYPES: string[] = [
+  SurveyQuestionTypeEnum.FORMULA,
+  SurveyQuestionTypeEnum.RANDOM_NUMBER
+] // 答案由系统产生的题型，不能填写，也不能设为必填
+
+export const SURVEY_VOTE_TYPES: string[] = [
+  SurveyQuestionTypeEnum.RADIO,
+  SurveyQuestionTypeEnum.CHECKBOX,
+  SurveyQuestionTypeEnum.IMAGE_RADIO,
+  SurveyQuestionTypeEnum.IMAGE_CHECKBOX
+] // 作答页可展示实时票数的题型
 
 export const SURVEY_MATRIX_CHOICE_TYPES: string[] = [
   SurveyQuestionTypeEnum.MATRIX_RADIO,
@@ -286,7 +307,7 @@ function define(
     pii: !!flags.pii,
     factory: (createKey = createSurveyKey) => {
       const question: SurveyQuestion = { key: createKey('q_'), type, title: name }
-      if (answerable && type !== SurveyQuestionTypeEnum.FORMULA) {
+      if (answerable && !SURVEY_GENERATED_TYPES.includes(type)) {
         question.required = false
       }
       return Object.assign(question, build?.(createKey))
@@ -668,6 +689,39 @@ export const SURVEY_QUESTION_TYPES: SurveyQuestionTypeMeta[] = [
     {}
   ),
   define(
+    SurveyQuestionTypeEnum.USER_SELECT,
+    '成员选择',
+    'SurveySelect',
+    'advanced',
+    'ep:user',
+    { pipeable: true },
+    () => ({ props: { multiple: false } })
+  ),
+  define(
+    SurveyQuestionTypeEnum.DEPT_SELECT,
+    '部门选择',
+    'SurveySelect',
+    'advanced',
+    'ep:office-building',
+    { pipeable: true },
+    () => ({ props: { multiple: false } })
+  ),
+  define(
+    SurveyQuestionTypeEnum.RANDOM_NUMBER,
+    '随机编号',
+    'SurveyRandomNumber',
+    'advanced',
+    'ep:key',
+    { logicable: false },
+    () => ({
+      props: {
+        ruleType: SurveyRandomNumberRuleEnum.DATE_RANDOM,
+        length: SURVEY_RANDOM_NUMBER_LENGTH.default,
+        showOnResult: true
+      }
+    })
+  ),
+  define(
     SurveyQuestionTypeEnum.DESCRIPTION,
     '图文说明',
     'SurveyStatic',
@@ -707,6 +761,11 @@ export function isChoiceType(type: string): boolean {
 /** 是否为数值题，含公式 */
 export function isNumberType(type: string): boolean {
   return type === SurveyQuestionTypeEnum.FORMULA || SURVEY_NUMBER_TYPES.includes(type)
+}
+
+/** 手机号题是否需要短信验证码校验；只支持顶层题目，子表单的子题不生效 */
+export function isSmsVerified(question: SurveyQuestion): boolean {
+  return question.type === SurveyQuestionTypeEnum.INPUT_MOBILE && question.props?.verifySms === true
 }
 
 /** 是否为固定行的矩阵，不含自增矩阵 */
@@ -773,7 +832,7 @@ export function getLogicOperators(
   rowKey?: string,
   columnKey?: string
 ): string[] {
-  if (!isAnswerable(question.type)) {
+  if (!TYPE_META_MAP.get(question.type)?.logicable) {
     return []
   }
   const operators = getValueOperators(question, rowKey, columnKey)
