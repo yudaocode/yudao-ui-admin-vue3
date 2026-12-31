@@ -172,6 +172,15 @@ defineExpose({ reload: loadThemes })
         @update:model-value="(value) => updateStyle({ footerText: value || undefined }, true)"
       />
     </ElFormItem>
+    <ElFormItem label="提交按钮文案">
+      <ElInput
+        :model-value="style.submitButtonText"
+        maxlength="20"
+        show-word-limit
+        placeholder="默认：提交"
+        @update:model-value="(value) => updateStyle({ submitButtonText: value || undefined }, true)"
+      />
+    </ElFormItem>
     <ElFormItem label="显示">
       <ElCheckbox
         v-for="item in SWITCH_FIELDS"

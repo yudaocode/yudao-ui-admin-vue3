@@ -12,7 +12,7 @@ export interface SurveyTheme {
   backgroundColor: string // 背景色
 }
 
-/** 随主题套用的字段；LOGO、页脚、显示项、分页方式与题目随机排序属于问卷自身 */
+/** 随主题套用的字段；LOGO、页脚、提交按钮文案、显示项、分页方式与题目随机排序属于问卷自身 */
 export type SurveyThemeStyle = Pick<
   SurveyStyleConfig,
   | 'backgroundColor'

@@ -10,6 +10,7 @@ export interface RichTextRequest {
   value?: string // 当前内容
   questionKey?: string // 所在题目，只能引用它之前的题目；缺省时不能插入引用
   maxLength?: number // 内容的最大长度，含排版标签；缺省时不限制
+  colorEnabled?: boolean // 是否可以设置文字颜色，缺省时不可以
   onConfirm: (html: string) => void // 确定后的回调
 }
 

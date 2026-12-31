@@ -5,6 +5,8 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { SurveySettingRespVO, SurveySettingUpdateCollectReqVO } from '@/api/survey/survey'
 
 import { updateSurveyCollectSetting } from '@/api/survey/survey'
+import { ImageUpload } from '@/components/upload'
+import { toPlainText } from '@/utils'
 import {
   DICT_TYPE,
   SurveyAccessModeEnum,
@@ -16,7 +18,10 @@ import {
   SurveyWeekdayOptions
 } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { isUrl } from '@/utils/validator'
+import { isEmail, isUrl } from '@/utils/validator'
+import { isRichText, SurveyRichTextDialog, toRichText } from '@/views/survey/components/designer'
+import { DEFAULT_SUBMIT_CONFIRM_MESSAGE } from '@/views/survey/components/form'
+import { vSurveyHtml } from '@/views/survey/components/widgets'
 
 import SurveySettingPanel from '../../modules/setting-panel.vue'
 import { useSettingContext, useSettingForm } from '../../use-setting-context'
@@ -28,7 +33,9 @@ import {
   isIdentifiedAccessMode,
   MAX_ANSWER_TIME_LIMIT,
   MAX_LIMIT_COUNT,
-  MAX_MIN_ANSWER_DURATION
+  MAX_MIN_ANSWER_DURATION,
+  MAX_NOTIFY_EMAIL_COUNT,
+  MAX_RESULT_MESSAGE_LENGTH
 } from './collect-form'
 
 defineOptions({ name: 'SurveySettingCollect' })
@@ -48,6 +55,7 @@ const { survey, readonly, save, setting } = useSettingContext()
 const { formData, resetForm } = useSettingForm(buildForm)
 
 const formRef = ref<FormInstance>()
+const richTextDialogRef = ref<InstanceType<typeof SurveyRichTextDialog>>()
 const anonymous = computed(() => setting.value.anonymous)
 const internal = computed(() => formData.value.accessMode === SurveyAccessModeEnum.PRIVATE)
 const limitable = computed(() => isIdentifiedAccessMode(formData.value.accessMode)) // 公开与密码访问没有稳定身份，不能按人限次
@@ -63,6 +71,10 @@ const captchaOnRepeat = computed({
   get: () => formData.value.collect.captchaAfterCount !== null,
   set: (value) => (formData.value.collect.captchaAfterCount = value ? 1 : null)
 }) // 是否仅在同一 IP 重复作答时触发滑块验证
+const resultMessageHtml = computed(() => {
+  const text = formData.value.collect.resultMessage
+  return isRichText(text) ? text : toRichText(toPlainText(text))
+}) // 提交成功提示的富文本；历史纯文本转换后保留换行
 const resultTypes = computed(() => [
   {
     value: SurveyResultTypeEnum.THANKS,
@@ -117,7 +129,8 @@ const formRules = computed<FormRules>(() => ({
     }
   ],
   'collect.password': [{ validator: validatePassword, trigger: 'blur' }],
-  'collect.redirectUrl': [{ validator: validateRedirectUrl, trigger: 'blur' }]
+  'collect.redirectUrl': [{ validator: validateRedirectUrl, trigger: 'blur' }],
+  'collect.notifyEmails': [{ validator: validateNotifyEmails, trigger: 'change' }]
 }))
 
 /** 构造表单 */
@@ -136,7 +149,13 @@ function buildForm(data: SurveySettingRespVO) {
       deviceLimitCount: collect.deviceLimitCount ?? null,
       captchaEnabled: Boolean(collect.captchaEnabled),
       captchaAfterCount: collect.captchaAfterCount ?? null,
+      submitConfirmEnabled: Boolean(collect.submitConfirmEnabled),
+      submitConfirmMessage: collect.submitConfirmMessage ?? '',
+      resultMessage: collect.resultMessage ?? '',
+      resultImageUrl: collect.resultImageUrl ?? '',
+      redirectWithAnswerId: Boolean(collect.redirectWithAnswerId) && !data.anonymous,
       ownerMailEnabled: Boolean(collect.ownerMailEnabled),
+      notifyEmails: collect.notifyEmails ?? [],
       tempSaveEnabled: Boolean(collect.tempSaveEnabled),
       fillLastAnswer: Boolean(collect.fillLastAnswer) && !data.anonymous,
       allowedWeekdays: collect.allowedWeekdays ?? [], // 空表示每天，多选框组需要数组
@@ -186,6 +205,31 @@ function validateRedirectUrl(_rule: unknown, value: string, callback: (error?: E
   callback(valid ? undefined : new Error('请输入 http 或 https 地址'))
 }
 
+/** 校验额外通知邮箱 */
+function validateNotifyEmails(_rule: unknown, value: string[], callback: (error?: Error) => void) {
+  const invalid = value.find((email) => !isEmail(email))
+  callback(invalid ? new Error(`邮箱「${invalid}」格式不正确`) : undefined)
+}
+
+/** 更新额外通知邮箱，统一为小写后去重；清空时没有值 */
+function handleNotifyEmailsChange(value?: string[]) {
+  const emails = (value ?? []).map((email) => email.trim().toLowerCase()).filter(Boolean)
+  formData.value.collect.notifyEmails = [...new Set(emails)]
+}
+
+/** 编辑提交成功提示 */
+function handleResultMessageEdit() {
+  richTextDialogRef.value?.open({
+    title: '编辑提交成功提示',
+    value: resultMessageHtml.value,
+    maxLength: MAX_RESULT_MESSAGE_LENGTH,
+    colorEnabled: true,
+    onConfirm: (html) => {
+      formData.value.collect.resultMessage = html
+    }
+  })
+}
+
 /** 切换填写身份：带出投放范围、每人次数与防重默认值 */
 function handleAccessModeChange() {
   applyAccessModeDefaults(formData.value)
@@ -213,6 +257,10 @@ async function handleSave() {
   }
   if (password && data.accessMode === SurveyAccessModeEnum.PASSWORD) {
     params.collect.password = password
+  }
+  // 关闭邮件通知后不展示邮箱，也不校验格式，去掉其中不正确的邮箱
+  if (!collect.ownerMailEnabled) {
+    params.collect.notifyEmails = collect.notifyEmails.filter((email) => isEmail(email))
   }
   // 提交请求
   await save(() => updateSurveyCollectSetting(params))
@@ -544,6 +592,30 @@ async function handleSave() {
         <ElSwitch v-model="formData.collect.fillLastAnswer" :disabled="!limitable || anonymous" />
       </ElFormItem>
 
+      <!-- 提交之前 -->
+      <div class="mb-16px mt-26px text-14px font-600">提交之前</div>
+      <ElFormItem prop="collect.submitConfirmEnabled">
+        <template #label>
+          <Tooltip
+            title="提交前二次确认"
+            message="填写者点击提交按钮后，先弹出确认框；答题限时结束后的自动提交不需要确认"
+          />
+        </template>
+        <ElSwitch v-model="formData.collect.submitConfirmEnabled" />
+      </ElFormItem>
+      <ElFormItem
+        v-if="formData.collect.submitConfirmEnabled"
+        label="确认提示语"
+        prop="collect.submitConfirmMessage"
+      >
+        <ElInput
+          v-model="formData.collect.submitConfirmMessage"
+          maxlength="200"
+          show-word-limit
+          :placeholder="DEFAULT_SUBMIT_CONFIRM_MESSAGE"
+        />
+      </ElFormItem>
+
       <!-- 提交之后 -->
       <div class="mb-16px mt-26px text-14px font-600">提交之后</div>
       <ElFormItem label="结果页">
@@ -560,14 +632,21 @@ async function handleSave() {
           </ElTooltip>
         </ElRadioGroup>
       </ElFormItem>
-      <ElFormItem
-        v-if="formData.collect.resultType === SurveyResultTypeEnum.REDIRECT"
-        label="跳转地址"
-        prop="collect.redirectUrl"
-        required
-      >
-        <ElInput v-model="formData.collect.redirectUrl" maxlength="500" placeholder="https://" />
-      </ElFormItem>
+      <template v-if="formData.collect.resultType === SurveyResultTypeEnum.REDIRECT">
+        <ElFormItem label="跳转地址" prop="collect.redirectUrl" required>
+          <ElInput v-model="formData.collect.redirectUrl" maxlength="500" placeholder="https://" />
+        </ElFormItem>
+        <ElFormItem label="携带答卷编号" prop="collect.redirectWithAnswerId">
+          <ElSwitch v-model="formData.collect.redirectWithAnswerId" :disabled="anonymous" />
+          <span class="setting-tip ml-10px">
+            {{
+              anonymous
+                ? '匿名问卷不支持回传答卷编号'
+                : '跳转时携带答卷编号（dataId），用于在目标页面关联本次提交'
+            }}
+          </span>
+        </ElFormItem>
+      </template>
       <ElFormItem
         v-else-if="formData.collect.resultType === SurveyResultTypeEnum.VOTE"
         label="展示题目"
@@ -580,13 +659,29 @@ async function handleSave() {
         </div>
       </ElFormItem>
       <ElFormItem label="提交成功提示" prop="collect.resultMessage">
-        <ElInput
-          v-model="formData.collect.resultMessage"
-          type="textarea"
-          :rows="2"
-          maxlength="500"
-          show-word-limit
-          placeholder="感谢您的填写"
+        <div
+          v-if="resultMessageHtml"
+          v-survey-html="resultMessageHtml"
+          class="result-message mb-8px max-h-240px w-full overflow-auto border border-[var(--el-border-color)] rounded-4px border-solid px-12px py-8px leading-22px"
+        ></div>
+        <ElButton @click="handleResultMessageEdit">
+          <Icon icon="ep:edit" class="mr-5px" /> {{ resultMessageHtml ? '编辑' : '设置提示' }}
+        </ElButton>
+        <ElButton v-if="resultMessageHtml" @click="formData.collect.resultMessage = ''">
+          清空
+        </ElButton>
+        <span v-else class="setting-tip ml-10px">未设置时，展示「提交成功，感谢您的参与」</span>
+      </ElFormItem>
+      <ElFormItem prop="collect.resultImageUrl">
+        <template #label>
+          <Tooltip title="结果页配图" message="展示在结果页顶部，例如感谢海报、活动二维码" />
+        </template>
+        <ImageUpload
+          v-model="formData.collect.resultImageUrl"
+          height="90px"
+          width="160px"
+          directory="survey-design"
+          :disabled="readonly"
         />
       </ElFormItem>
 
@@ -598,7 +693,27 @@ async function handleSave() {
           收到新答卷时，发送到负责人（{{ survey.ownerName }}）的系统账号邮箱
         </span>
       </ElFormItem>
+      <ElFormItem
+        v-if="formData.collect.ownerMailEnabled"
+        label="额外通知邮箱"
+        prop="collect.notifyEmails"
+      >
+        <ElInputTag
+          :model-value="formData.collect.notifyEmails"
+          :max="MAX_NOTIFY_EMAIL_COUNT"
+          :delimiter="/[,，;；\s]+/"
+          clearable
+          placeholder="请输入邮箱，多个邮箱用回车或逗号分隔"
+          class="!w-full"
+          @update:model-value="handleNotifyEmailsChange"
+        />
+        <div class="setting-tip w-full">
+          除问卷负责人外，新答卷提交时同步邮件通知这些邮箱，最多 {{ MAX_NOTIFY_EMAIL_COUNT }} 个
+        </div>
+      </ElFormItem>
     </ElForm>
+
+    <SurveyRichTextDialog ref="richTextDialogRef" />
   </SurveySettingPanel>
 </template>
 
@@ -607,5 +722,24 @@ async function handleSave() {
   font-size: 12px;
   line-height: 20px;
   color: var(--el-text-color-secondary);
+}
+
+.result-message {
+  overflow-wrap: anywhere;
+
+  :deep(p) {
+    margin: 0 0 8px;
+  }
+
+  :deep(ul),
+  :deep(ol) {
+    padding-left: 24px;
+    margin: 0 0 8px;
+  }
+
+  :deep(img) {
+    height: auto;
+    max-width: 100%;
+  }
 }
 </style>

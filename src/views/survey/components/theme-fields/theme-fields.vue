@@ -72,6 +72,11 @@ const themeOptions = computed<ThemeOption[]>(() => [
     custom: item
   }))
 ])
+const keyword = ref('') // 主题搜索关键词
+const filteredThemeOptions = computed(() => {
+  const text = keyword.value.trim().toLowerCase()
+  return themeOptions.value.filter((item) => item.name.toLowerCase().includes(text))
+})
 
 /** 套用主题，只替换随主题变化的字段 */
 function handleTheme(option: ThemeOption) {
@@ -107,8 +112,27 @@ function handleImage(
         <slot name="theme-action"></slot>
       </span>
     </template>
-    <div class="grid grid-cols-4 w-full gap-8px">
-      <div v-for="option in themeOptions" :key="option.key" class="group relative">
+    <ElInput
+      v-model="keyword"
+      size="small"
+      clearable
+      placeholder="搜索主题名称"
+      aria-label="搜索主题名称"
+      class="mb-8px"
+      @keydown.enter.prevent
+    >
+      <template #prefix>
+        <Icon icon="ep:search" />
+      </template>
+    </ElInput>
+    <div
+      v-if="filteredThemeOptions.length === 0"
+      class="w-full py-8px text-center text-12px text-[var(--el-text-color-secondary)] leading-20px"
+    >
+      没有匹配的主题
+    </div>
+    <div v-else class="grid grid-cols-4 w-full gap-8px">
+      <div v-for="option in filteredThemeOptions" :key="option.key" class="group relative">
         <button
           type="button"
           class="w-full flex flex-col cursor-pointer items-center gap-4px border rounded-4px border-solid bg-transparent p-4px text-12px text-[var(--el-text-color-regular)] leading-18px hover:border-[var(--el-color-primary)]"

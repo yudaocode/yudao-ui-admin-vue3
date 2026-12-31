@@ -210,10 +210,15 @@ export interface SurveySettingCollectVO {
   captchaEnabled: boolean // 是否开启滑块验证
   captchaAfterCount?: number | null // 同一 IP 提交达到该次数后才触发滑块验证，空表示每次提交都验证
   closedMessage?: string // 停止收集时的提示
+  submitConfirmEnabled?: boolean // 是否开启提交前二次确认
+  submitConfirmMessage?: string | null // 提交前确认提示语，纯文本，空表示使用默认提示语
   resultType: number // 结果页类型，参见 SurveyResultTypeEnum 枚举
-  resultMessage?: string // 提交成功提示
+  resultMessage?: string // 提交成功提示，支持富文本
+  resultImageUrl?: string | null // 结果页配图地址，空表示没有配图
   redirectUrl?: string // 跳转地址
+  redirectWithAnswerId?: boolean // 跳转时，是否携带答卷编号；匿名问卷始终关闭
   ownerMailEnabled: boolean // 是否邮件通知负责人
+  notifyEmails?: string[] | null // 额外通知邮箱，空表示只通知负责人
   tempSaveEnabled: boolean // 是否允许云端暂存续填
   fillLastAnswer: boolean // 再次填写时，是否自动回填上次提交的答卷
   answerTimeLimit?: number | null // 答题限时，单位分钟，空表示不限时

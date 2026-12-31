@@ -92,22 +92,26 @@ async function refreshForm() {
   message.warning('问卷内容已更新，已填写的答案会保留，请检查后重新提交')
 }
 
-/** 提交前校验最短答题时长 */
+/** 提交前校验最短答题时长，并按设置二次确认 */
 async function handleSubmit(data: SurveyAnswers) {
-  if (!fill.validateDuration(data)) {
+  if (!fill.validateDuration(data) || !(await fill.confirmSubmit())) {
     return
   }
   await submit(data)
 }
 
-/** 答题时间到，自动提交已填内容，不要求答完 */
+/** 答题时间到，自动提交已填内容，不要求答完，也不等待二次确认 */
 async function handleTimeout() {
+  fill.closeSubmitConfirm()
   message.warning('答题时间已到，正在自动提交')
   await submit(rendererRef.value?.getAnswers() ?? answers.value, true)
 }
 
 /** 提交答卷 */
 async function submit(data: SurveyAnswers, autoSubmit = false) {
+  if (submitting.value) {
+    return
+  }
   submitting.value = true
   try {
     result.value = await submitPortalAnswer({

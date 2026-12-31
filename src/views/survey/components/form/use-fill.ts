@@ -1,6 +1,7 @@
 import type { SurveyAnswers, SurveyFormRespVO, SurveySchema } from '@/api/survey/types'
 
 import { useDebounceFn, useEventListener } from '@vueuse/core'
+import { ElMessageBox } from 'element-plus'
 
 import { SurveyDraftSourceEnum } from '@/utils/constants'
 import { evaluateLogic, isEmptyValue, parseSchema } from '@/views/survey/components/schema'
@@ -14,6 +15,8 @@ import {
 } from '@/views/survey/utils'
 
 const SAVE_DELAY = 500 // 停止输入后保存草稿的延迟，毫秒
+
+export const DEFAULT_SUBMIT_CONFIRM_MESSAGE = '确认提交答卷吗？提交后将无法修改' // 没有设置提示语时的提交确认提示
 
 /** 填写过程：表单、答案、草稿恢复与作答用时，公开填写与员工填写共用 */
 export function useFill() {
@@ -30,6 +33,7 @@ export function useFill() {
   let baseDuration = 0 // 之前累计的作答秒数
   let startedAt = 0
   let finished = false // 是否已提交，之后不再保存草稿
+  let submitConfirming = false // 是否正在展示提交确认框
 
   /** 获取累计作答秒数 */
   function getDuration(): number {
@@ -112,6 +116,7 @@ export function useFill() {
 
   /** 保存草稿并清空当前填写，切换问卷时使用 */
   function clear() {
+    closeSubmitConfirm()
     saveDraft()
     draftKey = ''
     form.value = undefined
@@ -178,6 +183,31 @@ export function useFill() {
     return false
   }
 
+  /** 手动提交前的二次确认，没有开启时直接通过；答题限时结束后的自动提交不调用 */
+  async function confirmSubmit(): Promise<boolean> {
+    if (!form.value?.submitConfirmEnabled) {
+      return true
+    }
+    submitConfirming = true
+    try {
+      await message.confirm(form.value.submitConfirmMessage || DEFAULT_SUBMIT_CONFIRM_MESSAGE)
+      return true
+    } catch {
+      return false
+    } finally {
+      submitConfirming = false
+    }
+  }
+
+  /** 关闭提交确认框，手动提交随之中止；自动提交、切换问卷或离开页面时使用 */
+  function closeSubmitConfirm() {
+    // 只在展示提交确认框时关闭，避免误关离开页面等其它确认框
+    if (submitConfirming) {
+      submitConfirming = false
+      ElMessageBox.close()
+    }
+  }
+
   /** 提交成功，清除草稿 */
   function finish() {
     finished = true
@@ -199,7 +229,10 @@ export function useFill() {
     }
   })
 
-  onBeforeUnmount(saveDraft)
+  onBeforeUnmount(() => {
+    closeSubmitConfirm()
+    saveDraft()
+  })
 
   return {
     form,
@@ -218,6 +251,8 @@ export function useFill() {
     getDraftData,
     getSubmitData,
     validateDuration,
+    confirmSubmit,
+    closeSubmitConfirm,
     finish
   }
 }

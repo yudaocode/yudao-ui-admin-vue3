@@ -51,11 +51,11 @@ const props = withDefaults(
     loadAreaTree?: SurveyAreaLoader // 省市区数据
     maxUploadMb?: number // 单文件上限，单位 MB
     submitting?: boolean // 是否提交中
-    submitText?: string // 提交按钮文案
+    submitText?: string // 提交按钮文案，缺省时使用问卷外观中的文案
     showSaveDraft?: boolean // 是否展示「暂存草稿」
     savingDraft?: boolean // 是否暂存中
   }>(),
-  { mode: 'fill', submitText: '提交' }
+  { mode: 'fill' }
 )
 
 const emit = defineEmits<{
@@ -148,7 +148,10 @@ const submitLabel = computed(() => {
   if (uploading.value) {
     return '文件上传中'
   }
-  return props.submitting ? '提交中' : props.submitText
+  if (props.submitting) {
+    return '提交中'
+  }
+  return props.submitText || props.schema.style.submitButtonText?.trim() || '提交'
 })
 
 const errorMap = computed(() => {

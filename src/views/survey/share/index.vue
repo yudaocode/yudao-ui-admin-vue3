@@ -249,9 +249,9 @@ function handleUpload(questionKey: string, file: File) {
   return uploadSurveyShareFile(gate.value, questionKey, file, form.value?.version)
 }
 
-/** 提交前先完成滑块验证 */
-function handleSubmit(data: SurveyAnswers) {
-  if (!fill.validateDuration(data)) {
+/** 提交前按设置二次确认，再完成滑块验证 */
+async function handleSubmit(data: SurveyAnswers) {
+  if (!fill.validateDuration(data) || !(await fill.confirmSubmit())) {
     return
   }
   pendingAnswers = data
@@ -263,8 +263,9 @@ function handleSubmit(data: SurveyAnswers) {
   }
 }
 
-/** 答题时间到，自动提交已填内容，不要求答完 */
+/** 答题时间到，自动提交已填内容，不要求答完，也不等待二次确认 */
 function handleTimeout() {
+  fill.closeSubmitConfirm()
   pendingAnswers = rendererRef.value?.getAnswers() ?? answers.value
   pendingAutoSubmit = true
   if (info.value?.captcha) {

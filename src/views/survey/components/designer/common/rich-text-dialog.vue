@@ -1,6 +1,6 @@
-<!-- 富文本编辑：标题、说明与图文内容，可插入前面题目的答案 -->
+<!-- 富文本编辑：标题、说明、图文内容与提交成功提示，题目内可插入前面题目的答案 -->
 <script lang="ts" setup>
-import type { Editor } from 'tinymce'
+import type { Editor, RawEditorOptions } from 'tinymce'
 
 import type { RichTextRequest } from '../composables/use-rich-text'
 
@@ -16,7 +16,13 @@ const Tinymce = defineAsyncComponent(async () => (await import('@/components/tin
 
 const PLUGINS = 'autolink image link lists table'
 const TOOLBAR =
-  'undo redo | bold italic strikethrough | bullist numlist | link image table | removeformat' // 保存时会清除行内样式，不提供颜色、字号、对齐与下划线
+  'undo redo | bold italic strikethrough | bullist numlist | link image table | removeformat' // 保存时会清除行内样式，不提供字号、对齐与下划线；颜色按需开启
+const COLOR_OPTIONS: Partial<RawEditorOptions> = {
+  convert_fonts_to_spans: false,
+  formats: {
+    forecolor: { inline: 'font', attributes: { color: '%value' }, remove_similar: true }
+  }
+} // 文字颜色写入 font 标签的 color 属性，行内样式在保存时会被清除
 
 const message = useMessage()
 
@@ -24,8 +30,14 @@ const dialogVisible = ref(false)
 const request = shallowRef<RichTextRequest>()
 const content = ref('')
 const editorRef = shallowRef<Editor>()
-const options = {
+const toolbar = computed(() =>
+  request.value?.colorEnabled
+    ? TOOLBAR.replace('strikethrough', 'strikethrough forecolor')
+    : TOOLBAR
+)
+const options = computed<Partial<RawEditorOptions>>(() => ({
   menubar: false,
+  ...(request.value?.colorEnabled ? COLOR_OPTIONS : {}),
   setup: (editor: Editor) => {
     editorRef.value = editor
     editor.on('remove', () => {
@@ -34,7 +46,7 @@ const options = {
       }
     })
   }
-}
+}))
 
 /** 打开弹窗 */
 function open(value: RichTextRequest) {
@@ -86,7 +98,7 @@ defineExpose({ open })
       :height="360"
       :options="options"
       :plugins="PLUGINS"
-      :toolbar="TOOLBAR"
+      :toolbar="toolbar"
       :show-image-upload="false"
     />
     <template #footer>

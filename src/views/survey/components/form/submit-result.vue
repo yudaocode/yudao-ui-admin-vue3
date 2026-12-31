@@ -7,6 +7,7 @@ import { useIntervalFn } from '@vueuse/core'
 import { toPlainText } from '@/utils'
 import { SurveyResultTypeEnum, SurveySubmitOutcomeEnum } from '@/utils/constants'
 import { isUrl } from '@/utils/validator'
+import { vSurveyHtml } from '@/views/survey/components/widgets'
 
 import EvaluationResult from './evaluation-result.vue'
 import Panel from './panel.vue'
@@ -43,9 +44,20 @@ const header = computed(() => {
       }
   }
 })
-const description = computed(() =>
-  isDuplicated.value ? DUPLICATED_MESSAGE : toPlainText(props.result.message ?? '')
-)
+const richMessage = computed(() => {
+  const text = props.result.message ?? ''
+  return !isDuplicated.value && /<[a-z][^>]*>/i.test(text) ? text : ''
+}) // 富文本提示；纯文本由 description 展示，以保留换行
+const description = computed(() => {
+  if (isDuplicated.value) {
+    return DUPLICATED_MESSAGE
+  }
+  return richMessage.value ? '' : toPlainText(props.result.message)
+})
+const imageUrl = computed(() => {
+  const url = props.result.resultImageUrl ?? ''
+  return !isDuplicated.value && (isUrl(url) || /^\/(?![/\\])/.test(url)) ? url : ''
+}) // 配图地址，只接受 http(s) 地址或站内路径
 const redirectUrl = computed(() => {
   const url = props.result.redirectUrl ?? ''
   return !isDuplicated.value &&
@@ -83,6 +95,10 @@ onMounted(() => {
 
 <template>
   <Panel class="submit-result" :title="header.title" :icon="header.icon" :description="description">
+    <template #cover>
+      <img v-if="imageUrl" :src="imageUrl" alt="" class="submit-result__image" />
+    </template>
+    <div v-if="richMessage" v-survey-html="richMessage" class="submit-result__message"></div>
     <template v-if="!isDuplicated">
       <EvaluationResult v-if="result.evaluation" :evaluation="result.evaluation" :color="color" />
       <VoteResult v-if="result.votes?.length" :votes="result.votes" />
@@ -100,6 +116,59 @@ onMounted(() => {
 
 <style lang="scss" scoped>
 .submit-result {
+  &__image {
+    display: block;
+    max-width: 100%;
+    max-height: 280px;
+    margin: 0 auto 20px;
+    border-radius: 8px;
+    object-fit: contain;
+    break-inside: avoid;
+  }
+
+  &__message {
+    margin-top: 8px;
+    line-height: 1.6;
+    color: var(--survey-text-secondary);
+    overflow-wrap: anywhere;
+
+    :deep(p) {
+      margin: 0 0 8px;
+    }
+
+    // 面板内容居中，列表与表格整体居中、内部左对齐
+    :deep(ul),
+    :deep(ol) {
+      width: fit-content;
+      max-width: 100%;
+      padding-left: 24px;
+      margin: 0 auto 8px;
+      text-align: left;
+      box-sizing: border-box;
+    }
+
+    :deep(table) {
+      max-width: 100%;
+      margin: 0 auto 8px;
+      border-collapse: collapse;
+    }
+
+    :deep(td),
+    :deep(th) {
+      padding: 6px 10px;
+      border: 1px solid var(--survey-border);
+    }
+
+    :deep(img) {
+      height: auto;
+      max-width: 100%;
+    }
+
+    :deep(a) {
+      color: var(--survey-primary);
+    }
+  }
+
   &__tip {
     margin: 8px 0 12px;
     font-size: 13px;

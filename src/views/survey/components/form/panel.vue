@@ -12,6 +12,7 @@ defineProps<{
 <template>
   <div class="survey-panel">
     <div class="survey-panel__box">
+      <slot name="cover"></slot>
       <Icon v-if="icon" :icon="icon" :size="48" class="survey-panel__icon" />
       <h1 class="survey-panel__title">{{ title }}</h1>
       <div v-if="description" class="survey-panel__description">{{ description }}</div>

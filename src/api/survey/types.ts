@@ -80,6 +80,7 @@ export interface SurveyStyleConfig {
   logoUrl?: string // LOGO 地址
   logoPosition?: string // LOGO 位置，参见 SurveyLogoPositionEnum 枚举
   footerText?: string // 页脚文案
+  submitButtonText?: string // 提交按钮文案，纯文本，空表示使用默认文案
   showNumber: boolean // 是否显示题号
   showProgress: boolean // 是否显示进度
   showTypeLabel: boolean // 是否显示题型
@@ -201,6 +202,8 @@ export interface SurveyFormRespVO {
   maxUploadMb: number // 单文件上传上限，单位 MB
   answerTimeLimit?: number | null // 答题限时，单位分钟，空表示不限时
   minAnswerDuration?: number | null // 最短答题时长，单位秒，空表示不限
+  submitConfirmEnabled?: boolean // 是否开启提交前二次确认
+  submitConfirmMessage?: string | null // 提交前确认提示语，纯文本，空表示使用默认提示语
   tempSaveEnabled?: boolean // 是否支持云端暂存
   draftAnswers?: SurveyAnswers | null // 预填答案，没有时为空
   draftSource?: string | null // 预填答案的来源，参见 SurveyDraftSourceEnum 枚举
@@ -259,7 +262,8 @@ export interface SurveyScoreResultVO {
 export interface SurveySubmitRespVO {
   outcome: number // 提交结果，参见 SurveySubmitOutcomeEnum 枚举
   resultType: number | null // 结果页类型，参见 SurveyResultTypeEnum 枚举；重复提交时为空
-  message: string | null // 结果提示，重复提交时为空
+  message: string | null // 结果提示，可能为富文本，重复提交时为空
+  resultImageUrl?: string | null // 结果页配图地址，没有配图时为空
   redirectUrl?: string // 跳转地址
   votes?: SurveyQuestionStatRespVO[] // 投票结果
   evaluation?: SurveyScoreResultVO // 测评结果
