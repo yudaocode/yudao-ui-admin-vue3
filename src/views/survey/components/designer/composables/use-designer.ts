@@ -150,6 +150,7 @@ export function useDesignerState(
   const selectedKey = ref<string>()
   const panel = ref<DesignerPanel>('question')
   const scrollRequest = shallowRef<{ key: string }>() // 需要滚动到可见区域的题目，每次请求都是新对象
+  const introRequest = shallowRef<object>() // 画布需要滚动到顶部的问卷标题，每次请求都是新对象
   const ruleRequest = shallowRef<{ id: string }>() // 逻辑面板中需要定位并高亮的规则，每次请求都是新对象
   const selectedQuestion = computed(() => questionMap.value.get(selectedKey.value ?? ''))
 
@@ -172,6 +173,13 @@ export function useDesignerState(
   function locateRule(id: string) {
     ruleRequest.value = { id }
     panel.value = 'logic'
+  }
+
+  /** 定位问卷标题与说明；只看某一页时回到全部 */
+  function locateIntro() {
+    select(undefined)
+    selectPage(null)
+    introRequest.value = {}
   }
 
   // ========== 分页 ==========
@@ -645,6 +653,7 @@ export function useDesignerState(
     currentPage,
     panel,
     scrollRequest,
+    introRequest,
     ruleRequest,
     checkItems,
     checkLevels,
@@ -657,6 +666,7 @@ export function useDesignerState(
     updateStyle,
     select,
     locateRule,
+    locateIntro,
     selectPage,
     addPage,
     copyPage,

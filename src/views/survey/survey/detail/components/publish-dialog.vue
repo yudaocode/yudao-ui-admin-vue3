@@ -53,6 +53,8 @@ function getCheckItemQuery(item: SurveyPublishCheckRespVO): Record<string, strin
       return toQuery({ tab: 'setting', view: 'collect' })
     case SurveyCheckTargetEnum.RESPONDENT:
       return toQuery({ tab: 'publish', view: 'respondent' })
+    case SurveyCheckTargetEnum.SURVEY:
+      return toQuery({ tab: 'design', target: SurveyCheckTargetEnum.SURVEY })
     default:
       return undefined
   }

@@ -124,14 +124,14 @@ function handleNavigate(value: Record<string, string>) {
   return router.replace({ query: { id: surveyId.value, ...value } })
 }
 
-/** 在设计器中定位题目或逻辑 */
+/** 在设计器中定位题目、逻辑或问卷标题 */
 async function handleLocateDesign() {
-  const { questionKey, ruleId, tab } = query.value
-  if (tab !== 'design' || (!questionKey && !ruleId)) {
+  const { questionKey, ruleId, tab, target } = query.value
+  if (tab !== 'design' || (!questionKey && !ruleId && !target)) {
     return
   }
   await nextTick()
-  designerRef.value?.locate({ questionKey, ruleId })
+  designerRef.value?.locate({ questionKey, ruleId, target })
 }
 
 /** 保存设计 */

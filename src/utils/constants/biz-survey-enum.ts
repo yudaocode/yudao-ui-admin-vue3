@@ -220,7 +220,8 @@ export const SurveyCheckTargetEnum = {
   SETTING: 'setting', // 收集设置
   BOOKING: 'booking', // 预约时段
   RESPONDENT: 'respondent', // 填报对象
-  QUERY: 'query' // 公开查询
+  QUERY: 'query', // 公开查询
+  SURVEY: 'survey' // 问卷标题与说明
 } as const
 
 /** 公开填报链接的查询参数 */

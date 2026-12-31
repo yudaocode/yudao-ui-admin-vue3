@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { DesignerPanel } from './composables/use-designer'
 
-import { SurveyTemplateTypeEnum } from '@/utils/constants'
+import { SurveyCheckTargetEnum, SurveyTemplateTypeEnum } from '@/utils/constants'
 import { SurveyTemplateFromSurveyForm } from '@/views/survey/template/components'
 
 import Canvas from './canvas/canvas.vue'
@@ -35,6 +35,12 @@ const props = defineProps<{
 const emit = defineEmits<{
   saved: [title: string]
 }>()
+
+interface LocateTarget {
+  questionKey?: string // 题目 Key
+  ruleId?: string // 逻辑规则编号
+  target?: string // 检查项的定位目标
+}
 
 const PANELS: { name: DesignerPanel; label: string }[] = [
   { name: 'question', label: '属性' },
@@ -72,7 +78,7 @@ const sidebar = ref<'group' | 'outline' | 'palette'>('palette')
 const mobile = ref(false)
 const savingTemplate = ref(false)
 let templateType: number | undefined // 正在另存的模板类型，成功后刷新对应列表
-let pendingLocate: { questionKey?: string; ruleId?: string } | undefined // 加载完成后再定位
+let pendingLocate: LocateTarget | undefined // 加载完成后再定位
 
 const { handleShortcut } = useShortcuts(rootRef, {
   undo: history.undo,
@@ -143,8 +149,8 @@ function isDirty(): boolean {
   return dirty.value
 }
 
-/** 定位题目或逻辑规则 */
-function locate(target: { questionKey?: string; ruleId?: string }) {
+/** 定位题目、逻辑规则或问卷标题 */
+function locate(target: LocateTarget) {
   if (loading.value) {
     pendingLocate = target
     return
@@ -154,6 +160,8 @@ function locate(target: { questionKey?: string; ruleId?: string }) {
     designer.locateRule(target.ruleId)
   } else if (target.questionKey && questionMap.value.has(target.questionKey)) {
     designer.select(target.questionKey, true)
+  } else if (target.target === SurveyCheckTargetEnum.SURVEY) {
+    designer.locateIntro()
   }
 }
 

@@ -36,6 +36,7 @@ const {
   checkLevels,
   currentPage,
   document: surveyDocument,
+  introRequest,
   moveQuestion,
   numbers,
   questions,
@@ -117,8 +118,8 @@ function handleWelcome() {
   })
 }
 
-/** 切换页后回到顶部；需要定位题目时，随后再滚动到题目 */
-watch(activePage, () => rootRef.value?.scrollTo({ top: 0 }), { flush: 'post' })
+/** 切换页或定位问卷标题后回到顶部；需要定位题目时，随后再滚动到题目 */
+watch([activePage, introRequest], () => rootRef.value?.scrollTo({ top: 0 }), { flush: 'post' })
 
 /** 滚动到题目 */
 watch(

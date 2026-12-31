@@ -2,12 +2,14 @@
 <script lang="ts" setup>
 import type { SurveyCheckItem } from '@/views/survey/components/schema'
 
+import { SurveyCheckTargetEnum } from '@/utils/constants'
+
 import { useDesigner } from '../composables/use-designer'
 import { getCheckItemTip } from '../utils'
 
 defineOptions({ name: 'SurveyDesignerCheckPanel' })
 
-const { check, checkItems, checkStatus, locateRule, logicRules, questionMap, select } =
+const { check, checkItems, checkStatus, locateIntro, locateRule, logicRules, questionMap, select } =
   useDesigner()
 
 const items = computed(() =>
@@ -32,16 +34,22 @@ function hasRule(ruleId?: string) {
 }
 
 /** 是否可以在设计器内定位；检查之后，题目或规则可能已被删除 */
-function isLocatable({ questionKey, ruleId }: SurveyCheckItem) {
-  return hasRule(ruleId) || questionMap.value.has(questionKey ?? '')
+function isLocatable({ questionKey, ruleId, target }: SurveyCheckItem) {
+  return (
+    hasRule(ruleId) ||
+    questionMap.value.has(questionKey ?? '') ||
+    target === SurveyCheckTargetEnum.SURVEY
+  )
 }
 
 /** 定位问题 */
-function handleLocate({ questionKey, ruleId }: SurveyCheckItem) {
+function handleLocate({ questionKey, ruleId, target }: SurveyCheckItem) {
   if (ruleId && hasRule(ruleId)) {
     locateRule(ruleId)
   } else if (questionKey && questionMap.value.has(questionKey)) {
     select(questionKey, true)
+  } else if (target === SurveyCheckTargetEnum.SURVEY) {
+    locateIntro()
   }
 }
 </script>
