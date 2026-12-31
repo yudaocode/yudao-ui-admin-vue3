@@ -1,4 +1,9 @@
-import type { SurveyAnswers, SurveyQuestion, SurveySchema } from '@/api/survey/types'
+import type {
+  SurveyAnswers,
+  SurveyQuestion,
+  SurveySchema,
+  SurveyUploadRespVO
+} from '@/api/survey/types'
 
 import request from '@/config/axios'
 
@@ -109,6 +114,53 @@ export interface SurveyAnswerUpdateStatusReqVO {
   remark: string // 备注，作废时必填，恢复时可为空串
 }
 
+/** 后台补录答卷 Request VO */
+export interface SurveyAnswerCreateReqVO {
+  surveyId: number // 问卷编号
+  answers: SurveyAnswers // 答案
+  channelCode?: string // 渠道码，为空或未配置时归为默认渠道
+  reviewRemark?: string // 审核备注
+}
+
+/** 答卷编辑 Request VO */
+export interface SurveyAnswerUpdateReqVO {
+  id: number // 答卷编号
+  answers: SurveyAnswers // 完整答案，未传入的题目视为未作答
+  reviewRemark?: string // 审核备注，不传时保持不变
+}
+
+/** 答卷导入 Response VO */
+export interface SurveyAnswerImportRespVO {
+  totalCount: number // 总行数，不含空行
+  successCount: number // 成功数
+  failureCount: number // 失败数
+  failures: {
+    rowNum: number // 行号，与 Excel 中显示的一致
+    reason: string // 失败原因
+  }[] // 失败明细
+}
+
+/** 答卷回收站分页 Request VO */
+export interface SurveyAnswerRecyclePageReqVO extends PageParam {
+  surveyId: number // 问卷编号
+  status?: number // 状态，参见 SurveyAnswerStatusEnum 枚举
+  endTime?: string[] // 提交时间
+}
+
+/** 回收站答卷 Response VO */
+export interface SurveyAnswerRecycleRespVO extends SurveyAnswerRespVO {
+  deleteTime: Date // 删除时间
+}
+
+/** 回收站答卷批量处理 Response VO */
+export interface SurveyAnswerBatchRespVO {
+  success: number // 成功数
+  failures: {
+    id: number // 答卷编号
+    message: string // 失败原因
+  }[] // 失败明细
+}
+
 /** 查询答卷分页 */
 export const getSurveyAnswerPage = async (params: SurveyAnswerPageReqVO) => {
   return await request.get<PageResult<SurveyAnswerRespVO>>({
@@ -146,6 +198,59 @@ export const getSurveyAnswerColumnList = async (surveyId: number) => {
   })
 }
 
+/** 新增答卷 */
+export const createSurveyAnswer = async (data: SurveyAnswerCreateReqVO) => {
+  return await request.post<number>({ url: '/survey/answer/create', data })
+}
+
+/** 更新答卷 */
+export const updateSurveyAnswer = async (data: SurveyAnswerUpdateReqVO) => {
+  return await request.put<boolean>({ url: '/survey/answer/update', data })
+}
+
+/** 上传答卷附件 */
+export const uploadSurveyAnswerFile = async (
+  surveyId: number,
+  questionKey: string,
+  file: File,
+  version?: number
+) => {
+  const data = new FormData()
+  data.append('surveyId', String(surveyId))
+  if (version !== undefined) {
+    data.append('version', String(version))
+  }
+  data.append('questionKey', questionKey)
+  data.append('file', file)
+  return await request.post<SurveyUploadRespVO>({
+    url: '/survey/answer/upload',
+    data,
+    headersType: 'multipart/form-data',
+    timeout: 120000
+  })
+}
+
+/** 下载答卷导入模板 */
+export const getSurveyAnswerImportTemplate = async (surveyId: number) => {
+  return await request.download<Blob>({
+    url: '/survey/answer/import-template',
+    params: { surveyId }
+  })
+}
+
+/** 导入答卷 */
+export const importSurveyAnswer = async (surveyId: number, file: File) => {
+  const data = new FormData()
+  data.append('surveyId', String(surveyId))
+  data.append('file', file)
+  return await request.post<SurveyAnswerImportRespVO>({
+    url: '/survey/answer/import',
+    data,
+    headersType: 'multipart/form-data',
+    timeout: 600000
+  })
+}
+
 /** 更新答卷状态 */
 export const updateSurveyAnswerStatus = async (data: SurveyAnswerUpdateStatusReqVO) => {
   return await request.put<SurveyAnswerUpdateStatusRespVO>({
@@ -154,9 +259,43 @@ export const updateSurveyAnswerStatus = async (data: SurveyAnswerUpdateStatusReq
   })
 }
 
-/** 删除答卷 */
+/** 删除答卷，移入回收站 */
 export const deleteSurveyAnswer = async (id: number) => {
   return await request.delete<boolean>({ url: '/survey/answer/delete?id=' + id })
+}
+
+/** 查询答卷回收站分页 */
+export const getSurveyAnswerRecyclePage = async (params: SurveyAnswerRecyclePageReqVO) => {
+  return await request.get<PageResult<SurveyAnswerRecycleRespVO>>({
+    url: '/survey/answer/recycle-page',
+    params
+  })
+}
+
+/** 恢复回收站中的答卷 */
+export const restoreSurveyAnswer = async (id: number) => {
+  return await request.put<boolean>({ url: '/survey/answer/restore?id=' + id })
+}
+
+/** 批量恢复回收站中的答卷，最多 100 份 */
+export const restoreSurveyAnswerList = async (ids: number[]) => {
+  return await request.put<SurveyAnswerBatchRespVO>({
+    url: '/survey/answer/restore-list',
+    params: { ids: ids.join(',') }
+  })
+}
+
+/** 彻底删除回收站中的答卷 */
+export const purgeSurveyAnswer = async (id: number) => {
+  return await request.delete<boolean>({ url: '/survey/answer/purge?id=' + id })
+}
+
+/** 批量彻底删除回收站中的答卷，最多 100 份 */
+export const purgeSurveyAnswerList = async (ids: number[]) => {
+  return await request.delete<SurveyAnswerBatchRespVO>({
+    url: '/survey/answer/purge-list',
+    params: { ids: ids.join(',') }
+  })
 }
 
 /** 导出答卷 */

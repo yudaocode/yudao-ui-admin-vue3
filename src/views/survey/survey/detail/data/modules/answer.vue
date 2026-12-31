@@ -41,6 +41,9 @@ import DataAnswerCell from './answer-cell.vue'
 import DataAnswerDetail from './answer-detail.vue'
 import DataAnswerExport from './answer-export.vue'
 import DataAnswerFilter from './answer-filter.vue'
+import DataAnswerForm from './answer-form.vue'
+import DataAnswerImport from './answer-import.vue'
+import DataAnswerRecycle from './answer-recycle.vue'
 import DataAnswerStatusForm from './answer-status-form.vue'
 
 defineOptions({ name: 'SurveyDataAnswer' })
@@ -86,6 +89,7 @@ const {
   surveyId
 } = useDataContext()
 
+const recycled = ref(false) // 是否展示回收站
 const loading = ref(false)
 const actionLoading = ref(false)
 const failed = ref(false)
@@ -108,6 +112,8 @@ const tableRef = ref<{ clearSelection: () => void }>()
 const columnRef = ref<InstanceType<typeof TableColumnSetting>>()
 const detailRef = ref<InstanceType<typeof DataAnswerDetail>>()
 const statusFormRef = ref<InstanceType<typeof DataAnswerStatusForm>>()
+const formRef = ref<InstanceType<typeof DataAnswerForm>>()
+const importRef = ref<InstanceType<typeof DataAnswerImport>>()
 const printRef = ref<InstanceType<typeof SurveyPrint>>()
 
 const questionFilterDisabled = computed(() => !isQuestionFilterSupported(queryParams.status))
@@ -117,6 +123,7 @@ const canUpdate = computed(
 const canDelete = computed(
   () => isSurveyOwner(survey.value.permissionLevel) && checkPermi(['survey:answer:delete'])
 )
+const canCreate = computed(() => canUpdate.value && !!survey.value.version) // 发布后才能补录与导入
 const questionColumns = computed(() => {
   let visibleCount = 0
   return columns.value.map((column) => ({
@@ -259,6 +266,11 @@ async function handleChanged() {
   await Promise.all([getList(), loadOverview(), detailRef.value?.refresh()])
 }
 
+/** 新增或编辑答卷 */
+function handleForm(id?: number) {
+  return formRef.value?.open(id)
+}
+
 /** 作废或恢复 */
 function handleStatus(status: number, rows: SurveyAnswerRespVO[]) {
   if (rows.length > MAX_BATCH) {
@@ -268,11 +280,11 @@ function handleStatus(status: number, rows: SurveyAnswerRespVO[]) {
   statusFormRef.value?.open(status, rows)
 }
 
-/** 删除 */
+/** 删除，移入回收站 */
 async function handleDelete(row: SurveyAnswerRespVO) {
   try {
     await message.delConfirm(
-      `${row.anonymous ? '该答卷' : `答卷 ${row.id} `}删除后不能恢复，确定删除吗？`
+      `确定将${row.anonymous ? '该答卷' : `答卷 ${row.id} `}移入回收站吗？移入后不计入统计，可以在回收站中恢复`
     )
   } catch {
     return
@@ -280,7 +292,7 @@ async function handleDelete(row: SurveyAnswerRespVO) {
   actionLoading.value = true
   try {
     await deleteSurveyAnswer(row.id)
-    message.success('删除成功')
+    message.success('已移入回收站')
     detailRef.value?.close()
     if (list.value.length === 1 && queryParams.pageNo > 1) {
       queryParams.pageNo--
@@ -344,7 +356,15 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="p-16px">
+  <div v-if="canDelete" class="px-16px pt-16px">
+    <ElRadioGroup v-model="recycled">
+      <ElRadioButton :value="false">正常答卷</ElRadioButton>
+      <ElRadioButton :value="true">回收站</ElRadioButton>
+    </ElRadioGroup>
+  </div>
+  <DataAnswerRecycle v-if="canDelete && recycled" @success="handleChanged" />
+  <!-- 切换到回收站时保留筛选条件与列设置 -->
+  <div v-show="!canDelete || !recycled" class="p-16px">
     <!-- 筛选 -->
     <ElForm :inline="true" class="-mb-6px">
       <ElFormItem label="状态">
@@ -400,8 +420,17 @@ onMounted(async () => {
 
     <!-- 操作 -->
     <div class="mb-12px flex flex-wrap items-center gap-8px">
+      <template v-if="canCreate">
+        <ElButton type="primary" @click="handleForm()">
+          <Icon icon="ep:plus" class="mr-5px" />新增答卷
+        </ElButton>
+        <ElButton class="!ml-0" @click="importRef?.open()">
+          <Icon icon="ep:upload" class="mr-5px" />导入答卷
+        </ElButton>
+      </template>
       <template v-if="canUpdate">
         <ElButton
+          class="!ml-0"
           type="danger"
           plain
           :disabled="invalidatable.length === 0"
@@ -552,9 +581,17 @@ onMounted(async () => {
             </template>
           </ElTableColumn>
         </template>
-        <ElTableColumn label="操作" width="150" fixed="right">
+        <ElTableColumn label="操作" width="190" fixed="right">
           <template #default="{ row }">
             <ElButton link type="primary" @click="detailRef?.open(row.id)">详情</ElButton>
+            <ElButton
+              v-if="canUpdate && row.status === SurveyAnswerStatusEnum.VALID"
+              link
+              type="primary"
+              @click="handleForm(row.id)"
+            >
+              编辑
+            </ElButton>
             <ElButton
               v-if="canUpdate && row.status === SurveyAnswerStatusEnum.VALID"
               link
@@ -598,10 +635,13 @@ onMounted(async () => {
       :can-update="canUpdate"
       :printing="actionLoading"
       @delete="handleDelete"
+      @edit="handleForm"
       @print="handlePrint"
       @status="handleStatus"
     />
     <DataAnswerStatusForm ref="statusFormRef" @success="handleChanged" />
+    <DataAnswerForm ref="formRef" @success="handleChanged" />
+    <DataAnswerImport ref="importRef" @success="handleChanged" />
     <SurveyPrint ref="printRef" />
   </div>
 </template>

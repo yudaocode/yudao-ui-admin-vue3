@@ -29,6 +29,7 @@ defineProps<{
 }>()
 const emit = defineEmits<{
   delete: [row: SurveyAnswerRespVO]
+  edit: [id: number]
   print: [template: AnswerPrintTemplate, ids: number[]]
   status: [status: number, rows: SurveyAnswerRespVO[]]
 }>()
@@ -252,6 +253,12 @@ defineExpose({ close, open, refresh })
           </ElDropdownMenu>
         </template>
       </ElDropdown>
+      <ElButton
+        v-if="canUpdate && detail.status === SurveyAnswerStatusEnum.VALID"
+        @click="emit('edit', detail.id)"
+      >
+        编辑
+      </ElButton>
       <ElButton
         v-if="canUpdate && detail.status === SurveyAnswerStatusEnum.VALID"
         type="danger"
