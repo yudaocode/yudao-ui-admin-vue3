@@ -232,6 +232,8 @@ export interface SurveySettingCollectVO {
 export interface SurveySettingChannelVO {
   code: string // 渠道码
   name: string // 渠道名称
+  enabled: boolean // 是否启用，停用后渠道链接不能填写
+  answerCount?: number | null // 有效答卷数，匿名问卷为空；只读，保存时不传
 }
 
 /** Webhook 订阅 */
@@ -431,6 +433,14 @@ export const deleteSurvey = async (id: number) => {
 /** 从回收站恢复问卷 */
 export const restoreSurvey = async (id: number) => {
   return await request.put<boolean>({ url: '/survey/survey/restore?id=' + id })
+}
+
+/** 从回收站批量恢复问卷 */
+export const restoreSurveyList = async (ids: number[]) => {
+  return await request.put<boolean>({
+    url: '/survey/survey/restore-list',
+    params: { ids: ids.join(',') }
+  })
 }
 
 /** 彻底删除问卷 */

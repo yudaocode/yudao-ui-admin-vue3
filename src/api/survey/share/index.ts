@@ -37,6 +37,7 @@ export interface SurveyShareGateReqVO {
   password?: string // 访问密码
   extKey?: string // 外部凭证
   k?: string // 专属链接凭证码
+  channelCode?: string // 渠道码，渠道停用后不能填写
 }
 
 /** 答卷提交 Request VO */
@@ -44,7 +45,6 @@ export interface SurveyShareSubmitReqVO extends SurveyShareGateReqVO {
   clientAnswerId: string // 提交标识，重试时保持不变
   version: number // 打开表单时的版本号
   answers: SurveyAnswers // 答案
-  channelCode?: string // 渠道码
   ext?: string // 外部透传参数
   duration: number // 作答用时，单位秒
   autoSubmit?: boolean // 是否为答题限时结束后的自动提交
@@ -67,11 +67,11 @@ export interface SurveyShareDraftSaveReqVO extends SurveyShareGateReqVO {
 }
 
 /** 查询公开问卷 */
-export const getSurveyShare = async (code: string, deviceId?: string) => {
+export const getSurveyShare = async (code: string, channelCode?: string, deviceId?: string) => {
   return await request.get<SurveyShareRespVO>({
     ...SHARE_REQUEST_CONFIG,
     url: '/survey/share/get',
-    params: { code, deviceId }
+    params: { code, channelCode, deviceId }
   })
 }
 

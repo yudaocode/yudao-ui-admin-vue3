@@ -4,7 +4,8 @@ import type {
   SurveyFormRespVO,
   SurveySchema,
   SurveyScoreResultVO,
-  SurveySubmitRespVO
+  SurveySubmitRespVO,
+  SurveyUploadRespVO
 } from '@/api/survey/types'
 
 import request from '@/config/axios'
@@ -90,6 +91,28 @@ export const getPortalAnswerUserSimpleList = async () => {
 export const getPortalAnswerDeptSimpleList = async () => {
   return await request.get<SurveyDeptSimpleRespVO[]>({
     url: '/survey/portal/answer/dept-simple-list'
+  })
+}
+
+/** 上传内部填报文件 */
+export const uploadPortalAnswerFile = async (
+  surveyId: number,
+  questionKey: string,
+  file: File,
+  version?: number
+) => {
+  const data = new FormData()
+  data.append('surveyId', String(surveyId))
+  if (version !== undefined) {
+    data.append('version', String(version))
+  }
+  data.append('questionKey', questionKey)
+  data.append('file', file)
+  return await request.post<SurveyUploadRespVO>({
+    url: '/survey/portal/answer/upload',
+    data,
+    headersType: 'multipart/form-data',
+    timeout: 120000
   })
 }
 

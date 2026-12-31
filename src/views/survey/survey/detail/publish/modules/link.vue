@@ -19,7 +19,7 @@ const MAX_CHANNELS = 50
 const message = useMessage()
 const router = useRouter()
 const { copy } = useClipboard()
-const { survey, readonly, save, setting } = useSettingContext()
+const { survey, readonly, save, saving, setting } = useSettingContext()
 
 const formRef = ref<InstanceType<typeof SurveyChannelForm>>()
 const qrcodeVisible = ref(false)
@@ -72,25 +72,38 @@ async function saveChannelList(
     const latest = await getSurveySetting(surveyId)
     await updateSurveyChannelsSetting({
       surveyId,
-      channels: update(latest.channels)
+      channels: update(latest.channels).map(({ code, name, enabled }) => ({ code, name, enabled }))
     })
   })
 }
 
-/** 新增或修改渠道，按渠道码替换，不存在时追加 */
+/** 新增或修改渠道，已存在时只修改名称，不存在时追加 */
 async function saveItem(data: SurveySettingChannelVO) {
   await saveChannelList((items) =>
     items.some((item) => item.code === data.code)
-      ? items.map((item) => (item.code === data.code ? data : item))
+      ? items.map((item) => (item.code === data.code ? { ...item, name: data.name } : item))
       : [...items, data]
   )
 }
 
-/** 删除渠道 */
+/** 切换渠道启停，立即保存 */
+async function handleEnabledChange(row: SurveySettingChannelVO) {
+  const { code, enabled } = row
+  try {
+    await saveChannelList((items) =>
+      items.map((item) => (item.code === code ? { ...item, enabled } : item))
+    )
+  } catch {
+    // 失败原因已由请求层提示，恢复开关
+    row.enabled = !enabled
+  }
+}
+
+/** 删除渠道；没有配置过的渠道码不拦截，已停用的渠道删除后链接会恢复填写 */
 async function handleDelete(row: SurveySettingChannelVO) {
   try {
     await message.delConfirm(
-      `删除后渠道「${row.name}」的链接仍可填写，但不再单独显示名称，确定删除吗？`
+      `删除后渠道「${row.name}」的链接${row.enabled ? '仍可填写' : '会恢复填写'}，但不再单独显示名称，确定删除吗？`
     )
   } catch {
     return
@@ -144,10 +157,32 @@ async function handleDelete(row: SurveySettingChannelVO) {
       title="内部员工问卷通过后台填写，不区分渠道"
     />
     <ElTable v-else :data="channels" row-key="code" empty-text="还没有渠道">
-      <ElTableColumn label="渠道名称" prop="name" min-width="130" show-overflow-tooltip />
+      <ElTableColumn label="渠道名称" min-width="150" show-overflow-tooltip>
+        <template #default="{ row }">
+          {{ row.name }}
+          <ElTag v-if="!row.enabled" size="small" type="info" class="ml-4px">已停用</ElTag>
+        </template>
+      </ElTableColumn>
       <ElTableColumn label="渠道码" prop="code" width="150" />
-      <ElTableColumn label="链接" min-width="260" show-overflow-tooltip>
+      <ElTableColumn label="链接" min-width="230" show-overflow-tooltip>
         <template #default="{ row }">{{ getChannelUrl(row.code) }}</template>
+      </ElTableColumn>
+      <!-- 匿名问卷不按渠道展示答卷数 -->
+      <ElTableColumn
+        v-if="!setting.anonymous"
+        label="有效答卷数"
+        prop="answerCount"
+        align="right"
+        width="100"
+      />
+      <ElTableColumn label="状态" align="center" width="80">
+        <template #default="{ row }">
+          <ElSwitch
+            v-model="row.enabled"
+            :disabled="readonly || saving"
+            @change="handleEnabledChange(row)"
+          />
+        </template>
       </ElTableColumn>
       <ElTableColumn label="操作" width="210" fixed="right">
         <template #default="{ row }">

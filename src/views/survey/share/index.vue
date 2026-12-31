@@ -55,7 +55,8 @@ const GATE_ERRORS: number[] = [
 ]
 const CLOSED_ERRORS: number[] = [
   SurveyShareErrorCodeEnum.NOT_OPEN,
-  SurveyShareErrorCodeEnum.ANSWER_TOTAL_FULL
+  SurveyShareErrorCodeEnum.ANSWER_TOTAL_FULL,
+  SurveyShareErrorCodeEnum.CHANNEL_DISABLED
 ]
 const QUOTA_ERRORS: number[] = [
   SurveyShareErrorCodeEnum.QUOTA_FULL,
@@ -68,6 +69,12 @@ const message = useMessage()
 
 const code = ref('')
 const query = shallowRef<Record<string, string>>({}) // 链接参数，重复的参数取第一个
+const channelCode = computed(
+  () =>
+    query.value[SurveyShareParamEnum.CHANNEL] ||
+    query.value[SurveyShareParamEnum.LEGACY_CHANNEL] ||
+    undefined
+) // 渠道码，随每次请求提交，渠道停用后不能填写
 
 const stage = ref<Stage>('loading')
 const info = shallowRef<SurveyShareRespVO>()
@@ -159,7 +166,7 @@ async function loadForm() {
   }
 }
 
-/** 处理表单加载失败 */
+/** 处理问卷或表单加载失败 */
 function handleLoadError(error: unknown) {
   const errorCode = getErrorCode(error)
   const text = getErrorMessage(error, '网络异常，请稍后重试')
@@ -182,11 +189,10 @@ async function loadSurvey() {
   let data: SurveyShareRespVO
   stage.value = 'loading'
   try {
-    data = await getSurveyShare(currentGate.code, getDeviceId())
+    data = await getSurveyShare(currentGate.code, currentGate.channelCode, getDeviceId())
   } catch (error) {
     if (gate.value === currentGate) {
-      failure.value = getErrorMessage(error, '网络异常，请稍后重试')
-      stage.value = 'failed'
+      handleLoadError(error)
     }
     return
   }
@@ -209,7 +215,7 @@ async function loadSurvey() {
     showClosed('暂时无法填写', '当前设备已达到填写次数上限，请稍后再试')
     return
   }
-  gate.value = { code: code.value, k: ticket || undefined }
+  gate.value = { code: code.value, k: ticket || undefined, channelCode: channelCode.value }
   if (
     accessMode === SurveyAccessModeEnum.PASSWORD ||
     (accessMode === SurveyAccessModeEnum.WHITELIST && !ticket)
@@ -221,8 +227,8 @@ async function loadSurvey() {
 }
 
 /** 提交门禁信息 */
-function handleGate(data: Omit<SurveyShareGateReqVO, 'code' | 'k'>) {
-  gate.value = { code: code.value, ...data }
+function handleGate(data: Omit<SurveyShareGateReqVO, 'channelCode' | 'code' | 'k'>) {
+  gate.value = { code: code.value, channelCode: channelCode.value, ...data }
   loadForm()
 }
 
@@ -306,10 +312,6 @@ async function submit(captchaVerification?: string) {
       ...fill.getSubmitData(pendingAnswers, pendingAutoSubmit),
       captchaVerification,
       deviceId: getDeviceId(),
-      channelCode:
-        query.value[SurveyShareParamEnum.CHANNEL] ||
-        query.value[SurveyShareParamEnum.LEGACY_CHANNEL] ||
-        undefined,
       ext: query.value[SurveyShareParamEnum.EXT] || undefined
     })
     if (gate.value !== currentGate) {
@@ -418,7 +420,7 @@ async function initialize() {
   ticket =
     query.value[SurveyShareParamEnum.CREDENTIAL] ||
     String(window.history.state?.[TICKET_STATE] ?? '')
-  const currentGate: SurveyShareGateReqVO = { code: code.value }
+  const currentGate: SurveyShareGateReqVO = { code: code.value, channelCode: channelCode.value }
   gate.value = currentGate
   formIdentity = ''
   formDraftKey = ''

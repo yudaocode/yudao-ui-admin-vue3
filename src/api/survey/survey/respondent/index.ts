@@ -4,7 +4,7 @@ import request from '@/config/axios'
 export interface SurveyRespondentPageReqVO extends PageParam {
   surveyId: number // 问卷编号
   type: number // 对象类型，参见 SurveyRespondentTypeEnum 枚举
-  filled?: boolean // 是否已填，匿名问卷不能筛选
+  fillStatus?: number // 填写状态，参见 SurveyRespondentFillStatusEnum 枚举；匿名问卷不能筛选
   keyword?: string // 关键字，匹配姓名、凭证或邮箱
 }
 
@@ -19,16 +19,18 @@ export interface SurveyRespondentRespVO {
   extKeyMask: string | null // 外部凭证掩码
   extName: string | null // 外部姓名
   extEmail: string | null // 外部邮箱
+  fillStatus?: number | null // 填写状态，参见 SurveyRespondentFillStatusEnum 枚举；匿名问卷为空
   submitCount?: number | null // 已提交次数，匿名问卷为空
   lastSubmitTime?: Date | null // 最后提交时间，匿名问卷为空
 }
 
-/** 内部填报对象批量创建 Request VO */
+/** 内部填报对象批量创建 Request VO；用户、部门、岗位、角色至少选择一项 */
 export interface SurveyRespondentCreateUserListReqVO {
   surveyId: number // 问卷编号
   userIds: number[] // 用户编号数组
-  deptIds: number[] // 部门编号数组
+  deptIds: number[] // 部门编号数组，包含下级部门
   postIds: number[] // 岗位编号数组
+  roleIds: number[] // 角色编号数组
 }
 
 /** 外部填报对象创建/修改 Request VO */

@@ -8,15 +8,15 @@ import type { SurveyRespVO } from '@/api/survey/survey'
 
 import { DICT_TYPE } from '@/utils/constants'
 import { dateTimeColumnFormatter } from '@/utils/date'
-import { canWriteSurvey } from '@/views/survey/utils'
 
 import SurveyActions from './survey-actions.vue'
 
 defineOptions({ name: 'SurveyTable' })
 defineProps<{
   list: SurveyRespVO[]
-  movable: boolean // 是否可勾选后批量移动到分组
+  checkable: boolean // 是否展示勾选框，用于批量操作
   recycled: boolean // 是否回收站视图
+  selectable: (row: SurveyRespVO) => boolean // 该问卷是否可以勾选
 }>()
 const emit = defineEmits<{
   command: [command: SurveyCommand, row: SurveyRespVO]
@@ -25,11 +25,6 @@ const emit = defineEmits<{
 const checkedIds = defineModel<number[]>('checkedIds', { required: true })
 
 const tableRef = ref<TableInstance>()
-
-/** 有编辑权限才可以移动问卷 */
-function isSelectable(row: SurveyRespVO) {
-  return canWriteSurvey(row.permissionLevel)
-}
 
 watch(checkedIds, (ids) => {
   // 批量操作完成后由父组件清空勾选
@@ -46,7 +41,7 @@ watch(checkedIds, (ids) => {
     row-key="id"
     @selection-change="(rows) => (checkedIds = rows.map((row: SurveyRespVO) => row.id))"
   >
-    <ElTableColumn v-if="movable" type="selection" width="42" :selectable="isSelectable" />
+    <ElTableColumn v-if="checkable" type="selection" width="42" :selectable="selectable" />
     <ElTableColumn label="问卷标题" min-width="165">
       <template #default="{ row }">
         <ElButton

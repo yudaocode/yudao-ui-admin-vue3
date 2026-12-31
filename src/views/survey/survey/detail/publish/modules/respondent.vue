@@ -16,6 +16,8 @@ import {
 import { ExcelImportForm } from '@/components/excel-import-form'
 import {
   SurveyAccessModeEnum,
+  SurveyRespondentFillStatusEnum,
+  SurveyRespondentFillStatusOptions,
   SurveyRespondentScopeEnum,
   SurveyRespondentSourceEnum,
   SurveyRespondentTypeEnum
@@ -47,7 +49,7 @@ const queryParams = reactive<SurveyRespondentPageReqVO>({
     setting.value.accessMode === SurveyAccessModeEnum.PRIVATE
       ? SurveyRespondentTypeEnum.INTERNAL
       : SurveyRespondentTypeEnum.EXTERNAL,
-  filled: undefined,
+  fillStatus: undefined,
   keyword: undefined
 })
 const userFormRef = ref<InstanceType<typeof SurveyRespondentUserForm>>()
@@ -75,8 +77,23 @@ const scopeTip = computed(() => {
 
 /** 获取查询条件；匿名问卷不能按填写状态筛选 */
 function getQueryParams(): SurveyRespondentPageReqVO {
-  const { filled, ...params } = queryParams
-  return submitVisible.value ? { ...params, filled } : params
+  const { fillStatus, ...params } = queryParams
+  return submitVisible.value ? { ...params, fillStatus } : params
+}
+
+/** 获取填写状态的标签类型 */
+function getFillStatusTagType(fillStatus: number) {
+  return SurveyRespondentFillStatusOptions.find((item) => item.value === fillStatus)?.tagType
+}
+
+/** 获取填写状态的文本，已填写时附带提交次数 */
+function getFillStatusLabel(row: SurveyRespondentRespVO) {
+  const label = SurveyRespondentFillStatusOptions.find(
+    (item) => item.value === row.fillStatus
+  )?.label
+  return row.fillStatus === SurveyRespondentFillStatusEnum.FILLED
+    ? `${label} ${row.submitCount} 次`
+    : label
 }
 
 /** 查询列表 */
@@ -102,7 +119,7 @@ function handleQuery() {
 
 /** 切换对象类型 */
 function handleTypeChange() {
-  queryParams.filled = undefined
+  queryParams.fillStatus = undefined
   queryParams.keyword = undefined
   list.value = []
   checkedRows.value = []
@@ -191,14 +208,18 @@ onMounted(getList)
       />
       <ElSelect
         v-if="submitVisible"
-        v-model="queryParams.filled"
+        v-model="queryParams.fillStatus"
         clearable
         placeholder="填写状态"
         class="!w-130px"
         @change="handleQuery"
       >
-        <ElOption label="已填写" :value="true" />
-        <ElOption label="未填写" :value="false" />
+        <ElOption
+          v-for="item in SurveyRespondentFillStatusOptions"
+          :key="item.value"
+          :label="item.label"
+          :value="item.value"
+        />
       </ElSelect>
       <ElButton @click="handleQuery"><Icon icon="ep:search" class="mr-5px" />搜索</ElButton>
       <ElButton
@@ -254,10 +275,10 @@ onMounted(getList)
         <ElTableColumn v-if="submitVisible" label="填写状态" width="110">
           <template #default="{ row }">
             <ElTag
-              v-if="typeof row.submitCount === 'number'"
-              :type="row.submitCount > 0 ? 'success' : 'info'"
+              v-if="typeof row.fillStatus === 'number'"
+              :type="getFillStatusTagType(row.fillStatus)"
             >
-              {{ row.submitCount > 0 ? `已填 ${row.submitCount} 次` : '未填写' }}
+              {{ getFillStatusLabel(row) }}
             </ElTag>
           </template>
         </ElTableColumn>

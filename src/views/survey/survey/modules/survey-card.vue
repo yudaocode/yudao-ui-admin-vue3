@@ -6,15 +6,15 @@ import type { SurveyRespVO } from '@/api/survey/survey'
 
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
-import { canWriteSurvey } from '@/views/survey/utils'
 
 import SurveyActions from './survey-actions.vue'
 
 defineOptions({ name: 'SurveyCard' })
 defineProps<{
   list: SurveyRespVO[]
-  movable: boolean // 是否可勾选后批量移动到分组
+  checkable: boolean // 是否展示勾选框，用于批量操作
   recycled: boolean // 是否回收站视图
+  selectable: (row: SurveyRespVO) => boolean // 该问卷是否可以勾选
 }>()
 const emit = defineEmits<{
   command: [command: SurveyCommand, row: SurveyRespVO]
@@ -35,10 +35,10 @@ function handleCheck(id: number, checked: boolean) {
     <ElCard v-for="row in list" :key="row.id" shadow="hover">
       <div class="flex items-start gap-8px">
         <ElCheckbox
-          v-if="movable"
+          v-if="checkable"
           class="!h-22px"
           :model-value="checkedIds.includes(row.id)"
-          :disabled="!canWriteSurvey(row.permissionLevel)"
+          :disabled="!selectable(row)"
           @change="(checked) => handleCheck(row.id, !!checked)"
         />
         <div class="min-w-0 flex-1">

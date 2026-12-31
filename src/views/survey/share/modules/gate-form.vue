@@ -15,7 +15,7 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  submit: [gate: Omit<SurveyShareGateReqVO, 'code' | 'k'>]
+  submit: [gate: Omit<SurveyShareGateReqVO, 'channelCode' | 'code' | 'k'>]
 }>()
 
 const formData = reactive({ password: '', extKey: '' })

@@ -14,6 +14,7 @@ import {
   getSurveyStatusCount,
   pauseSurvey,
   restoreSurvey,
+  restoreSurveyList,
   resumeSurvey
 } from '@/api/survey/survey'
 import { SurveyStatusEnum, SurveyViewTypeEnum, SurveyTemplateTypeEnum } from '@/utils/constants'
@@ -22,7 +23,7 @@ import download from '@/utils/download'
 import { checkPermi } from '@/utils/permission'
 import { SurveyGroupTreeSelect } from '@/views/survey/group/components'
 import { SurveyTemplateFromSurveyForm } from '@/views/survey/template/components'
-import { canWriteSurvey, getOpenTab } from '@/views/survey/utils'
+import { canWriteSurvey, getOpenTab, isSurveyOwner } from '@/views/survey/utils'
 import { SurveyPublishDialog, SurveyVersionDrawer } from '@/views/survey/survey/detail/components'
 
 import {
@@ -63,7 +64,9 @@ const queryParams = reactive<SurveyPageReqVO>({
 const queryFormRef = ref<FormInstance>()
 const checkedIds = ref<number[]>([])
 const recycled = computed(() => queryParams.viewType === SurveyViewTypeEnum.RECYCLE)
-const movable = computed(() => !recycled.value && checkPermi(['survey:survey:update']))
+const checkable = computed(() =>
+  checkPermi([recycled.value ? 'survey:survey:delete' : 'survey:survey:update'])
+) // 是否可勾选，回收站中用于批量恢复，其它视图用于移动到分组
 const statusTabs = computed(() => [
   { label: '全部', value: undefined, count: statusCount.value?.total },
   { label: '草稿', value: SurveyStatusEnum.DRAFT, count: statusCount.value?.draft },
@@ -125,7 +128,13 @@ async function handleReset() {
 async function handleViewChange() {
   queryParams.status = undefined
   list.value = []
+  checkedIds.value = []
   await handleQuery()
+}
+
+/** 问卷是否可勾选：负责人才可以恢复，有编辑权限才可以移动 */
+function isSelectable(row: SurveyRespVO) {
+  return recycled.value ? isSurveyOwner(row.permissionLevel) : canWriteSurvey(row.permissionLevel)
 }
 
 /** 按分组筛选，切换或取消分组后回到第一页 */
@@ -169,6 +178,14 @@ async function handleConfirmAction(content: string, action: () => Promise<unknow
     loading.value = false
   }
   await handleRefresh()
+}
+
+/** 批量恢复回收站中勾选的问卷 */
+function handleRestoreList() {
+  const ids = checkedIds.value
+  return handleConfirmAction(`确定恢复选中的 ${ids.length} 份问卷吗？`, () =>
+    restoreSurveyList(ids)
+  )
 }
 
 /** 导出问卷 JSON */
@@ -374,6 +391,14 @@ onActivated(async () => {
               </ElButton>
             </div>
           </template>
+          <ElButton
+            v-else
+            v-hasPermi="['survey:survey:delete']"
+            :disabled="checkedIds.length === 0"
+            @click="handleRestoreList"
+          >
+            批量恢复{{ checkedIds.length > 0 ? `（${checkedIds.length}）` : '' }}
+          </ElButton>
           <ElRadioGroup v-model="layoutMode" class="ml-auto" @change="checkedIds = []">
             <ElRadioButton value="table" title="表格">
               <Icon icon="ep:list" />
@@ -396,8 +421,9 @@ onActivated(async () => {
             v-else
             v-model:checked-ids="checkedIds"
             :list="list"
-            :movable="movable"
+            :checkable="checkable"
             :recycled="recycled"
+            :selectable="isSelectable"
             @open="handleOpen"
             @command="handleCommand"
           />

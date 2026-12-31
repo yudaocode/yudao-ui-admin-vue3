@@ -19,7 +19,7 @@ const { saving, setting } = useSettingContext()
 
 const dialogVisible = ref(false)
 const editing = ref(false)
-const formData = ref<SurveySettingChannelVO>({ code: '', name: '' })
+const formData = ref<SurveySettingChannelVO>({ code: '', name: '', enabled: true })
 const formRules: FormRules = {
   name: [{ required: true, whitespace: true, message: '渠道名称不能为空', trigger: 'blur' }],
   code: [
@@ -47,7 +47,9 @@ function validateCode(_rule: unknown, value: string, callback: (error?: Error) =
 /** 打开表单 */
 function open(row?: SurveySettingChannelVO) {
   editing.value = !!row
-  formData.value = row ? { ...row } : { code: generateRandomStr(8).toLowerCase(), name: '' }
+  formData.value = row
+    ? { ...row }
+    : { code: generateRandomStr(8).toLowerCase(), name: '', enabled: true }
   formRef.value?.clearValidate()
   dialogVisible.value = true
 }

@@ -300,6 +300,7 @@ export const SurveyShareErrorCodeEnum = {
   CAPTCHA_ERROR: 1061013008, // 滑块验证未通过
   ANSWER_TOTAL_FULL: 1061013011, // 回收总量已满
   REPORT_CLOSED: 1061013021, // 公开统计报表未开启
+  CHANNEL_DISABLED: 1061013027, // 投放渠道已暂停收集
   ANSWER_NOT_EXISTS: 1061009000 // 答卷不存在，修改时密码、条件不符也返回该错误
 } as const
 
@@ -340,6 +341,19 @@ export const SurveyRespondentSourceEnum = {
   ASSIGNED: 1, // 管理员指定
   AUTO: 2 // 自动登记
 } as const
+
+/** 问卷填报对象填写状态 */
+export const SurveyRespondentFillStatusEnum = {
+  UNFILLED: 0, // 未填写
+  DRAFT: 1, // 暂存中
+  FILLED: 2 // 已填写
+} as const
+
+export const SurveyRespondentFillStatusOptions = [
+  { label: '未填写', value: SurveyRespondentFillStatusEnum.UNFILLED, tagType: 'info' },
+  { label: '暂存中', value: SurveyRespondentFillStatusEnum.DRAFT, tagType: 'warning' },
+  { label: '已填写', value: SurveyRespondentFillStatusEnum.FILLED, tagType: 'success' }
+] as const // 问卷填报对象填写状态选项
 
 /** 答卷状态 */
 export const SurveyAnswerStatusEnum = {
