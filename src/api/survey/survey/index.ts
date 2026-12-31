@@ -458,9 +458,9 @@ export const saveSurveyDraft = async (data: SurveyDraftSaveReqVO) => {
   return await request.put<boolean>({ url: '/survey/survey/save-draft', data })
 }
 
-/** 生成草稿预览令牌 */
-export const createSurveyPreviewToken = async (id: number) => {
-  return await request.post<string>({ url: '/survey/survey/create-preview-token?id=' + id })
+/** 生成草稿预览码 */
+export const createSurveyPreviewCode = async (id: number) => {
+  return await request.post<string>({ url: '/survey/survey/create-preview-code?id=' + id })
 }
 
 /** 发布前体检；signal 用于丢弃过期的检查，取消不弹出错误提示 */

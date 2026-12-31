@@ -1,6 +1,10 @@
 <!-- 公开填写页，免登录 -->
 <script lang="ts" setup>
-import type { SurveyShareGateReqVO, SurveyShareRespVO } from '@/api/survey/share'
+import type {
+  SurveyShareGateReqVO,
+  SurveyShareRespVO,
+  SurveyShareSubmitReqVO
+} from '@/api/survey/share'
 import type { SurveyAnswers, SurveySubmitRespVO } from '@/api/survey/types'
 
 import {
@@ -12,7 +16,8 @@ import {
   saveSurveyShareDraft,
   sendSurveyShareSmsCode,
   submitSurveyShare,
-  uploadSurveyShareFile
+  uploadSurveyShareFile,
+  verifySurveyShare
 } from '@/api/survey/share'
 import { getErrorCode, getErrorMessage } from '@/config/axios/error'
 import {
@@ -39,6 +44,13 @@ defineOptions({ name: 'SurveyShare' })
 
 type Stage = 'closed' | 'failed' | 'fill' | 'gate' | 'loading' | 'result'
 
+/** 填写会话 */
+interface ShareSession {
+  identity: string // 填写身份，没有时为空串
+  renewData?: SurveyShareGateReqVO // 访问凭证失效后自动换取新凭证的参数；手动输入过密码或凭证时为空，需要重新输入
+  shareToken: string // 访问凭证，只保存在内存中
+}
+
 const TICKET_STATE = 'surveyTicket' // 专属凭证在浏览历史状态中的键
 const STATE_TITLES: Record<number, string> = {
   [SurveyCollectStateEnum.NOT_STARTED]: '问卷尚未开始',
@@ -51,7 +63,8 @@ const STATE_TITLES: Record<number, string> = {
 const GATE_ERRORS: number[] = [
   SurveyShareErrorCodeEnum.PASSWORD_ERROR,
   SurveyShareErrorCodeEnum.PASSWORD_CHANGED,
-  SurveyShareErrorCodeEnum.IDENTITY_INVALID
+  SurveyShareErrorCodeEnum.IDENTITY_INVALID,
+  SurveyShareErrorCodeEnum.TOKEN_INVALID
 ]
 const CLOSED_ERRORS: number[] = [
   SurveyShareErrorCodeEnum.NOT_OPEN,
@@ -74,11 +87,11 @@ const channelCode = computed(
     query.value[SurveyShareParamEnum.CHANNEL] ||
     query.value[SurveyShareParamEnum.LEGACY_CHANNEL] ||
     undefined
-) // 渠道码，随每次请求提交，渠道停用后不能填写
+) // 渠道码，换取凭证时提交，渠道停用后不能填写
 
 const stage = ref<Stage>('loading')
 const info = shallowRef<SurveyShareRespVO>()
-const gate = shallowRef<SurveyShareGateReqVO>({ code: '' }) // 换问卷或换身份时更换对象，旧请求据此失效
+const session = shallowRef<ShareSession>({ identity: '', shareToken: '' }) // 换问卷或换身份时更换对象，旧请求据此失效
 const gateError = ref('')
 const gateLoading = ref(false)
 const failure = ref('') // 加载失败的原因
@@ -121,46 +134,113 @@ function showClosed(title: string, description: string) {
   stage.value = 'closed'
 }
 
+/** 判断是否需要手动输入密码或凭证；有专属凭证时无需输入 */
+function isGateRequired(): boolean {
+  const accessMode = info.value?.accessMode
+  return (
+    accessMode === SurveyAccessModeEnum.PASSWORD ||
+    (accessMode === SurveyAccessModeEnum.WHITELIST && !ticket)
+  )
+}
+
 /** 退回门禁并提示原因；可能更换身份，不等待延迟保存 */
 function showGate(text: string) {
   fill.saveDraft()
   // 专属凭证无效时，改为手动填写凭证
   ticket = ''
   gateError.value = text
-  stage.value = 'gate'
+  if (stage.value !== 'fill' && isGateRequired()) {
+    stage.value = 'gate'
+    return
+  }
+  // 填写期间访问方式可能已变更，按最新设置重新打开，已填内容保留
+  loadSurvey()
+}
+
+/** 判断是否需要退回门禁；无需输入的凭证已自动换取过，仍然失效时不再重试 */
+function isGateError(error: unknown): boolean {
+  const errorCode = getErrorCode(error)
+  if (errorCode === SurveyShareErrorCodeEnum.TOKEN_INVALID && session.value.renewData) {
+    return false
+  }
+  return errorCode !== undefined && GATE_ERRORS.includes(errorCode)
 }
 
 /** 获取填写身份；与服务端一致，忽略首尾空格 */
-function getIdentity(data: SurveyShareGateReqVO): string {
+function getIdentity(data: Pick<SurveyShareGateReqVO, 'extKey' | 'k'>): string {
   return data.k?.trim() || data.extKey?.trim() || ''
+}
+
+/** 携带访问凭证请求；无需输入的凭证失效时，自动换取新凭证后重试一次 */
+async function requestByToken<T>(handler: (shareToken: string) => Promise<T>): Promise<T> {
+  const currentSession = session.value
+  try {
+    return await handler(currentSession.shareToken)
+  } catch (error) {
+    if (
+      !currentSession.renewData ||
+      getErrorCode(error) !== SurveyShareErrorCodeEnum.TOKEN_INVALID
+    ) {
+      throw error
+    }
+    const { shareToken } = await verifySurveyShare(currentSession.renewData)
+    currentSession.shareToken = shareToken
+    return await handler(shareToken)
+  }
+}
+
+/** 换取访问凭证后加载表单；密码只随本次请求发送，不保留 */
+async function verify(data: Pick<SurveyShareGateReqVO, 'extKey' | 'k' | 'password'>) {
+  const gate: SurveyShareGateReqVO = { code: code.value, channelCode: channelCode.value, ...data }
+  const currentSession: ShareSession = {
+    identity: getIdentity(data),
+    renewData: isGateRequired() ? undefined : gate,
+    shareToken: ''
+  }
+  session.value = currentSession
+  gateLoading.value = true
+  gateError.value = ''
+  try {
+    const { shareToken } = await verifySurveyShare(gate)
+    currentSession.shareToken = shareToken
+  } catch (error) {
+    if (session.value === currentSession) {
+      gateLoading.value = false
+      handleLoadError(error)
+    }
+    return
+  }
+  if (session.value === currentSession) {
+    await loadForm()
+  }
 }
 
 /** 加载表单；仅同一身份更换版本时保留已填内容 */
 async function loadForm() {
-  const currentGate = gate.value
+  const currentSession = session.value
   gateLoading.value = true
   gateError.value = ''
   try {
-    const data = await getSurveyShareForm(currentGate)
-    if (gate.value !== currentGate) {
+    const data = await requestByToken(getSurveyShareForm)
+    if (session.value !== currentSession) {
       return
     }
-    const identity = getIdentity(currentGate)
+    const { identity } = currentSession
     if (form.value && identity === formIdentity) {
       replaceForm(data)
     } else {
       formIdentity = identity
-      formDraftKey = getDraftKey(`share:${currentGate.code}`, identity)
+      formDraftKey = getDraftKey(`share:${code.value}`, identity)
       start(data, formDraftKey)
     }
     rendererKey.value++
     stage.value = 'fill'
   } catch (error) {
-    if (gate.value === currentGate) {
+    if (session.value === currentSession) {
       handleLoadError(error)
     }
   } finally {
-    if (gate.value === currentGate) {
+    if (session.value === currentSession) {
       gateLoading.value = false
     }
   }
@@ -172,10 +252,7 @@ function handleLoadError(error: unknown) {
   const text = getErrorMessage(error, '网络异常，请稍后重试')
   if (errorCode !== undefined && CLOSED_ERRORS.includes(errorCode)) {
     showClosed('暂时无法填写', text)
-  } else if (
-    stage.value === 'gate' ||
-    (errorCode !== undefined && GATE_ERRORS.includes(errorCode))
-  ) {
+  } else if (stage.value === 'gate' || isGateError(error)) {
     showGate(text)
   } else {
     failure.value = text
@@ -185,22 +262,22 @@ function handleLoadError(error: unknown) {
 
 /** 加载问卷，按状态与门禁决定下一步 */
 async function loadSurvey() {
-  const currentGate = gate.value
+  const currentSession = session.value
   let data: SurveyShareRespVO
   stage.value = 'loading'
   try {
-    data = await getSurveyShare(currentGate.code, currentGate.channelCode, getDeviceId())
+    data = await getSurveyShare(code.value, channelCode.value, getDeviceId())
   } catch (error) {
-    if (gate.value === currentGate) {
+    if (session.value === currentSession) {
       handleLoadError(error)
     }
     return
   }
-  if (gate.value !== currentGate) {
+  if (session.value !== currentSession) {
     return
   }
   info.value = data
-  const { accessMode, message: text, state, surveyId, title } = data
+  const { message: text, state, surveyId, title } = data
   document.title = title
   if (state === SurveyCollectStateEnum.NEED_LOGIN && surveyId) {
     // 登录守卫会带上目标地址，登录后自动回到员工填写页
@@ -215,29 +292,20 @@ async function loadSurvey() {
     showClosed('暂时无法填写', '当前设备已达到填写次数上限，请稍后再试')
     return
   }
-  gate.value = { code: code.value, k: ticket || undefined, channelCode: channelCode.value }
-  if (
-    accessMode === SurveyAccessModeEnum.PASSWORD ||
-    (accessMode === SurveyAccessModeEnum.WHITELIST && !ticket)
-  ) {
+  if (isGateRequired()) {
     stage.value = 'gate'
     return
   }
-  await loadForm()
-}
-
-/** 提交门禁信息 */
-function handleGate(data: Omit<SurveyShareGateReqVO, 'channelCode' | 'code' | 'k'>) {
-  gate.value = { code: code.value, channelCode: channelCode.value, ...data }
-  loadForm()
+  // 没有门禁或自带专属凭证时，直接换取访问凭证
+  await verify({ k: ticket || undefined })
 }
 
 /** 刷新名额余量；失败时保留现有余量，提交时服务端仍会校验 */
 async function refreshQuotas() {
-  const currentGate = gate.value
+  const currentSession = session.value
   try {
-    const data = await getSurveyShareQuota(currentGate)
-    if (gate.value === currentGate) {
+    const data = await requestByToken(getSurveyShareQuota)
+    if (session.value === currentSession) {
       updateQuotas(data)
     }
   } catch (error) {
@@ -252,18 +320,30 @@ async function handlePageChange() {
   }
 }
 
-/** 上传文件 */
-function handleUpload(questionKey: string, file: File) {
-  return uploadSurveyShareFile(gate.value, questionKey, file, form.value?.version)
+/** 上传文件；访问凭证失效时退回门禁，其它失败由上传组件提示 */
+async function handleUpload(questionKey: string, file: File) {
+  const currentSession = session.value
+  try {
+    return await requestByToken((shareToken) =>
+      uploadSurveyShareFile(shareToken, questionKey, file, form.value?.version)
+    )
+  } catch (error) {
+    if (session.value === currentSession && stage.value === 'fill' && isGateError(error)) {
+      showGate(getErrorMessage(error, ''))
+    }
+    throw error
+  }
 }
 
 /** 发送短信验证码，返回是否发送成功 */
 async function handleSendSmsCode(questionKey: string, mobile: string): Promise<boolean> {
-  const currentGate = gate.value
+  const currentSession = session.value
   try {
-    return await sendSurveyShareSmsCode({ ...currentGate, questionKey, mobile })
+    return await requestByToken((shareToken) =>
+      sendSurveyShareSmsCode(shareToken, { questionKey, mobile })
+    )
   } catch (error) {
-    if (gate.value === currentGate) {
+    if (session.value === currentSession) {
       await handleSubmitError(error)
     }
     return false
@@ -303,18 +383,19 @@ async function submit(captchaVerification?: string) {
   if (submitting.value) {
     return
   }
-  const currentGate = gate.value
+  const currentSession = session.value
   const currentDraftKey = formDraftKey
   submitting.value = true
   try {
-    const data = await submitSurveyShare({
-      ...currentGate,
+    const submitData: SurveyShareSubmitReqVO = {
       ...fill.getSubmitData(pendingAnswers, pendingAutoSubmit),
       captchaVerification,
+      channelCode: channelCode.value,
       deviceId: getDeviceId(),
       ext: query.value[SurveyShareParamEnum.EXT] || undefined
-    })
-    if (gate.value !== currentGate) {
+    }
+    const data = await requestByToken((shareToken) => submitSurveyShare(shareToken, submitData))
+    if (session.value !== currentSession) {
       // 提交期间已切换问卷，只清除原问卷的草稿
       removeDraft(currentDraftKey)
       return
@@ -323,11 +404,11 @@ async function submit(captchaVerification?: string) {
     fill.finish()
     stage.value = 'result'
   } catch (error) {
-    if (gate.value === currentGate) {
+    if (session.value === currentSession) {
       await handleSubmitError(error)
     }
   } finally {
-    if (gate.value === currentGate) {
+    if (session.value === currentSession) {
       submitting.value = false
     }
   }
@@ -335,7 +416,7 @@ async function submit(captchaVerification?: string) {
 
 /** 处理提交、暂存或验证码发送失败；已填内容始终保留 */
 async function handleSubmitError(error: unknown) {
-  const currentGate = gate.value
+  const currentSession = session.value
   const text = getErrorMessage(error, '网络异常，已填内容保留在本页，请稍后重试')
   const errorCode = getErrorCode(error)
   if (errorCode === SurveyShareErrorCodeEnum.VERSION_OUTDATED) {
@@ -345,10 +426,10 @@ async function handleSubmitError(error: unknown) {
     message.warning(text)
     await refreshQuotas()
     await nextTick()
-    if (gate.value === currentGate) {
+    if (session.value === currentSession) {
       rendererRef.value?.validate()
     }
-  } else if (errorCode !== undefined && GATE_ERRORS.includes(errorCode)) {
+  } else if (isGateError(error)) {
     showGate(text)
   } else if (errorCode !== undefined && CLOSED_ERRORS.includes(errorCode)) {
     showClosed('暂时无法提交', text)
@@ -369,19 +450,20 @@ async function handleSubmitError(error: unknown) {
 
 /** 暂存草稿到云端 */
 async function handleSaveDraft(data: SurveyAnswers) {
-  const currentGate = gate.value
+  const currentSession = session.value
   savingDraft.value = true
   try {
-    await saveSurveyShareDraft({ ...currentGate, ...fill.getDraftData(data) })
-    if (gate.value === currentGate) {
+    const draftData = fill.getDraftData(data)
+    await requestByToken((shareToken) => saveSurveyShareDraft(shareToken, draftData))
+    if (session.value === currentSession) {
       message.success('草稿已暂存到云端，换设备登录可继续填写')
     }
   } catch (error) {
-    if (gate.value === currentGate) {
+    if (session.value === currentSession) {
       await handleSubmitError(error)
     }
   } finally {
-    if (gate.value === currentGate) {
+    if (session.value === currentSession) {
       savingDraft.value = false
     }
   }
@@ -389,17 +471,17 @@ async function handleSaveDraft(data: SurveyAnswers) {
 
 /** 重新填写；云端草稿删除失败时保留已填内容，避免下次打开又恢复 */
 async function handleRestart() {
-  const currentGate = gate.value
+  const currentSession = session.value
   if (form.value?.tempSaveEnabled) {
     try {
-      await deleteSurveyShareDraft(currentGate)
+      await requestByToken(deleteSurveyShareDraft)
     } catch (error) {
-      if (gate.value === currentGate) {
+      if (session.value === currentSession) {
         await handleSubmitError(error)
       }
       return
     }
-    if (gate.value !== currentGate) {
+    if (session.value !== currentSession) {
       return
     }
   }
@@ -420,8 +502,8 @@ async function initialize() {
   ticket =
     query.value[SurveyShareParamEnum.CREDENTIAL] ||
     String(window.history.state?.[TICKET_STATE] ?? '')
-  const currentGate: SurveyShareGateReqVO = { code: code.value, channelCode: channelCode.value }
-  gate.value = currentGate
+  const currentSession: ShareSession = { identity: '', shareToken: '' }
+  session.value = currentSession
   formIdentity = ''
   formDraftKey = ''
   pendingAnswers = {}
@@ -438,7 +520,7 @@ async function initialize() {
   if (query.value[SurveyShareParamEnum.CREDENTIAL]) {
     const { [SurveyShareParamEnum.CREDENTIAL]: _, ...rest } = route.query
     await router.replace({ query: rest, state: { [TICKET_STATE]: ticket } })
-    if (gate.value !== currentGate) {
+    if (session.value !== currentSession) {
       return
     }
   }
@@ -488,7 +570,7 @@ onMounted(initialize)
       :info="info"
       :loading="gateLoading"
       :error="gateError"
-      @submit="handleGate"
+      @submit="verify"
     />
     <SurveySubmitResult
       v-else-if="stage === 'result' && result"

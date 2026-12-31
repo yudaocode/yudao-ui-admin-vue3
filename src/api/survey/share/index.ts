@@ -8,13 +8,7 @@ import type {
 } from '@/api/survey/types'
 import type { AreaNodeRespVO } from '@/api/system/area'
 
-import request from '@/config/axios'
-
-/** 公开接口的请求选项：不携带登录令牌与租户，错误由页面提示 */
-export const SHARE_REQUEST_CONFIG = {
-  headers: { isToken: false, isTenant: false },
-  silent: true
-}
+import { buildShareHeaders, shareRequest } from './request'
 
 /** 公开问卷 Response VO */
 export interface SurveyShareRespVO {
@@ -31,7 +25,7 @@ export interface SurveyShareRespVO {
   surveyId?: number // 问卷编号，仅内部员工问卷返回
 }
 
-/** 公开门禁 Request VO */
+/** 公开门禁 Request VO；没有门禁时只传公开短码与渠道码 */
 export interface SurveyShareGateReqVO {
   code: string // 公开短码
   password?: string // 访问密码
@@ -40,8 +34,15 @@ export interface SurveyShareGateReqVO {
   channelCode?: string // 渠道码，渠道停用后不能填写
 }
 
+/** 分享验证 Response VO */
+export interface SurveyShareVerifyRespVO {
+  shareToken: string // 访问凭证，只能用于签发时的场景
+  expiresIn: number // 有效时长，单位秒，每次使用后重新计算
+}
+
 /** 答卷提交 Request VO */
-export interface SurveyShareSubmitReqVO extends SurveyShareGateReqVO {
+export interface SurveyShareSubmitReqVO {
+  channelCode?: string // 渠道码，访问凭证已记录渠道码时以凭证为准
   clientAnswerId: string // 提交标识，重试时保持不变
   version: number // 打开表单时的版本号
   answers: SurveyAnswers // 答案
@@ -54,13 +55,13 @@ export interface SurveyShareSubmitReqVO extends SurveyShareGateReqVO {
 }
 
 /** 短信验证码发送 Request VO */
-export interface SurveyShareSmsCodeSendReqVO extends SurveyShareGateReqVO {
+export interface SurveyShareSmsCodeSendReqVO {
   questionKey: string // 手机号题目 Key
   mobile: string // 手机号
 }
 
 /** 答卷草稿暂存 Request VO */
-export interface SurveyShareDraftSaveReqVO extends SurveyShareGateReqVO {
+export interface SurveyShareDraftSaveReqVO {
   version: number // 打开表单时的版本号
   answers: SurveyAnswers // 答案，允许未填完
   duration: number // 作答用时，单位秒
@@ -68,100 +69,97 @@ export interface SurveyShareDraftSaveReqVO extends SurveyShareGateReqVO {
 
 /** 查询公开问卷 */
 export const getSurveyShare = async (code: string, channelCode?: string, deviceId?: string) => {
-  return await request.get<SurveyShareRespVO>({
-    ...SHARE_REQUEST_CONFIG,
+  return await shareRequest.get<SurveyShareRespVO>({
     url: '/survey/share/get',
     params: { code, channelCode, deviceId }
   })
 }
 
+/** 验证公开问卷门禁，返回访问凭证 */
+export const verifySurveyShare = async (data: SurveyShareGateReqVO) => {
+  return await shareRequest.post<SurveyShareVerifyRespVO>({ url: '/survey/share/verify', data })
+}
+
 /** 查询公开填报表单 */
-export const getSurveyShareForm = async (data: SurveyShareGateReqVO) => {
-  return await request.post<SurveyFormRespVO>({
-    ...SHARE_REQUEST_CONFIG,
+export const getSurveyShareForm = async (shareToken: string) => {
+  return await shareRequest.get<SurveyFormRespVO>({
     url: '/survey/share/get-form',
-    data
+    headers: buildShareHeaders(shareToken)
   })
 }
 
 /** 查询公开填报名额余量 */
-export const getSurveyShareQuota = async (data: SurveyShareGateReqVO) => {
-  return await request.post<SurveyFormQuotaRespVO>({
-    ...SHARE_REQUEST_CONFIG,
+export const getSurveyShareQuota = async (shareToken: string) => {
+  return await shareRequest.get<SurveyFormQuotaRespVO>({
     url: '/survey/share/get-quota',
-    data
+    headers: buildShareHeaders(shareToken)
   })
 }
 
 /** 上传公开填报文件 */
 export const uploadSurveyShareFile = async (
-  gate: SurveyShareGateReqVO,
+  shareToken: string,
   questionKey: string,
   file: File,
   version?: number
 ) => {
   const data = new FormData()
-  Object.entries(gate).forEach(([key, value]) => {
-    if (value) {
-      data.append(key, value)
-    }
-  })
   if (version !== undefined) {
     data.append('version', String(version))
   }
   data.append('questionKey', questionKey)
   data.append('file', file)
-  return await request.post<SurveyUploadRespVO>({
-    ...SHARE_REQUEST_CONFIG,
+  return await shareRequest.post<SurveyUploadRespVO>({
     url: '/survey/share/upload',
     data,
-    headersType: 'multipart/form-data',
+    headers: buildShareHeaders(shareToken),
     timeout: 120000
   })
 }
 
 /** 发送公开填报的短信验证码 */
-export const sendSurveyShareSmsCode = async (data: SurveyShareSmsCodeSendReqVO) => {
-  return await request.post<boolean>({
-    ...SHARE_REQUEST_CONFIG,
+export const sendSurveyShareSmsCode = async (
+  shareToken: string,
+  data: SurveyShareSmsCodeSendReqVO
+) => {
+  return await shareRequest.post<boolean>({
     url: '/survey/share/send-sms-code',
-    data
+    data,
+    headers: buildShareHeaders(shareToken)
   })
 }
 
 /** 提交公开答卷 */
-export const submitSurveyShare = async (data: SurveyShareSubmitReqVO) => {
-  return await request.post<SurveySubmitRespVO>({
-    ...SHARE_REQUEST_CONFIG,
+export const submitSurveyShare = async (shareToken: string, data: SurveyShareSubmitReqVO) => {
+  return await shareRequest.post<SurveySubmitRespVO>({
     url: '/survey/share/submit',
-    data
+    data,
+    headers: buildShareHeaders(shareToken)
   })
 }
 
 /** 云端暂存公开答卷草稿，仅外部白名单支持 */
-export const saveSurveyShareDraft = async (data: SurveyShareDraftSaveReqVO) => {
-  return await request.post<boolean>({
-    ...SHARE_REQUEST_CONFIG,
+export const saveSurveyShareDraft = async (shareToken: string, data: SurveyShareDraftSaveReqVO) => {
+  return await shareRequest.post<boolean>({
     url: '/survey/share/save-draft',
-    data
+    data,
+    headers: buildShareHeaders(shareToken)
   })
 }
 
 /** 删除云端暂存的公开答卷草稿 */
-export const deleteSurveyShareDraft = async (data: SurveyShareGateReqVO) => {
-  return await request.post<boolean>({
-    ...SHARE_REQUEST_CONFIG,
+export const deleteSurveyShareDraft = async (shareToken: string) => {
+  return await shareRequest.delete<boolean>({
     url: '/survey/share/delete-draft',
-    data
+    headers: buildShareHeaders(shareToken)
   })
 }
 
 /** 查询草稿预览表单 */
-export const getSurveySharePreview = async (token: string) => {
-  return await request.get<SurveyFormRespVO>({
-    ...SHARE_REQUEST_CONFIG,
+export const getSurveySharePreview = async (code: string) => {
+  return await shareRequest.get<SurveyFormRespVO>({
     url: '/survey/share/preview',
-    params: { token }
+    params: { code }
   })
 }
 
@@ -169,10 +167,7 @@ let areaTreePromise: Promise<AreaNodeRespVO[]> | undefined // 地区树请求，
 
 /** 查询地区树，无需登录；结果缓存在内存中，失败后可以重试 */
 export const getShareAreaTree = async () => {
-  areaTreePromise ??= request.get<AreaNodeRespVO[]>({
-    ...SHARE_REQUEST_CONFIG,
-    url: '/system/area/tree'
-  })
+  areaTreePromise ??= shareRequest.get<AreaNodeRespVO[]>({ url: '/system/area/tree' })
   try {
     return await areaTreePromise
   } catch (error) {

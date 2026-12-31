@@ -4,9 +4,8 @@ import type { Component } from 'vue'
 
 import type { CaptchaRespVO } from '@/components/captcha/utils/request'
 
-import { SHARE_REQUEST_CONFIG } from '@/api/survey/share'
+import { shareRequest } from '@/api/survey/share/request'
 import { captchaRequestKey } from '@/components/captcha/utils/request'
-import request from '@/config/axios'
 import { getErrorMessage } from '@/config/axios/error'
 
 defineOptions({ name: 'SurveyCaptcha' })
@@ -29,10 +28,10 @@ const verifyRef = ref()
 async function postCaptcha(url: string, data: any): Promise<CaptchaRespVO> {
   try {
     // 正常时为验证码响应，没有 repCode 时为 CommonResult
-    const res: any = await request.postOriginal({ ...SHARE_REQUEST_CONFIG, url, data })
-    return res?.repCode
-      ? res
-      : { repCode: CAPTCHA_ERROR_CODE, repMsg: res?.msg || CAPTCHA_ERROR_MESSAGE }
+    const { data: result } = await shareRequest.instance.post(url, data)
+    return result?.repCode
+      ? result
+      : { repCode: CAPTCHA_ERROR_CODE, repMsg: result?.msg || CAPTCHA_ERROR_MESSAGE }
   } catch (error) {
     return {
       repCode: CAPTCHA_ERROR_CODE,

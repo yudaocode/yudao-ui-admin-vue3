@@ -9,7 +9,7 @@ import {
   getPortalAnswerDeptSimpleList,
   getPortalAnswerUserSimpleList
 } from '@/api/survey/portal/answer'
-import { createSurveyPreviewToken } from '@/api/survey/survey'
+import { createSurveyPreviewCode } from '@/api/survey/survey'
 import { getSurveyOptionQuotaList } from '@/api/survey/survey/option-quota'
 import { getAreaTree } from '@/api/system/area'
 import { useClipboard } from '@/hooks/web/useClipboard'
@@ -94,10 +94,10 @@ async function loadPreviewUrl() {
   }
   previewLoading.value = true
   try {
-    const token = await createSurveyPreviewToken(current.surveyId)
+    const code = await createSurveyPreviewCode(current.surveyId)
     // 生成期间已关闭或打开其它问卷，不再更新
     if (dialogVisible.value && options.value === current) {
-      previewUrl.value = getSurveyPreviewUrl(router, token)
+      previewUrl.value = getSurveyPreviewUrl(router, code)
     }
   } finally {
     if (options.value === current) {

@@ -3,10 +3,9 @@
 import type {
   SurveyShareQueryAnswerDetailRespVO,
   SurveyShareQueryAnswerRespVO,
-  SurveyShareQueryReqVO,
   SurveyShareQueryRespVO
 } from '@/api/survey/share/query'
-import type { SurveySchema } from '@/api/survey/types'
+import type { SurveyAnswers, SurveySchema } from '@/api/survey/types'
 
 import { getShareAreaTree } from '@/api/survey/share'
 import { getSurveyShareQueryAnswer, getSurveyShareQueryAnswerList } from '@/api/survey/share/query'
@@ -24,6 +23,7 @@ import { SurveyRenderer } from '@/views/survey/components/widgets'
 
 import SurveyShareQueryAnswerForm from './answer-form.vue'
 import { getConditionError, getConditionValue, QUERY_ANSWER_MAX_COUNT } from './helper'
+import { useQueryToken } from './use-query-token'
 
 defineOptions({ name: 'SurveyShareQueryAnswerList' })
 
@@ -37,12 +37,15 @@ const PASSWORD_PARAM = 'password' // 链接中的查询密码参数
 const route = useRoute()
 const router = useRouter()
 const message = useMessage()
+const { password, passwordRequired, getToken, confirmToken, requestByToken } = useQueryToken(
+  props.queryCode,
+  props.info
+)
 
 const loading = ref(false)
 const error = ref('')
 const notFound = ref(false) // 没有匹配的答卷，或查询密码不正确
-const password = ref('')
-const credential = shallowRef<SurveyShareQueryReqVO>() // 查询成功时的条件与密码，修改时使用，不受输入框变化影响
+const conditions = shallowRef<SurveyAnswers>() // 查询成功时的条件，修改时使用，不受输入框变化影响
 const answerList = shallowRef<SurveyShareQueryAnswerRespVO[]>([])
 const answerId = ref<number>() // 当前查看的答卷编号
 const detail = shallowRef<SurveyShareQueryAnswerDetailRespVO>() // 正在修改的答卷，点击修改时加载；为空时只读展示
@@ -55,7 +58,7 @@ const current = computed(() => {
   return answer && { ...answer, schema: buildAnswerSchema(answer.schema) }
 })
 const notFoundText = computed(() =>
-  props.info.hasPassword
+  passwordRequired.value
     ? '没有找到符合条件的答卷，请检查查询条件和密码'
     : '没有找到符合条件的答卷，请检查查询条件'
 )
@@ -90,19 +93,22 @@ function getFormError(): string {
       return conditionError
     }
   }
-  return props.info.hasPassword && !password.value ? '请输入查询密码' : ''
+  return passwordRequired.value && !password.value ? '请输入查询密码' : ''
 }
 
-/** 按凭证加载答卷；没有匹配的答卷与密码错误时，服务端都返回空列表 */
-async function loadAnswerList(data: SurveyShareQueryReqVO, selectedId?: number) {
+/** 按条件加载答卷；没有匹配的答卷与密码错误时，服务端都返回空列表 */
+async function loadAnswerList(data: SurveyAnswers, selectedId?: number) {
   loading.value = true
   error.value = ''
   notFound.value = false
   detail.value = undefined
   answerList.value = []
   try {
-    const list = await getSurveyShareQueryAnswerList(data)
-    credential.value = data
+    const list = await requestByToken((shareToken) =>
+      getSurveyShareQueryAnswerList(shareToken, { conditions: data })
+    )
+    confirmToken(list.length > 0)
+    conditions.value = data
     answerList.value = list
     answerId.value = (list.find((item) => item.answerId === selectedId) ?? list[0])?.answerId
     notFound.value = list.length === 0
@@ -122,29 +128,25 @@ async function handleQuery() {
   if (error.value) {
     return
   }
-  await loadAnswerList({
-    queryCode: props.queryCode,
-    password: password.value || undefined,
-    conditions: Object.fromEntries(
+  await loadAnswerList(
+    Object.fromEntries(
       props.info.conditions.map((item) => [
         item.questionKey,
         getConditionValue(item.type, formData[item.questionKey])
       ])
     )
-  })
+  )
 }
 
 /** 修改当前答卷，进入前加载字段权限与名额余量 */
 async function handleEdit() {
-  if (!credential.value || answerId.value === undefined) {
+  if (!conditions.value || answerId.value === undefined) {
     return
   }
+  const reqVO = { conditions: conditions.value, answerId: answerId.value }
   detailLoading.value = true
   try {
-    const data = await getSurveyShareQueryAnswer({
-      ...credential.value,
-      answerId: answerId.value
-    })
+    const data = await requestByToken((shareToken) => getSurveyShareQueryAnswer(shareToken, reqVO))
     // 旧版本的答卷可能不含可修改的题目
     if (!Object.values(data.fields).includes(SurveyShareQueryFieldPermissionEnum.WRITE)) {
       message.warning('这份答卷没有可修改的题目')
@@ -165,8 +167,8 @@ async function handleEdit() {
 /** 保存修改后，重新查询最新的答卷 */
 async function handleSaved() {
   message.success('修改已保存')
-  if (credential.value) {
-    await loadAnswerList(credential.value, answerId.value)
+  if (conditions.value) {
+    await loadAnswerList(conditions.value, answerId.value)
   }
 }
 
@@ -190,7 +192,7 @@ function fillByQuery(): boolean {
     }
   }
   const passwordParam = getQueryParam(PASSWORD_PARAM)
-  if (props.info.hasPassword && passwordParam) {
+  if (passwordRequired.value && passwordParam) {
     password.value = passwordParam
     filled = true
   }
@@ -207,6 +209,12 @@ onMounted(async () => {
   }
   if (filled && !getFormError()) {
     await handleQuery()
+  } else if (!passwordRequired.value) {
+    try {
+      await getToken()
+    } catch {
+      // 提前换取凭证失败时不提示，查询时会再次换取
+    }
   }
 })
 </script>
@@ -257,7 +265,7 @@ onMounted(async () => {
           :aria-label="toPlainText(item.title)"
         />
       </div>
-      <div v-if="info.hasPassword">
+      <div v-if="passwordRequired">
         <div class="mb-4px">查询密码</div>
         <ElInput
           v-model="password"
@@ -335,9 +343,10 @@ onMounted(async () => {
         />
       </template>
       <SurveyShareQueryAnswerForm
-        v-else-if="credential"
+        v-else-if="conditions"
         :answer="detail"
-        :credential="credential"
+        :conditions="conditions"
+        :request-by-token="requestByToken"
         @cancel="detail = undefined"
         @saved="handleSaved"
       />

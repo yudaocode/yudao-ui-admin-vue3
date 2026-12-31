@@ -301,6 +301,7 @@ export const SurveyShareErrorCodeEnum = {
   ANSWER_TOTAL_FULL: 1061013011, // 回收总量已满
   REPORT_CLOSED: 1061013021, // 公开统计报表未开启
   CHANNEL_DISABLED: 1061013027, // 投放渠道已暂停收集
+  TOKEN_INVALID: 1061013028, // 访问凭证已失效
   ANSWER_NOT_EXISTS: 1061009000 // 答卷不存在，修改时密码、条件不符也返回该错误
 } as const
 

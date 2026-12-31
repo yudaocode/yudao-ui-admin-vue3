@@ -5,7 +5,11 @@ import type {
   SurveyShareReportRespVO
 } from '@/api/survey/share/report'
 
-import { getSurveyShareReport, getSurveyShareReportData } from '@/api/survey/share/report'
+import {
+  getSurveyShareReport,
+  getSurveyShareReportData,
+  verifySurveyShareReport
+} from '@/api/survey/share/report'
 import { getErrorCode, getErrorMessage } from '@/config/axios/error'
 import { SurveyShareErrorCodeEnum } from '@/utils/constants'
 import { SurveyPageShell } from '@/views/survey/components/form'
@@ -23,6 +27,10 @@ const CLOSED_CODES: (number | undefined)[] = [
   SurveyShareErrorCodeEnum.CODE_INVALID,
   SurveyShareErrorCodeEnum.REPORT_CLOSED
 ] // 报表已不可访问的错误码
+const TOKEN_CODES: (number | undefined)[] = [
+  SurveyShareErrorCodeEnum.PASSWORD_CHANGED,
+  SurveyShareErrorCodeEnum.TOKEN_INVALID
+] // 访问凭证已失效的错误码
 
 const message = useMessage()
 
@@ -32,7 +40,7 @@ const failure = ref('') // 无法打开的原因
 const passwordError = ref('') // 密码校验失败的提示
 const info = shallowRef<SurveyShareReportRespVO>()
 const data = shallowRef<SurveyShareReportDataRespVO>()
-let password = '' // 最近一次输入的密码，刷新时沿用
+let shareToken = '' // 访问凭证，只保存在内存中
 let active = true // 页面是否仍在展示
 
 /** 加载报表，免密时直接查询统计数据 */
@@ -57,30 +65,51 @@ async function loadReport() {
   }
 }
 
-/** 查询统计数据 */
-async function loadData() {
+/** 查询统计数据；没有访问凭证时先换取，密码只随本次请求发送，不保留 */
+async function requestData(password?: string): Promise<SurveyShareReportDataRespVO> {
+  if (!shareToken) {
+    const result = await verifySurveyShareReport({ code: props.code, password })
+    shareToken = result.shareToken
+  }
+  return await getSurveyShareReportData(shareToken)
+}
+
+/** 加载统计数据；访问凭证失效且不再需要密码时，自动换取新凭证后重试一次 */
+async function loadData(password?: string) {
   dataLoading.value = true
   passwordError.value = ''
   try {
-    data.value = await getSurveyShareReportData({
-      code: props.code,
-      password: password || undefined
+    data.value = await requestData(password).catch(async (error) => {
+      if (!TOKEN_CODES.includes(getErrorCode(error))) {
+        throw error
+      }
+      shareToken = ''
+      info.value = await getSurveyShareReport(props.code)
+      if (info.value.hasPassword) {
+        throw error
+      }
+      return await requestData()
     })
   } catch (error) {
-    handleDataError(error)
+    handleDataError(error, password)
   } finally {
     dataLoading.value = false
   }
 }
 
 /** 处理统计数据查询失败 */
-function handleDataError(error: unknown) {
+function handleDataError(error: unknown, password?: string) {
   const text = getErrorMessage(error, '网络异常，请稍后重试')
   const errorCode = getErrorCode(error)
-  // 情况一：密码错误，或打开后才设置、修改了密码，重新输入
+  // 情况一：密码错误或已修改、访问凭证已过期，重新输入密码；打开后才设置了密码时，还没有输入过
   if (errorCode === SurveyShareErrorCodeEnum.PASSWORD_ERROR) {
     passwordError.value = password ? text : '请输入访问密码'
     info.value = { ...info.value!, hasPassword: true }
+    data.value = undefined
+    return
+  }
+  if (TOKEN_CODES.includes(errorCode) && info.value?.hasPassword) {
+    passwordError.value = text
     data.value = undefined
     return
   }
@@ -98,12 +127,6 @@ function handleDataError(error: unknown) {
   } else {
     failure.value = text
   }
-}
-
-/** 提交访问密码 */
-async function handleSubmit(value: string) {
-  password = value
-  await loadData()
 }
 
 /** 初始化 */
@@ -131,14 +154,14 @@ onBeforeUnmount(() => {
       v-else-if="data"
       :data="data"
       :loading="dataLoading"
-      @refresh="loadData"
+      @refresh="loadData()"
     />
     <SurveyShareReportPasswordForm
       v-else-if="info"
       :error="passwordError"
       :info="info"
       :loading="dataLoading"
-      @submit="handleSubmit"
+      @submit="loadData"
     />
   </SurveyPageShell>
 </template>

@@ -33,7 +33,7 @@ const routes: AppRouteRecordRaw[] = [
     }
   },
   {
-    path: '/survey/share/preview/:token',
+    path: '/survey/share/preview/:code',
     component: () => import('@/views/survey/share/preview/index.vue'),
     name: 'SurveySharePreview',
     meta: {

@@ -49,8 +49,8 @@ export function getSurveyReportUrl(router: Router, code: string): string {
 }
 
 /** 获取草稿预览链接 */
-export function getSurveyPreviewUrl(router: Router, token: string): string {
-  return resolveUrl(router, 'SurveySharePreview', { token })
+export function getSurveyPreviewUrl(router: Router, code: string): string {
+  return resolveUrl(router, 'SurveySharePreview', { code })
 }
 
 /** 获取内部员工填报链接 */

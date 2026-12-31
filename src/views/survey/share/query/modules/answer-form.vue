@@ -1,10 +1,9 @@
 <!-- 修改查询到的答卷 -->
 <script lang="ts" setup>
-import type {
-  SurveyShareQueryAnswerDetailRespVO,
-  SurveyShareQueryReqVO
-} from '@/api/survey/share/query'
+import type { SurveyShareQueryAnswerDetailRespVO } from '@/api/survey/share/query'
 import type { SurveyAnswers } from '@/api/survey/types'
+
+import type { RequestByToken } from './use-query-token'
 
 import { getShareAreaTree } from '@/api/survey/share'
 import { getSurveyShareQueryAnswer, updateSurveyShareQueryAnswer } from '@/api/survey/share/query'
@@ -18,7 +17,8 @@ defineOptions({ name: 'SurveyShareQueryAnswerForm' })
 
 const props = defineProps<{
   answer: SurveyShareQueryAnswerDetailRespVO // 答卷详情
-  credential: SurveyShareQueryReqVO // 查询该答卷时的条件与密码
+  conditions: SurveyAnswers // 查询该答卷时的条件
+  requestByToken: RequestByToken // 携带访问凭证请求
 }>()
 
 const emit = defineEmits<{
@@ -41,10 +41,12 @@ const submitting = ref(false)
 /** 刷新名额余量，已修改的内容保持不变 */
 async function refreshQuotas() {
   try {
-    const data = await getSurveyShareQueryAnswer({
-      ...props.credential,
-      answerId: props.answer.answerId
-    })
+    const data = await props.requestByToken((shareToken) =>
+      getSurveyShareQueryAnswer(shareToken, {
+        conditions: props.conditions,
+        answerId: props.answer.answerId
+      })
+    )
     quotas.value = data.quotas
   } catch (error) {
     console.warn('名额余量刷新失败', error)
@@ -63,11 +65,13 @@ async function handleSubmit(data: SurveyAnswers) {
   }
   submitting.value = true
   try {
-    await updateSurveyShareQueryAnswer({
-      ...props.credential,
-      answerId: props.answer.answerId,
-      answers: changes
-    })
+    await props.requestByToken((shareToken) =>
+      updateSurveyShareQueryAnswer(shareToken, {
+        conditions: props.conditions,
+        answerId: props.answer.answerId,
+        answers: changes
+      })
+    )
     emit('saved')
   } catch (error) {
     const code = getErrorCode(error)

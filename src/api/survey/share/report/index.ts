@@ -5,9 +5,9 @@ import type {
   SurveyStatisticsTrendRespVO
 } from '@/api/survey/statistics'
 
-import request from '@/config/axios'
+import type { SurveyShareVerifyRespVO } from '../index'
 
-import { SHARE_REQUEST_CONFIG } from '../index'
+import { buildShareHeaders, shareRequest } from '../request'
 
 /** 公开统计报表 Response VO */
 export interface SurveyShareReportRespVO {
@@ -18,10 +18,10 @@ export interface SurveyShareReportRespVO {
   hasPassword: boolean // 是否需要访问密码
 }
 
-/** 公开统计报表数据 Request VO */
-export interface SurveyShareReportDataReqVO {
+/** 公开统计报表验证 Request VO */
+export interface SurveyShareReportVerifyReqVO {
   code: string // 公开短码
-  password?: string // 访问密码
+  password?: string // 访问密码，没有设置密码时不传
 }
 
 /** 公开统计报表数据 Response VO */
@@ -38,18 +38,24 @@ export interface SurveyShareReportDataRespVO {
 
 /** 查询公开统计报表 */
 export const getSurveyShareReport = async (code: string) => {
-  return await request.get<SurveyShareReportRespVO>({
-    ...SHARE_REQUEST_CONFIG,
+  return await shareRequest.get<SurveyShareReportRespVO>({
     url: '/survey/share/report/get',
     params: { code }
   })
 }
 
-/** 查询公开统计报表数据 */
-export const getSurveyShareReportData = async (data: SurveyShareReportDataReqVO) => {
-  return await request.post<SurveyShareReportDataRespVO>({
-    ...SHARE_REQUEST_CONFIG,
-    url: '/survey/share/report/data',
+/** 验证公开统计报表，返回访问凭证 */
+export const verifySurveyShareReport = async (data: SurveyShareReportVerifyReqVO) => {
+  return await shareRequest.post<SurveyShareVerifyRespVO>({
+    url: '/survey/share/report/verify',
     data
+  })
+}
+
+/** 查询公开统计报表数据 */
+export const getSurveyShareReportData = async (shareToken: string) => {
+  return await shareRequest.get<SurveyShareReportDataRespVO>({
+    url: '/survey/share/report/data',
+    headers: buildShareHeaders(shareToken)
   })
 }

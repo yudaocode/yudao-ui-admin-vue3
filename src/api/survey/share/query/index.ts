@@ -6,9 +6,9 @@ import type {
   SurveyStyleConfig
 } from '@/api/survey/types'
 
-import request from '@/config/axios'
+import type { SurveyShareVerifyRespVO } from '../index'
 
-import { SHARE_REQUEST_CONFIG } from '../index'
+import { buildShareHeaders, shareRequest } from '../request'
 
 /** 公开查询页 Response VO */
 export interface SurveyShareQueryRespVO {
@@ -25,10 +25,14 @@ export interface SurveyShareQueryRespVO {
   style: SurveyStyleConfig // 外观
 }
 
+/** 公开查询页验证 Request VO */
+export interface SurveyShareQueryVerifyReqVO {
+  queryCode: string // 查询码
+  password?: string // 查询密码，没有设置密码时不传
+}
+
 /** 公开查询 Request VO */
 export interface SurveyShareQueryReqVO {
-  queryCode: string // 查询码
-  password?: string // 查询密码
   conditions: SurveyAnswers // 条件值，键为题目标识
 }
 
@@ -58,36 +62,52 @@ export interface SurveyShareQueryUpdateReqVO extends SurveyShareQueryAnswerReqVO
 
 /** 查询公开查询页 */
 export const getSurveyShareQuery = async (queryCode: string) => {
-  return await request.get<SurveyShareQueryRespVO>({
-    ...SHARE_REQUEST_CONFIG,
+  return await shareRequest.get<SurveyShareQueryRespVO>({
     url: '/survey/share/query/get',
     params: { queryCode }
   })
 }
 
-/** 按条件查询答卷列表 */
-export const getSurveyShareQueryAnswerList = async (data: SurveyShareQueryReqVO) => {
-  return await request.post<SurveyShareQueryAnswerRespVO[]>({
-    ...SHARE_REQUEST_CONFIG,
-    url: '/survey/share/query/answer-list',
+/** 验证公开查询页，返回访问凭证；密码不正确时同样返回，之后查询不到答卷 */
+export const verifySurveyShareQuery = async (data: SurveyShareQueryVerifyReqVO) => {
+  return await shareRequest.post<SurveyShareVerifyRespVO>({
+    url: '/survey/share/query/verify',
     data
+  })
+}
+
+/** 按条件查询答卷列表 */
+export const getSurveyShareQueryAnswerList = async (
+  shareToken: string,
+  data: SurveyShareQueryReqVO
+) => {
+  return await shareRequest.post<SurveyShareQueryAnswerRespVO[]>({
+    url: '/survey/share/query/answer-list',
+    data,
+    headers: buildShareHeaders(shareToken)
   })
 }
 
 /** 查询待修改的答卷详情 */
-export const getSurveyShareQueryAnswer = async (data: SurveyShareQueryAnswerReqVO) => {
-  return await request.post<SurveyShareQueryAnswerDetailRespVO>({
-    ...SHARE_REQUEST_CONFIG,
+export const getSurveyShareQueryAnswer = async (
+  shareToken: string,
+  data: SurveyShareQueryAnswerReqVO
+) => {
+  return await shareRequest.post<SurveyShareQueryAnswerDetailRespVO>({
     url: '/survey/share/query/get-answer',
-    data
+    data,
+    headers: buildShareHeaders(shareToken)
   })
 }
 
 /** 修改查询到的答卷 */
-export const updateSurveyShareQueryAnswer = async (data: SurveyShareQueryUpdateReqVO) => {
-  return await request.put<boolean>({
-    ...SHARE_REQUEST_CONFIG,
+export const updateSurveyShareQueryAnswer = async (
+  shareToken: string,
+  data: SurveyShareQueryUpdateReqVO
+) => {
+  return await shareRequest.put<boolean>({
     url: '/survey/share/query/update-answer',
-    data
+    data,
+    headers: buildShareHeaders(shareToken)
   })
 }

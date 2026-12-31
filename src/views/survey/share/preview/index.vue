@@ -15,7 +15,7 @@ const route = useRoute()
 const message = useMessage()
 
 const loading = ref(true)
-const expired = ref(false) // 令牌无效或已过期，重试没有意义
+const expired = ref(false) // 预览码无效或已过期，重试没有意义
 const form = shallowRef<SurveyFormRespVO>()
 const answers = ref<SurveyAnswers>({})
 const rendererKey = ref(0) // 重新作答时重建填报组件，回到第一页
@@ -25,7 +25,7 @@ async function loadPreview() {
   loading.value = true
   expired.value = false
   try {
-    const data = await getSurveySharePreview(String(route.params.token))
+    const data = await getSurveySharePreview(String(route.params.code))
     form.value = { ...data, schema: parseSchema(data.schema) }
     document.title = data.title
   } catch (error) {
