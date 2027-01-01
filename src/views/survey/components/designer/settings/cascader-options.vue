@@ -1,12 +1,17 @@
-<!-- 级联选项：逐级增删改与缩进文本批量编辑 -->
+<!-- 级联选项：逐级增删改、缩进文本批量编辑与路径批量导入 -->
 <script lang="ts" setup>
 import type { SurveyOption, SurveyQuestion } from '@/api/survey/types'
 
-import { createSurveyOption, SURVEY_MAX_CASCADER_DEPTH } from '@/views/survey/components/schema'
+import {
+  createSurveyOption,
+  getNestedKeys,
+  SURVEY_MAX_CASCADER_DEPTH
+} from '@/views/survey/components/schema'
 
 import LinesDialog from '../common/lines-dialog.vue'
 import PlainInput from '../common/plain-input.vue'
 import { mapList, parseCascader, patchObject, stringifyCascader } from '../utils'
+import CascaderPathDialog from './cascader-path-dialog.vue'
 
 defineOptions({ name: 'SurveyDesignerCascaderOptions' })
 
@@ -22,9 +27,12 @@ interface CascaderRow {
   depth: number // 层级，从 0 开始
 }
 
+const MAX_EXPANDED_COUNT = 200 // 批量导入后超过此数量时收起一级选项，避免一次渲染过多
+
 const message = useMessage()
 
 const linesRef = ref<InstanceType<typeof LinesDialog>>()
+const pathRef = ref<InstanceType<typeof CascaderPathDialog>>()
 const collapsedKeys = ref<string[]>([]) // 收起的选项
 
 const rows = computed(() => flatten(props.question.options, 0))
@@ -118,6 +126,14 @@ function handleBatch() {
     }
   })
 }
+
+/** 批量导入路径 */
+function handlePathImport(options: SurveyOption[]) {
+  if (getNestedKeys(options).length > MAX_EXPANDED_COUNT) {
+    collapsedKeys.value = options.map((option) => option.key)
+  }
+  change(options)
+}
 </script>
 
 <template>
@@ -173,6 +189,8 @@ function handleBatch() {
       <Icon icon="ep:plus" class="mr-2px" />添加一级选项
     </ElButton>
     <ElButton link type="primary" @click="handleBatch">批量编辑</ElButton>
+    <ElButton link type="primary" @click="pathRef?.open(question.options)">批量导入路径</ElButton>
     <LinesDialog ref="linesRef" />
+    <CascaderPathDialog ref="pathRef" @confirm="handlePathImport" />
   </div>
 </template>

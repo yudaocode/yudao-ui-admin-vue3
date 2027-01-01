@@ -21,6 +21,15 @@ export interface SurveyAxis {
   placeholder?: string // 占位提示
 }
 
+/** 选项的外部接口配置 */
+export interface SurveyOptionHttp {
+  url: string // 接口地址，固定使用 GET 请求
+  dataPath?: string // 选项数组在响应中的路径，以点分隔，例如 data.list；为空表示响应本身是数组
+  labelField?: string // 文案字段，默认 label
+  valueField?: string // 值字段，默认 value
+  headers?: Record<string, string> // 自定义请求头
+}
+
 /** 题目 */
 export interface SurveyQuestion {
   key: string // 题目 Key，^[a-zA-Z][a-zA-Z0-9_]{0,31}$
@@ -28,7 +37,10 @@ export interface SurveyQuestion {
   title: string // 题干，支持富文本与 Piping
   description?: string // 说明，支持富文本与 Piping
   required?: boolean // 是否必答
-  options?: SurveyOption[] // 选项
+  options?: SurveyOption[] // 选项；来源为系统字典时是当前启用的字典项，来源为外部接口时是最近一次拉取的快照
+  optionSource?: string // 选项来源，参见 SurveyOptionSourceEnum 枚举，默认 static
+  optionDictType?: string // 选项绑定的系统字典类型
+  optionHttp?: SurveyOptionHttp // 选项的外部接口配置，公开表单不返回
   rows?: SurveyAxis[] // 矩阵行
   cols?: SurveyAxis[] // 矩阵列
   blanks?: SurveyAxis[] // 填空项

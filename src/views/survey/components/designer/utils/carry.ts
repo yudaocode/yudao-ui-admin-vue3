@@ -4,7 +4,8 @@ import type { SurveyReference } from './references'
 
 import { SurveyLogicActionEnum } from '@/utils/constants'
 
-import { getQuestionMap, isFixedMatrixType } from '../../schema'
+import { getQuestionMap, isDynamicOption, isFixedMatrixType } from '../../schema'
+import { isSameOptionSource } from './option-source'
 import { mapList, patchObject } from './question'
 import { clearReferences, getReferenceId, getSubKeyReferences } from './references'
 
@@ -55,7 +56,8 @@ function removeItems(question: SurveyQuestion, subKeys: string[]): SurveyQuestio
  * 获取修改后失去同步来源的项
  *
  * 目标题仍有选项关联时，这些项不再属于任何源题，会变成始终显示的固定项；
- * 没有其它关联的目标题恢复为普通题目，保留全部选项；全部项都失去来源时同样保留，避免目标题没有选项
+ * 没有其它关联的目标题恢复为普通题目，保留全部选项；全部项都失去来源时同样保留，避免目标题没有选项。
+ * 动态选项由来源决定，不需要移除
  *
  * @param previous 修改前的内容
  * @param next 修改后的内容，选项 Key 尚未重新生成
@@ -72,6 +74,7 @@ export function getDetachedCarries(
   for (const question of next.questions) {
     if (
       question.key === ignoredKey ||
+      isDynamicOption(question) ||
       !next.logicRules.some((rule) => isCarryTo(rule, question.key))
     ) {
       continue
@@ -87,6 +90,25 @@ export function getDetachedCarries(
     }
   }
   return result
+}
+
+/** 获取与题目有关且已失效的选项关联：任一方是动态选项时，两题必须使用相同的来源，否则选项 Key 对不上 */
+export function getBrokenCarries(schema: SurveySchema, questionKey: string): SurveyReference[] {
+  const questionMap = getQuestionMap(schema)
+  return schema.logicRules.flatMap((rule) => {
+    const { action, sourceQuestionKey = '', targetQuestionKey = '' } = rule
+    if (
+      action !== SurveyLogicActionEnum.SHOW_OPTIONS ||
+      ![sourceQuestionKey, targetQuestionKey].includes(questionKey)
+    ) {
+      return []
+    }
+    const source = questionMap.get(sourceQuestionKey)
+    const target = questionMap.get(targetQuestionKey)
+    return source && target && !isSameOptionSource(source, target)
+      ? [{ kind: 'carry' as const, questionKey, subKeys: [], ruleId: rule.id }]
+      : []
+  })
 }
 
 /** 合并失去来源的项受到的引用；随本次修改一同删除的题目与规则不算 */

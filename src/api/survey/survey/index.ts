@@ -1,4 +1,10 @@
-import type { SurveyEvaluationConfig, SurveyQuestion, SurveySchema } from '@/api/survey/types'
+import type {
+  SurveyEvaluationConfig,
+  SurveyOption,
+  SurveyOptionHttp,
+  SurveyQuestion,
+  SurveySchema
+} from '@/api/survey/types'
 
 import { EventStreamContentType, fetchEventSource } from '@microsoft/fetch-event-source'
 
@@ -273,6 +279,9 @@ export interface SurveySettingShareQueryVO {
   allowUpdate: boolean // 是否允许自助修改；允许时须至少 2 道条件题或设置查询密码
 }
 
+/** 外部接口选项拉取 Request VO */
+export type SurveyHttpOptionFetchReqVO = SurveyOptionHttp
+
 /** 问卷设置 Response VO */
 export interface SurveySettingRespVO {
   surveyId: number // 问卷编号
@@ -456,6 +465,29 @@ export const getSurveyDraft = async (id: number) => {
 /** 保存问卷草稿 */
 export const saveSurveyDraft = async (data: SurveyDraftSaveReqVO) => {
   return await request.put<boolean>({ url: '/survey/survey/save-draft', data })
+}
+
+/** 查询字典选项列表，只含启用的字典项；signal 用于切换字典后丢弃进行中的请求 */
+export const getSurveyDictOptionList = async (dictType: string, signal?: AbortSignal) => {
+  return await request.get<SurveyOption[]>({
+    url: '/survey/survey/dict-options',
+    params: { dictType },
+    signal,
+    silentCancel: true
+  })
+}
+
+/** 测试拉取外部接口选项，由后端代理请求；signal 用于切换题目后丢弃进行中的请求 */
+export const fetchSurveyHttpOptionList = async (
+  data: SurveyHttpOptionFetchReqVO,
+  signal?: AbortSignal
+) => {
+  return await request.post<SurveyOption[]>({
+    url: '/survey/survey/fetch-http-options',
+    data,
+    signal,
+    silentCancel: true
+  })
 }
 
 /** 生成草稿预览码 */

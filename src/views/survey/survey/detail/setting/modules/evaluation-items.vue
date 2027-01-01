@@ -27,11 +27,19 @@ function getQuestion(key: string) {
   return questions.value.find((item) => item.key === key)
 }
 
+/** 题目是否支持计分 */
+function isScorable(key: string) {
+  return scorableQuestions.value.some((item) => item.key === key)
+}
+
 /** 获取计分规则摘要 */
 function getSummary(item: SurveyEvaluationItem) {
   const question = getQuestion(item.questionKey)?.question
   if (!question) {
     return '题目已从草稿中删除'
+  }
+  if (!isScorable(item.questionKey)) {
+    return '题目的选项来自系统字典或外部接口，不支持计分，请删除'
   }
   if (item.mode === SurveyEvaluationModeEnum.ALL_CORRECT) {
     return `全部答对得 ${item.fullScore ?? 0} 分`
@@ -98,7 +106,7 @@ function handleSubmit(data: SurveyEvaluationItem) {
         <ElButton
           link
           type="primary"
-          :disabled="!getQuestion(row.questionKey)"
+          :disabled="!isScorable(row.questionKey)"
           @click="formRef?.open(row)"
         >
           编辑

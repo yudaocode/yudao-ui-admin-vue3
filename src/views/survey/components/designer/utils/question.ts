@@ -18,9 +18,11 @@ import {
   getQuestionTypeMeta,
   isAnswerable,
   isChoiceType,
+  isDynamicOption,
   isFixedMatrixType,
   SURVEY_CARRY_SOURCE_TYPES,
   SURVEY_DATE_TYPES,
+  SURVEY_DYNAMIC_OPTION_TYPES,
   SURVEY_FIXED_MATRIX_TYPES,
   SURVEY_GENERATED_TYPES,
   SURVEY_MATRIX_NUMBER_TYPES,
@@ -64,7 +66,7 @@ export function patchObject<T extends object>(target: T, patch: Partial<T>): T {
   return result
 }
 
-/** 改写题目中的全部文案，含选项、行列与子题 */
+/** 改写题目中的全部文案，含选项、行列与子题；动态选项的文案来自外部，不改写 */
 export function mapQuestionTexts(
   question: SurveyQuestion,
   mapper: (text: string) => string
@@ -87,7 +89,7 @@ export function mapQuestionTexts(
   return patchObject(question, {
     title: mapText(question.title),
     description: mapText(question.description),
-    options: mapList(question.options, mapOption),
+    options: isDynamicOption(question) ? question.options : mapList(question.options, mapOption),
     rows: mapList(question.rows, mapAxis),
     cols: mapList(question.cols, mapAxis),
     blanks: mapList(question.blanks, mapAxis),
@@ -175,10 +177,10 @@ export function getQuestionLabels(questions: SurveyQuestion[]): Map<string, stri
 /** 重新生成一组题目的全部 Key；只保留组内自闭合的逻辑 */
 export function remapQuestions(
   questions: SurveyQuestion[],
-  logicRules: SurveyLogicRule[] = []
+  logicRules?: SurveyLogicRule[] | null
 ): Pick<SurveySchema, 'logicRules' | 'questions'> {
   const keys = new Set(questions.map((question) => question.key))
-  const closed = logicRules.filter((rule) =>
+  const closed = (logicRules ?? []).filter((rule) =>
     getRuleQuestionKeys(rule).every((key) => keys.has(key))
   )
   return remapSchemaKeys({ questions, logicRules: closed, style: createDefaultStyle() })
@@ -264,6 +266,18 @@ function renewOptionKeys(options?: SurveyOption[]): SurveyOption[] | undefined {
   )
 }
 
+/** 转为静态选项：保留当前选项的文案，Key 重新生成；没有选项时使用题型的默认选项 */
+export function toStaticQuestion(question: SurveyQuestion): SurveyQuestion {
+  return patchObject(question, {
+    optionSource: undefined,
+    optionDictType: undefined,
+    optionHttp: undefined,
+    options: question.options?.length
+      ? renewOptionKeys(question.options)
+      : createQuestion(question.type).options
+  })
+}
+
 /** 清除题型不支持的选项设置 */
 function cleanOption(option: SurveyOption, type: string): SurveyOption {
   const hasImage =
@@ -294,9 +308,13 @@ export function convertQuestion(question: SurveyQuestion, type: string): SurveyQ
   if (sameShape) {
     result.key = question.key
   }
-  if (base.options && question.options?.length) {
+  const dynamic = isDynamicOption(question)
+  if (dynamic && SURVEY_DYNAMIC_OPTION_TYPES.includes(type)) {
+    Object.assign(result, pickOptionSource(question))
+  } else if (base.options && question.options?.length) {
     const options = mapList(question.options, (option) => cleanOption(option, type))
-    result.options = sameShape ? options : renewOptionKeys(options)
+    // 新题型不支持动态选项时转为静态选项，不能沿用外部的 Key
+    result.options = sameShape && !dynamic ? options : renewOptionKeys(options)
   }
   if (base.rows && question.rows?.length) {
     result.rows = question.rows
@@ -356,12 +374,32 @@ function mergeSyncedItems<T extends { key: string }>(
   return [...kept.slice(0, position), ...added, ...kept.slice(position)]
 }
 
-/** 选择「从源题同步」后的目标题：源题选项共用 Key，已有的同 Key 项不覆盖，其它项作为固定项保留 */
+/** 获取选项来源与当前选项 */
+function pickOptionSource(
+  question: SurveyQuestion
+): Pick<SurveyQuestion, 'optionDictType' | 'optionHttp' | 'options' | 'optionSource'> {
+  const { optionDictType, optionHttp, options, optionSource } = question
+  return {
+    optionSource,
+    optionDictType,
+    optionHttp,
+    options: options ?? []
+  }
+}
+
+/**
+ * 选择「从源题同步」后的目标题：源题选项共用 Key，已有的同 Key 项不覆盖，其它项作为固定项保留
+ *
+ * 任一方是动态选项时不能逐项合并，目标题改用与源题相同的选项来源
+ */
 export function syncFromSource(
   source: SurveyQuestion,
   target: SurveyQuestion,
   keepOthers: boolean
 ): SurveyQuestion {
+  if (isDynamicOption(source)) {
+    return patchObject(target, pickOptionSource(source))
+  }
   const sourceOptions = source.options ?? []
   if (isFixedMatrixType(target.type)) {
     const rows = sourceOptions.map(({ key, label }) => ({ key, label }))
@@ -372,6 +410,14 @@ export function syncFromSource(
   const options = sourceOptions.map(({ key, label, image }) =>
     image ? { key, label, image } : { key, label }
   )
+  if (isDynamicOption(target)) {
+    return patchObject(target, {
+      optionSource: undefined,
+      optionDictType: undefined,
+      optionHttp: undefined,
+      options
+    })
+  }
   return patchObject(target, {
     options: mergeSyncedItems<SurveyOption>(target.options ?? [], options, keepOthers)
   })

@@ -4,20 +4,22 @@ import type { SurveyQuestion } from '@/api/survey/types'
 import type { SurveyCheckItem } from '@/views/survey/components/schema'
 
 import { toPlainText } from '@/utils'
-import { SurveyQuestionTypeEnum } from '@/utils/constants'
+import { SurveyOptionSourceEnum, SurveyQuestionTypeEnum } from '@/utils/constants'
 import {
   createSchema,
   getQuestionTypeMeta,
   isAnswerable,
-  isChoiceType
+  isChoiceType,
+  isDynamicOption
 } from '@/views/survey/components/schema'
 import { SurveyQuestionView, vSurveyHtml } from '@/views/survey/components/widgets'
 
 import PlainInput from '../common/plain-input.vue'
 import { useDesigner } from '../composables/use-designer'
+import { useDictTypes } from '../composables/use-dict-types'
 import { useContentEditor, useRichText } from '../composables/use-rich-text'
 import QuestionOptions from '../settings/question-options.vue'
-import { isRequiredSupported, isRichText } from '../utils'
+import { isRequiredSupported, isRichText, patchObject } from '../utils'
 
 defineOptions({ name: 'SurveyDesignerCanvasQuestion' })
 
@@ -32,21 +34,54 @@ const props = defineProps<{
   pageText?: string // 分页符的页码提示
 }>()
 
+const MAX_PREVIEW_OPTIONS = 20 // 动态选项在画布中最多预览的个数，避免题目过长
 const WIDGET_SCHEMA = createSchema() // 题型组件只读取题目，固定的空问卷可以避免整份内容变化时重新渲染
 
 const { copyQuestion, editQuestion, removeQuestions, select, updateQuestion } = useDesigner()
 const openRichText = useRichText()
 const openContentEditor = useContentEditor()
+const { dictTypeNames, loadDictTypes } = useDictTypes()
 
 const titleRef = ref<InstanceType<typeof PlainInput>>()
 const answerable = computed(() => isAnswerable(props.question.type))
 const meta = computed(() => getQuestionTypeMeta(props.question.type))
+const dynamic = computed(() => isDynamicOption(props.question))
 const inlineOptions = computed(
   () =>
-    isChoiceType(props.question.type) ||
-    props.question.type === SurveyQuestionTypeEnum.PROPORTION ||
-    props.question.type === SurveyQuestionTypeEnum.SORT
+    !dynamic.value &&
+    (isChoiceType(props.question.type) ||
+      props.question.type === SurveyQuestionTypeEnum.PROPORTION ||
+      props.question.type === SurveyQuestionTypeEnum.SORT)
 )
+const optionSources = computed(() => {
+  const children = props.question.children ?? []
+  const sources = dynamic.value ? [getSourceText(props.question)] : []
+  return [
+    ...sources,
+    ...children
+      .filter(isDynamicOption)
+      .map((child) => `${toPlainText(child.title)} - ${getSourceText(child)}`)
+  ]
+}) // 动态选项的来源，含子表单的子题
+const previewQuestion = computed(() => {
+  const options = props.question.options ?? []
+  return dynamic.value && options.length > MAX_PREVIEW_OPTIONS
+    ? patchObject(props.question, { options: options.slice(0, MAX_PREVIEW_OPTIONS) })
+    : props.question
+})
+const dictTypes = computed(() =>
+  [props.question, ...(props.question.children ?? [])]
+    .filter((item) => item.optionSource === SurveyOptionSourceEnum.DICT)
+    .map((item) => item.optionDictType)
+)
+
+/** 获取动态选项的来源文案 */
+function getSourceText({ optionDictType, options, optionSource }: SurveyQuestion): string {
+  if (optionSource === SurveyOptionSourceEnum.DICT) {
+    return `系统字典：${dictTypeNames.value.get(optionDictType ?? '') ?? optionDictType}`
+  }
+  return `动态接口：${options?.length ?? 0} 项`
+}
 
 /** 选中题目 */
 function handleSelect() {
@@ -76,6 +111,9 @@ function handleRichTitle() {
     onConfirm: (html) => updateQuestion(key, { title: html })
   })
 }
+
+/** 绑定系统字典时，加载字典名称 */
+watch(dictTypes, (types) => types.forEach((type) => loadDictTypes(type)), { immediate: true })
 </script>
 
 <template>
@@ -120,6 +158,16 @@ function handleRichTitle() {
           ></div>
         </div>
       </div>
+      <!-- 选项来源 -->
+      <div v-if="optionSources.length > 0" class="mb-8px flex flex-wrap items-center gap-6px">
+        <ElTag v-for="(text, index) in optionSources" :key="index" size="small">{{ text }}</ElTag>
+        <span
+          v-if="previewQuestion !== question"
+          class="text-12px text-[var(--survey-text-secondary)]"
+        >
+          画布仅预览前 {{ MAX_PREVIEW_OPTIONS }} 项
+        </span>
+      </div>
       <!-- 作答区 -->
       <QuestionOptions
         v-if="selected && inlineOptions"
@@ -129,7 +177,7 @@ function handleRichTitle() {
       />
       <div v-else-if="answerable" class="pointer-events-none">
         <SurveyQuestionView
-          :question="question"
+          :question="previewQuestion"
           :schema="WIDGET_SCHEMA"
           :show-header="false"
           mode="preview"

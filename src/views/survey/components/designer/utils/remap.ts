@@ -16,6 +16,7 @@ import {
   createSurveyKey,
   getConditionValueKeys,
   getQuestionMap,
+  isDynamicOption,
   remapFormula,
   remapPiping
 } from '../../schema'
@@ -25,7 +26,7 @@ import {
  *
  * 题目 Key 与选项、行、列等子 Key 各用一份新旧对应；子 Key 相同的始终映射为相同的新 Key，
  * 选项关联依赖的「同源共用 Key」关系因此得以保留。题目之间、同一列表之内重复的 Key 视为错误数据，
- * 第一个沿用对应关系，其余各自生成新 Key
+ * 第一个沿用对应关系，其余各自生成新 Key。动态选项的 Key 是字典或接口的原值，连同对它的引用都保持不变
  *
  * @param schema 问卷内容，不会被修改
  * @param createKey Key 生成函数
@@ -80,7 +81,9 @@ export function remapSchemaKeys(
     })
   }
   const collectSubKeys = (question: SurveyQuestion) => {
-    collectOptions(question.options)
+    if (!isDynamicOption(question)) {
+      collectOptions(question.options)
+    }
     collectAxes(question.rows, 'r_')
     collectAxes(question.cols, 'c_')
     collectAxes(question.blanks, 'b_')
@@ -114,7 +117,9 @@ export function remapSchemaKeys(
     if (question.description) {
       question.description = remapText(question.description)
     }
-    remapOptions(question.options)
+    if (!isDynamicOption(question)) {
+      remapOptions(question.options)
+    }
     remapAxes(question.rows, 'r_')
     remapAxes(question.cols, 'c_')
     remapAxes(question.blanks, 'b_')
@@ -143,7 +148,9 @@ export function remapSchemaKeys(
   /** 条件值、期望答案是否为选项或列的 Key；文本、数字题的值即使与某个 Key 相同也不能改写 */
   const isKeyValued = (questionKey: string, colKey?: string) => {
     const question = questionMap.get(questionKey)
-    return !!question && getConditionValueKeys(question, colKey) !== null
+    return (
+      !!question && !isDynamicOption(question) && getConditionValueKeys(question, colKey) !== null
+    )
   }
   const mapValue = (value: unknown): unknown =>
     Array.isArray(value)

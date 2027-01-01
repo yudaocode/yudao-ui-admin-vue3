@@ -3,7 +3,7 @@ import type { SurveySlot } from '@/views/survey/components/schema'
 
 import { toPlainText } from '@/utils'
 import { SurveyOptionQuotaTypeEnum } from '@/utils/constants'
-import { isAnswerable, splitSlotItemKey } from '@/views/survey/components/schema'
+import { isAnswerable, isDynamicOption, splitSlotItemKey } from '@/views/survey/components/schema'
 
 /** 题目选项 */
 export interface SurveyQuestionOption {
@@ -25,6 +25,41 @@ export function getQuestionOptions(
       question
     }))
     .filter((item) => !filter || filter(item.question))
+}
+
+/**
+ * 补齐动态选项题的历史选项，用于展示答案；版本内容只含当前可用的选项，已停用的从历次版本合并后的题目中取
+ *
+ * @param question 答卷所属版本的题目
+ * @param merged 历次版本合并后的题目
+ */
+export function mergeHistoryOptions(
+  question: SurveyQuestion,
+  merged?: SurveyQuestion
+): SurveyQuestion {
+  if (!merged) {
+    return question
+  }
+  if (isDynamicOption(question)) {
+    const options = question.options ?? []
+    const keys = new Set(options.map((option) => option.key))
+    const historyOptions = (merged.options ?? []).filter((option) => !keys.has(option.key))
+    return historyOptions.length > 0
+      ? { ...question, options: [...options, ...historyOptions] }
+      : question
+  }
+  if (!question.children?.some(isDynamicOption)) {
+    return question
+  }
+  return {
+    ...question,
+    children: question.children.map((child) =>
+      mergeHistoryOptions(
+        child,
+        merged.children?.find((item) => item.key === child.key)
+      )
+    )
+  }
 }
 
 /** 查找名称，已从草稿移除时显示标识 */

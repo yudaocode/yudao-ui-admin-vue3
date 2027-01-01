@@ -11,10 +11,12 @@ const props = withDefaults(
   defineProps<{
     includeDisabled?: boolean // 停用的字典类型是否可选，用于查询
     placeholder?: string
+    showType?: boolean // 是否在名称后展示字典类型标识，可搜索时也按标识匹配
   }>(),
   {
     includeDisabled: false,
-    placeholder: '请选择字典类型'
+    placeholder: '请选择字典类型',
+    showType: false
   }
 )
 const modelValue = defineModel<string>() // 字典类型标识
@@ -46,7 +48,7 @@ defineExpose({ format })
     <ElOption
       v-for="item in options"
       :key="item.type"
-      :label="item.name"
+      :label="showType ? `${item.name}（${item.type}）` : item.name"
       :value="item.type"
       :disabled="item.disabled"
     />

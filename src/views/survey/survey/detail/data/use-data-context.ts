@@ -19,6 +19,7 @@ import { getSurveyVersion } from '@/api/survey/survey'
 import { getAreaTree } from '@/api/system/area'
 import { toPlainText } from '@/utils'
 import { parseSchema } from '@/views/survey/components/schema'
+import { mergeHistoryOptions } from '@/views/survey/utils'
 
 const SCHEMA_BATCH_SIZE = 6 // 同时加载的版本内容数
 
@@ -42,7 +43,7 @@ interface DataContext {
   preset: Ref<AnswerPreset | undefined> // 从其它视图带到答卷列表的筛选
   loadOverview: () => Promise<void> // 刷新概览
   loadSchemas: (versions: number[]) => Promise<void> // 加载版本内容，已加载的跳过
-  getSchema: (version: number) => SurveySchema | undefined // 获取已加载的版本内容
+  getSchema: (version: number) => SurveySchema | undefined // 获取已加载的版本内容，用于展示答卷
   getChannelName: (code: string | null) => string // 渠道名称，找不到时返回渠道码；匿名答卷没有渠道，返回空串
   areas: Ref<AreaNodeRespVO[]> // 地区树，调用 loadAreas 后可用
   loadAreas: () => Promise<void> // 加载地区树，已加载时跳过
@@ -89,6 +90,21 @@ export function useDataProvider(
       question ? { key, title: toPlainText(question.title), removed, question } : []
     )
   )
+
+  const displaySchemas = computed(() => {
+    const questionMap = new Map(questions.value.map((item) => [item.key, item.question]))
+    return new Map(
+      [...schemas].map(([version, schema]) => [
+        version,
+        {
+          ...schema,
+          questions: schema.questions.map((question) =>
+            mergeHistoryOptions(question, questionMap.get(question.key))
+          )
+        }
+      ])
+    )
+  }) // 版本号 → 补齐历史选项后的内容
 
   /** 刷新概览 */
   async function loadOverview() {
@@ -167,7 +183,7 @@ export function useDataProvider(
     preset,
     loadOverview,
     loadSchemas,
-    getSchema: (version) => schemas.get(version),
+    getSchema: (version) => displaySchemas.value.get(version),
     getChannelName: (code) =>
       overview.value?.channels.find((item) => item.code === code)?.name ?? code ?? '',
     areas,

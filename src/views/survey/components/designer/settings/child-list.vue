@@ -7,6 +7,7 @@ import VueDraggable from 'vuedraggable'
 import {
   createQuestion,
   getQuestionTypeMeta,
+  SURVEY_DYNAMIC_OPTION_TYPES,
   SURVEY_MAX_SUBFORM_CHILDREN,
   SURVEY_SUBFORM_CHILD_TYPES
 } from '@/views/survey/components/schema'
@@ -14,8 +15,8 @@ import {
 import PlainInput from '../common/plain-input.vue'
 import { useDesigner } from '../composables/use-designer'
 import { convertQuestion, mapList, patchObject } from '../utils'
+import OptionSource from './option-source.vue'
 import PropFields from './prop-fields.vue'
-import QuestionOptions from './question-options.vue'
 
 defineOptions({ name: 'SurveyDesignerChildList' })
 
@@ -137,11 +138,11 @@ function handleRemove(key: string) {
                 "
               />
             </ElFormItem>
-            <ElFormItem v-if="element.options" label="选项">
-              <QuestionOptions
+            <ElFormItem v-if="SURVEY_DYNAMIC_OPTION_TYPES.includes(element.type)" label="选项">
+              <OptionSource
                 :question="element"
                 :owner-key="question.key"
-                @change="(child, input) => handleReplace(element.key, child, input)"
+                :apply="(child, input) => handleReplace(element.key, child, input)"
               />
             </ElFormItem>
             <PropFields

@@ -15,6 +15,7 @@ import {
   SURVEY_CARRY_OPTION_TARGET_TYPES,
   SURVEY_CARRY_ROW_TARGET_TYPES,
   SURVEY_CARRY_SOURCE_TYPES,
+  SURVEY_DYNAMIC_OPTION_TYPES,
   SURVEY_MEMBER_TYPES,
   SURVEY_SCORE_CONFIG_TYPES
 } from '@/views/survey/components/schema'
@@ -39,6 +40,7 @@ import CascaderOptions from './cascader-options.vue'
 import ChildList from './child-list.vue'
 import FormulaEditor from './formula-editor.vue'
 import LogicRuleDialog from './logic-rule-dialog.vue'
+import OptionSource from './option-source.vue'
 import PropFields from './prop-fields.vue'
 import QuestionOptions from './question-options.vue'
 import ScoreConfigDialog from './score-config-dialog.vue'
@@ -268,6 +270,9 @@ watch(hasAddress, (value) => value && loadAreas(), { immediate: true })
       </ElFormItem>
       <ElFormItem v-if="question.type === SurveyQuestionTypeEnum.CASCADER" label="选项">
         <CascaderOptions :question="question" @change="editQuestion" />
+      </ElFormItem>
+      <ElFormItem v-else-if="SURVEY_DYNAMIC_OPTION_TYPES.includes(question.type)" label="选项">
+        <OptionSource :question="question" :apply="editQuestion" />
       </ElFormItem>
       <ElFormItem
         v-else-if="hasOptions"

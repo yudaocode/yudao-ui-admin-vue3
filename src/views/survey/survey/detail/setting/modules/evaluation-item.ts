@@ -4,6 +4,7 @@ import { toPlainText } from '@/utils'
 import { SurveyEvaluationModeEnum, SurveyQuestionTypeEnum } from '@/utils/constants'
 import {
   isChoiceType,
+  isDynamicOption,
   SURVEY_MATRIX_CHOICE_TYPES,
   SURVEY_MATRIX_NUMBER_TYPES,
   SURVEY_NUMBER_TYPES
@@ -32,9 +33,12 @@ export const EVALUATION_MODES: { label: string; tip: string; value: string }[] =
   }
 ]
 
-/** 获取题目支持的计分方式，不支持计分时返回空数组 */
+/** 获取题目支持的计分方式，不支持计分时返回空数组；动态选项随时变化，不能逐项配分 */
 export function getEvaluationModes(question: SurveyQuestion): string[] {
   const { type } = question
+  if (isDynamicOption(question)) {
+    return []
+  }
   if (isChoiceType(type)) {
     return [SurveyEvaluationModeEnum.OPTION_SUM, SurveyEvaluationModeEnum.ALL_CORRECT]
   }

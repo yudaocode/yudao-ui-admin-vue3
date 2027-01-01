@@ -21,6 +21,7 @@ import {
   createSchema,
   createSurveyKey,
   getQuestionMap,
+  isDynamicOption,
   isFixedMatrixType
 } from '@/views/survey/components/schema'
 
@@ -31,6 +32,7 @@ import {
   cloneQuestion,
   convertQuestion,
   countQuestions,
+  getBrokenCarries,
   getDetachedCarries,
   getMoveConflicts,
   getQuestionLabels,
@@ -39,6 +41,7 @@ import {
   getSubKeyReferences,
   getSubKeys,
   isPageMovable,
+  isSameOptionSource,
   mapList,
   mergeDetachedReferences,
   patchObject,
@@ -354,7 +357,7 @@ export function useDesignerState(
    */
   function insertQuestions(
     items: SurveyQuestion[],
-    rules: SurveyLogicRule[] = [],
+    rules?: SurveyLogicRule[] | null,
     index = questions.value.length
   ) {
     const content = remapQuestions(items, rules)
@@ -446,15 +449,22 @@ export function useDesignerState(
     if (!question) {
       return false
     }
-    if (!validateCount(mapList(questions.value, (item) => (item.key === next.key ? next : item)))) {
+    const nextQuestions = mapList(questions.value, (item) => (item.key === next.key ? next : item))
+    if (!validateCount(nextQuestions)) {
       return false
     }
     const nextKeys = new Set(getSubKeys(next))
     const removedKeys = getSubKeys(question).filter((key) => !nextKeys.has(key))
-    const references = getSubKeyReferences(schema.value, next.key, removedKeys)
+    const brokenCarries = isSameOptionSource(question, next)
+      ? []
+      : getBrokenCarries({ ...schema.value, questions: nextQuestions }, next.key)
+    const references = [
+      ...getSubKeyReferences(schema.value, next.key, removedKeys),
+      ...brokenCarries
+    ]
     const cleared = clearReferences(schema.value, references, removedKeys)
     return commitChange(
-      '删除',
+      isDynamicOption(question) || isDynamicOption(next) ? '更新选项' : '删除',
       {
         ...cleared,
         questions: mapList(cleared.questions, (item) => (item.key === next.key ? next : item))
@@ -609,14 +619,17 @@ export function useDesignerState(
     if (!current) {
       rules.push(rule)
     }
-    const nextSchema: SurveySchema = {
+    const linkedSchema: SurveySchema = {
       ...cleared,
       questions: mapList(cleared.questions, (item) => (item.key === targetKey ? next : item)),
       logicRules: rules
     }
+    // 目标题的选项来源改变后，与其它题目的选项关联可能失效
+    const brokenCarries = getBrokenCarries(linkedSchema, targetKey)
+    const nextSchema = clearReferences(linkedSchema, brokenCarries)
     // 目标题原有的项是否保留，用户已在弹窗中选择
     const detached = getDetachedCarries(schema.value, nextSchema, targetKey)
-    return commitChange('同步选项', nextSchema, references, detached)
+    return commitChange('同步选项', nextSchema, [...references, ...brokenCarries], detached)
   }
 
   // ========== 问卷检查 ==========

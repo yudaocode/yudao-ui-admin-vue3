@@ -17,6 +17,7 @@ import {
   getNestedKeys,
   getQuestionMap,
   getQuestionOrderMap,
+  isDynamicOption,
   isFlowAction,
   parseFormulaReferences,
   parsePipingReferences,
@@ -378,7 +379,7 @@ function remapOptionKeys(
     })
   const mapOptions = (item: SurveyQuestion): SurveyQuestion =>
     patchObject(item, {
-      options: mapList(item.options, mapOption),
+      options: isDynamicOption(item) ? item.options : mapList(item.options, mapOption),
       rows: mapList(item.rows, (row) => patchObject(row, { key: mapKey(row.key) })),
       cols: mapList(item.cols, (col) =>
         patchObject(col, { options: mapList(col.options, mapOption) })
@@ -434,12 +435,12 @@ function remapOptionKeys(
   return result
 }
 
-/** 获取题目、矩阵列与子题的全部选项 Key */
+/** 获取题目、矩阵列与子题的全部选项 Key；动态选项的 Key 是外部的原值，可以重复，不计入 */
 function getOptionKeys(question: SurveyQuestion): string[] {
   return [
-    ...getNestedKeys(question.options),
+    ...(isDynamicOption(question) ? [] : getNestedKeys(question.options)),
     ...(question.cols ?? []).flatMap((col) => getNestedKeys(col.options)),
-    ...(question.children ?? []).flatMap((child) => getNestedKeys(child.options))
+    ...(question.children ?? []).flatMap(getOptionKeys)
   ]
 }
 
@@ -498,7 +499,7 @@ export function separateOptionKeys(schema: SurveySchema): SurveySchema {
   let result = schema
   for (const question of schema.questions) {
     const keyMap = keyMaps.get(findGroup(question.key))
-    if (keyMap) {
+    if (keyMap && !isDynamicOption(question)) {
       result = remapOptionKeys(result, question, keyMap)
     }
   }

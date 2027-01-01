@@ -114,6 +114,19 @@ export const SurveyQuestionTypeEnum = {
   PAGE_BREAK: 'page_break' // 分页符
 } as const
 
+/** 问卷选择题的选项来源 */
+export const SurveyOptionSourceEnum = {
+  STATIC: 'static', // 静态选项
+  DICT: 'dict', // 系统字典
+  HTTP: 'http' // 外部接口
+} as const
+
+export const SurveyOptionSourceOptions = [
+  { label: '静态选项', value: SurveyOptionSourceEnum.STATIC },
+  { label: '系统字典', value: SurveyOptionSourceEnum.DICT },
+  { label: '外部接口', value: SurveyOptionSourceEnum.HTTP }
+] // 问卷选择题的选项来源选项
+
 /** 问卷随机编号的生成规则 */
 export const SurveyRandomNumberRuleEnum = {
   DATE_RANDOM: 'date_random', // 日期 + 随机数字

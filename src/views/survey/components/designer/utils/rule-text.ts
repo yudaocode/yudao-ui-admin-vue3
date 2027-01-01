@@ -25,6 +25,7 @@ import {
   getCellType,
   getConditionValueKeys,
   isChoiceType,
+  isDynamicOption,
   isFixedMatrixType,
   SURVEY_DATE_TYPES,
   SURVEY_MATRIX_CHOICE_TYPES,
@@ -205,7 +206,9 @@ function describeCondition(
   const keyed = isKeyCondition(question, colKey)
   const texts = asKeys(values).map((item) => {
     if (keyed) {
-      return `「${findOptionLabel(options, item) ?? '已删除的选项'}」`
+      // 动态选项可能只是暂时停用，展示原值便于核对
+      const missing = isDynamicOption(question) ? `${item}（当前不可用）` : '已删除的选项'
+      return `「${findOptionLabel(options, item) ?? missing}」`
     }
     return `「${(question.type === SurveyQuestionTypeEnum.ADDRESS && areaNames?.get(item)) || item}」`
   })

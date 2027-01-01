@@ -13,7 +13,7 @@ import {
   getPortalAnswerDeptSimpleList,
   getPortalAnswerUserSimpleList
 } from '@/api/survey/portal/answer'
-import { getSurveySetting } from '@/api/survey/survey'
+import { getSurveySetting, getSurveyVersion } from '@/api/survey/survey'
 import { getSurveyOptionQuotaList } from '@/api/survey/survey/option-quota'
 import { getAreaTree } from '@/api/system/area'
 import { SurveyPaginationModeEnum, SurveyShareQueryFieldPermissionEnum } from '@/utils/constants'
@@ -28,7 +28,7 @@ const emit = defineEmits<{
 }>()
 
 const message = useMessage()
-const { getSchema, loadSchemas, survey, surveyId } = useDataContext()
+const { survey, surveyId } = useDataContext()
 
 const drawerVisible = ref(false)
 const title = computed(() => `${formData.value.id ? '编辑' : '新增'}答卷`)
@@ -89,16 +89,19 @@ async function open(id?: number) {
   }
 }
 
-/** 加载当前线上版本与投放渠道 */
+/** 加载当前线上版本与投放渠道；动态选项随时变化，每次重新查询版本内容 */
 async function loadLatest(key: number) {
   const version = survey.value.version!
-  const [setting] = await Promise.all([getSurveySetting(surveyId.value), loadSchemas([version])])
+  const [setting, data] = await Promise.all([
+    getSurveySetting(surveyId.value),
+    getSurveyVersion(surveyId.value, version)
+  ])
   if (key !== openKey) {
     return
   }
   channels.value = setting.channels
   formData.value.version = version
-  setSchema(getSchema(version))
+  setSchema(data ? parseSchema(data.content) : undefined)
 }
 
 /** 加载答卷 */

@@ -4,6 +4,7 @@ import { parseNumber, roundNumber } from '@/utils'
 import {
   SurveyCellTypeEnum,
   SurveyLogicOperatorEnum,
+  SurveyOptionSourceEnum,
   SurveyQuestionTypeEnum,
   SurveyRandomNumberRuleEnum
 } from '@/utils/constants'
@@ -171,6 +172,13 @@ export const SURVEY_CARRY_OPTION_TARGET_TYPES: string[] = [
 ] // show_options 作用于选项时允许的目标题
 
 export const SURVEY_SHUFFLE_OPTION_TYPES = SURVEY_CARRY_OPTION_TARGET_TYPES // 允许选项随机排序的题型，不含判断与级联
+
+export const SURVEY_DYNAMIC_OPTION_TYPES: string[] = [
+  SurveyQuestionTypeEnum.RADIO,
+  SurveyQuestionTypeEnum.CHECKBOX,
+  SurveyQuestionTypeEnum.SELECT_RADIO,
+  SurveyQuestionTypeEnum.SELECT_CHECKBOX
+] // 选项可以来自系统字典或外部接口的题型，子表单的子题同样适用
 
 export const SURVEY_FIXED_MATRIX_TYPES: string[] = [
   ...SURVEY_MATRIX_CHOICE_TYPES,
@@ -761,6 +769,15 @@ export function isChoiceType(type: string): boolean {
 /** 是否为数值题，含公式 */
 export function isNumberType(type: string): boolean {
   return type === SurveyQuestionTypeEnum.FORMULA || SURVEY_NUMBER_TYPES.includes(type)
+}
+
+/** 选项是否来自系统字典或外部接口；此时选项 Key 是外部的原值，不能改写，也不能手工增删选项 */
+export function isDynamicOption(question: SurveyQuestion): boolean {
+  const { optionSource, type } = question
+  return (
+    SURVEY_DYNAMIC_OPTION_TYPES.includes(type) &&
+    (optionSource === SurveyOptionSourceEnum.DICT || optionSource === SurveyOptionSourceEnum.HTTP)
+  )
 }
 
 /** 手机号题是否需要短信验证码校验；只支持顶层题目，子表单的子题不生效 */

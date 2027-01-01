@@ -1,6 +1,6 @@
 <!-- 逻辑规则编辑：显示、跳转、提前结束、甄别淘汰与选项关联 -->
 <script lang="ts" setup>
-import type { SurveyLogicCondition, SurveyLogicRule } from '@/api/survey/types'
+import type { SurveyLogicCondition, SurveyLogicRule, SurveyQuestion } from '@/api/survey/types'
 
 import { cloneDeep } from '@/utils'
 import {
@@ -13,11 +13,13 @@ import {
   createSurveyKey,
   getQuestionOrderMap,
   getQuestionTypeMeta,
+  isDynamicOption,
   isEmptyValue,
   isFixedMatrixType,
   SURVEY_CARRY_OPTION_TARGET_TYPES,
   SURVEY_CARRY_ROW_TARGET_TYPES,
-  SURVEY_CARRY_SOURCE_TYPES
+  SURVEY_CARRY_SOURCE_TYPES,
+  SURVEY_DYNAMIC_OPTION_TYPES
 } from '@/views/survey/components/schema'
 
 import { useDesigner } from '../composables/use-designer'
@@ -95,6 +97,28 @@ const targetName = computed(() => {
   const target = questionMap.value.get(targetKey.value ?? '')
   return target && isFixedMatrixType(target.type) ? '矩阵行' : '选项'
 })
+
+const dynamicCarry = computed(() =>
+  [sourceKey.value, targetKey.value].some((key) => {
+    const question = questionMap.value.get(key ?? '')
+    return !!question && isDynamicOption(question)
+  })
+) // 源题或目标题是动态选项，此时目标题整体改用源题的选项
+const carryTip = computed(() =>
+  dynamicCarry.value
+    ? '源题或目标题使用系统字典或外部接口的选项，确定后目标题改用与源题相同的选项，原有选项不保留。'
+    : `确定后把源题的选项同步为目标题的${targetName.value}，已同步的项保留目标题中的文案与设置。之后修改源题选项时，需要重新同步。`
+)
+
+/** 两题能否关联选项；源题是动态选项时，目标题必须支持相同的选项来源 */
+function isCarrySupported(source?: SurveyQuestion, target?: SurveyQuestion): boolean {
+  return (
+    !source ||
+    !target ||
+    !isDynamicOption(source) ||
+    SURVEY_DYNAMIC_OPTION_TYPES.includes(target.type)
+  )
+}
 
 /** 获取题目位置，不存在时为 -1 */
 function getIndex(key?: string): number {
@@ -181,7 +205,8 @@ function isRangeOrdered({ op, value }: SurveyLogicCondition): boolean {
 
 /** 校验规则；只允许向后显示、跳转，避免自引用与环路，其余问题由保存后的问卷检查提示 */
 function validateRule(rule: SurveyLogicRule): string[] {
-  const { conditions = [], targets: targetKeys = [] } = rule
+  const conditions = rule.conditions ?? []
+  const targetKeys = rule.targets ?? []
   const messages: string[] = []
   // 1. 条件
   if (conditions.some(({ questionKey }) => getIndex(questionKey) < 0)) {
@@ -225,6 +250,15 @@ async function submitCarry() {
   }
   if (sourceIndex >= targetIndex) {
     errors.value = ['源题必须在目标题之前']
+    return
+  }
+  if (
+    !isCarrySupported(
+      questionMap.value.get(sourceKey.value),
+      questionMap.value.get(targetKey.value)
+    )
+  ) {
+    errors.value = ['源题使用系统字典或外部接口的选项，目标题只能是单选、多选或下拉题']
     return
   }
   const synced = await syncOptions(
@@ -305,7 +339,11 @@ defineExpose({ open })
               :key="item.key"
               :label="labels.get(item.key)"
               :value="item.key"
-              :disabled="!!targetKey && getIndex(item.key) >= getIndex(targetKey)"
+              :disabled="
+                !!targetKey &&
+                (getIndex(item.key) >= getIndex(targetKey) ||
+                  !isCarrySupported(item, questionMap.get(targetKey)))
+              "
             />
           </ElSelect>
         </ElFormItem>
@@ -322,7 +360,11 @@ defineExpose({ open })
               :key="item.key"
               :label="labels.get(item.key)"
               :value="item.key"
-              :disabled="!!sourceKey && getIndex(item.key) <= getIndex(sourceKey)"
+              :disabled="
+                !!sourceKey &&
+                (getIndex(item.key) <= getIndex(sourceKey) ||
+                  !isCarrySupported(questionMap.get(sourceKey), item))
+              "
             />
           </ElSelect>
         </ElFormItem>
@@ -333,18 +375,14 @@ defineExpose({ open })
             </ElRadio>
           </ElRadioGroup>
         </ElFormItem>
-        <ElFormItem :label="`原有${targetName}`">
+        <ElFormItem v-if="!dynamicCarry" :label="`原有${targetName}`">
           <ElRadioGroup v-model="keepOthers">
             <ElRadio v-for="item in KEEP_OPTIONS" :key="item.label" :value="item.value">
               {{ item.label }}
             </ElRadio>
           </ElRadioGroup>
         </ElFormItem>
-        <ElAlert
-          :title="`确定后把源题的选项同步为目标题的${targetName}，已同步的项保留目标题中的文案与设置。之后修改源题选项时，需要重新同步。`"
-          type="info"
-          :closable="false"
-        />
+        <ElAlert :title="carryTip" type="info" :closable="false" />
       </template>
 
       <!-- 条件 -->

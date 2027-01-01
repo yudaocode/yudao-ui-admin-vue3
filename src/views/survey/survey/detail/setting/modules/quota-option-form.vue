@@ -9,7 +9,11 @@ import {
 } from '@/api/survey/survey/option-quota'
 import { toPlainText } from '@/utils'
 import { SurveyQuestionTypeEnum, SurveyQuotaFullStrategyEnum } from '@/utils/constants'
-import { buildSlotItemKey, getQuestionTypeMeta } from '@/views/survey/components/schema'
+import {
+  buildSlotItemKey,
+  getQuestionTypeMeta,
+  isDynamicOption
+} from '@/views/survey/components/schema'
 
 import { useSettingContext } from '../../use-setting-context'
 
@@ -32,7 +36,8 @@ const quotaQuestions = computed(() =>
   questions.value.filter(
     ({ question }) =>
       question.type !== SurveyQuestionTypeEnum.BOOKING &&
-      getQuestionTypeMeta(question.type)?.quotable
+      getQuestionTypeMeta(question.type)?.quotable &&
+      !isDynamicOption(question)
   )
 )
 const question = computed(
@@ -140,7 +145,7 @@ defineExpose({ open })
           v-model="questionKey"
           filterable
           placeholder="请选择题目"
-          no-data-text="问卷中没有支持名额的选择题或矩阵题"
+          no-data-text="问卷中没有支持名额的选择题或矩阵题，使用系统字典或外部接口选项的题目不支持"
           class="!w-full"
           @change="handleQuestionChange"
         >
