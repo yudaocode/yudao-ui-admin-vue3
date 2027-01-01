@@ -88,6 +88,8 @@ const checkResult = computed(() => {
 }) // 检查状态与结果，错误优先于提醒
 const statusText = computed(() => {
   switch (props.status) {
+    case 'conflict':
+      return '草稿有冲突，已暂停自动保存'
     case 'dirty':
       return '有未保存的修改'
     case 'failed':
@@ -175,7 +177,7 @@ const statusText = computed(() => {
       <span
         v-else
         :class="
-          status === 'invalid'
+          status === 'invalid' || status === 'conflict'
             ? 'text-[var(--el-color-warning)]'
             : 'text-[var(--el-text-color-secondary)]'
         "

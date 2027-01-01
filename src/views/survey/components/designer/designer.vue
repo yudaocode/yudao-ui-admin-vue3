@@ -33,6 +33,7 @@ const props = defineProps<{
   anonymous?: boolean // 是否匿名问卷，决定部分题型属性能否开启
 }>()
 const emit = defineEmits<{
+  reloaded: [] // 冲突后已载入最新草稿
   saved: [title: string]
 }>()
 
@@ -71,8 +72,13 @@ provide(RICH_TEXT_KEY, (request) => richTextRef.value?.open(request))
 
 const { dirty, history, labels, logicRules, panel, questionMap, selectedKey, selectedQuestion } =
   designer
-const draft = useDraft(props.surveyId, designer, (title) => emit('saved', title))
-const { loadFailed, loading, savedTime, status, titleError } = draft
+const draft = useDraft(
+  props.surveyId,
+  designer,
+  (title) => emit('saved', title),
+  () => emit('reloaded')
+)
+const { conflicted, loadFailed, loading, savedTime, status, titleError } = draft
 
 const sidebar = ref<'group' | 'outline' | 'palette'>('palette')
 const mobile = ref(false)
@@ -106,6 +112,18 @@ async function handleSave() {
   }
 }
 
+/** 冲突后重新加载最新草稿 */
+async function handleReload() {
+  if (dirty.value) {
+    try {
+      await message.confirm('重新加载会放弃当前未保存的修改，确定继续吗？')
+    } catch {
+      return
+    }
+  }
+  await draft.reload()
+}
+
 /** 存为模板、主题或题组；服务端从草稿复制，因此先保存 */
 async function handleSaveTemplate(type: number) {
   if (savingTemplate.value) {
@@ -115,8 +133,8 @@ async function handleSaveTemplate(type: number) {
   try {
     await handleSave()
     if (dirty.value) {
-      // 标题不合法时，保存已经提示过原因
-      if (!titleError.value) {
+      // 标题不合法或草稿冲突时，保存已经提示过原因
+      if (!titleError.value && !conflicted.value) {
         message.warning('当前修改还没有保存，保存后才能存为模板')
       }
       return
@@ -149,6 +167,16 @@ function isDirty(): boolean {
   return dirty.value
 }
 
+/** 草稿是否有冲突 */
+function isConflicted(): boolean {
+  return conflicted.value
+}
+
+/** 获取编辑内容所基于的草稿修订号，草稿未加载时为空 */
+function getDraftRevision(): number | undefined {
+  return draft.draftRevision.value
+}
+
 /** 定位题目、逻辑规则或问卷标题 */
 function locate(target: LocateTarget) {
   if (loading.value) {
@@ -168,11 +196,14 @@ function locate(target: LocateTarget) {
 /** 初始化 */
 onMounted(handleLoad)
 
-/** 供父组件保存、放弃修改、判断未保存状态、定位、重新检查与转交快捷键 */
+/** 供父组件保存、放弃修改、判断未保存状态、处理草稿冲突、定位、重新检查与转交快捷键 */
 defineExpose({
   save,
   discard: draft.discard,
   isDirty,
+  isConflicted,
+  handleConflict: draft.handleConflict,
+  getDraftRevision,
   locate,
   check: designer.check,
   handleShortcut
@@ -196,6 +227,13 @@ defineExpose({
         @ai="aiRef?.open()"
         @save-template="handleSaveTemplate"
       />
+      <!-- 草稿冲突 -->
+      <ElAlert v-if="conflicted" type="warning" show-icon :closable="false" class="flex-none">
+        <template #title>
+          问卷草稿已被其他协作者或窗口修改，已暂停自动保存。请先复制需要保留的改动，再重新加载。
+          <ElButton link type="primary" @click="handleReload">重新加载最新草稿</ElButton>
+        </template>
+      </ElAlert>
       <div class="min-h-0 flex flex-1">
         <!-- 题型、大纲与题组 -->
         <aside

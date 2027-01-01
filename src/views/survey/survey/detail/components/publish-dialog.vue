@@ -3,10 +3,13 @@
 import type { SurveyPublishCheckRespVO, SurveyRespVO } from '@/api/survey/survey'
 
 import { getSurvey, publishCheckSurvey, publishSurvey } from '@/api/survey/survey'
+import { SilentRequestError } from '@/config/axios/service'
 import { SurveyCheckTargetEnum, SurveyStatusEnum } from '@/utils/constants'
+import { isDraftConflict } from '@/views/survey/utils'
 
 defineOptions({ name: 'SurveyPublishDialog' })
 const emit = defineEmits<{
+  conflict: [] // 草稿已被他人修改
   locate: [id: number, query: Record<string, string>, item: SurveyPublishCheckRespVO]
   success: [id: number]
 }>()
@@ -17,6 +20,7 @@ const dialogVisible = ref(false)
 const loading = ref(false)
 const failed = ref(false)
 const surveyId = ref<number>()
+const draftRevision = ref<number>() // 设计器中的草稿修订号，没有打开设计器时为空
 const survey = ref<SurveyRespVO>()
 const items = ref<SurveyPublishCheckRespVO[]>() // 需要先修改的问题，体检完成前为空
 const title = computed(() => (survey.value?.version ? '发布新版本' : '发布问卷'))
@@ -90,8 +94,9 @@ async function handleCheck() {
 }
 
 /** 打开弹窗 */
-async function open(id: number) {
+async function open(id: number, revision?: number) {
   surveyId.value = id
+  draftRevision.value = revision
   survey.value = undefined
   dialogVisible.value = true
   await handleCheck()
@@ -113,10 +118,11 @@ async function handlePublish() {
     return
   }
   const { id, status } = survey.value
+  const revision = draftRevision.value ?? survey.value.draftRevision ?? undefined
   loading.value = true
   try {
     // 提交请求
-    const version = await publishSurvey(id)
+    const version = await publishSurvey(id, revision)
     message.success(
       status === SurveyStatusEnum.PAUSED
         ? `已发布 V${version}，问卷仍为暂停状态`
@@ -126,8 +132,19 @@ async function handlePublish() {
       dialogVisible.value = false
     }
     emit('success', id)
-  } catch {
-    // 草稿或设置可能已被他人修改，按最新内容重新体检
+  } catch (error) {
+    if (isDraftConflict(error)) {
+      // 已打开其它问卷时，不再处理
+      if (surveyId.value === id) {
+        dialogVisible.value = false
+        emit('conflict')
+      }
+      return
+    }
+    if (error instanceof SilentRequestError) {
+      message.notifyError(error.message)
+    }
+    // 设置可能已被他人修改，按最新内容重新体检
     if (surveyId.value === id) {
       await handleCheck()
     }

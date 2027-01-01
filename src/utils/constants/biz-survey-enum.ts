@@ -350,6 +350,11 @@ export const SurveyShareQueryFieldPermissionEnum = {
   WRITE: 2 // 可修改
 } as const
 
+/** 问卷管理端需要单独处理的错误码 */
+export const SurveyErrorCodeEnum = {
+  DRAFT_CONFLICT: 1061002019 // 草稿已被他人修改
+} as const
+
 /** 问卷分享页需要单独处理的错误码 */
 export const SurveyShareErrorCodeEnum = {
   QUOTA_FULL: 1061006004, // 名额已满

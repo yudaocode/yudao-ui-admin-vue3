@@ -155,21 +155,29 @@ function isPanelDirty() {
 
 /** 离开当前内容：设计自动保存，未能保存的修改需要确认放弃 */
 async function confirmLeave(): Promise<boolean> {
-  let designSaved = true
-  try {
-    designSaved = await handleSaveDesign()
-  } catch {
-    // 编辑权限被取消后已切换为只读，修改保留在本地备份中，可以直接离开
-    designSaved = !editable.value
+  let designSaved = !designerDirty.value
+  let designTip = '问卷设计保存失败，离开会丢失修改，确定离开吗？'
+  if (designerRef.value?.isConflicted()) {
+    // 冲突期间不能保存，直接确认是否放弃修改
+    designTip = '问卷草稿有冲突，离开会丢失未保存的修改，确定离开吗？'
+  } else {
+    try {
+      designSaved = await handleSaveDesign()
+    } catch {
+      // 保存时发现冲突，用户选择留在当前页
+      if (designerRef.value?.isConflicted()) {
+        return false
+      }
+      // 编辑权限被取消后已切换为只读，修改保留在本地备份中，可以直接离开；冲突后已载入最新草稿时同样没有未保存的修改
+      designSaved = !editable.value || !designerDirty.value
+    }
   }
   if (designSaved && !isPanelDirty()) {
     return true
   }
   try {
     await message.confirm(
-      designSaved
-        ? '当前设置还没有保存，离开会丢失修改，确定离开吗？'
-        : '问卷设计保存失败，离开会丢失修改，确定离开吗？'
+      designSaved ? '当前设置还没有保存，离开会丢失修改，确定离开吗？' : designTip
     )
   } catch {
     return false
@@ -231,11 +239,24 @@ function validatePanelSaved(): boolean {
   return true
 }
 
+/** 校验草稿没有冲突；有冲突时提示处理，避免按过期的内容发布或恢复版本 */
+async function validateNoConflict(): Promise<boolean> {
+  if (!designerRef.value?.isConflicted()) {
+    return true
+  }
+  await designerRef.value.handleConflict()
+  return false
+}
+
 /** 打开版本历史，先保存设计，避免恢复版本时丢失修改 */
 async function handleVersion() {
-  if (validatePanelSaved() && surveyId.value && (await handleSaveDesign())) {
-    versionRef.value?.open(surveyId.value)
+  if (!validatePanelSaved() || !surveyId.value || !(await validateNoConflict())) {
+    return
   }
+  if (!(await handleSaveDesign())) {
+    return
+  }
+  versionRef.value?.open(surveyId.value, designerRef.value?.getDraftRevision())
 }
 
 /** 体检与发布，先保存设计 */
@@ -243,10 +264,28 @@ async function handlePublish() {
   if (!canPublish.value || !validatePanelSaved() || !surveyId.value) {
     return
   }
-  if (!(await handleSaveDesign())) {
+  if (!(await validateNoConflict()) || !(await handleSaveDesign())) {
     return
   }
-  publishRef.value?.open(surveyId.value)
+  publishRef.value?.open(surveyId.value, designerRef.value?.getDraftRevision())
+}
+
+/** 发布或恢复版本时发现草稿冲突；没有编辑权限时不打开设计器，只刷新问卷 */
+async function handleDraftConflict() {
+  if (designerRef.value) {
+    await designerRef.value.handleConflict()
+    return
+  }
+  message.warning('问卷草稿已被他人修改，请查看最新内容后重试')
+  await loadSurvey()
+}
+
+/** 冲突后已载入最新草稿，同步刷新问卷与面板 */
+async function handleDesignReloaded() {
+  if (!isPanelDirty()) {
+    panelKey.value++
+  }
+  await loadSurvey()
 }
 
 /** 暂停或继续收集 */
@@ -500,6 +539,7 @@ useEventListener(window, 'beforeunload', handleBeforeUnload)
           :key="`${surveyId}-${designerKey}`"
           :survey-id="surveyId"
           :anonymous="!!survey.anonymous"
+          @reloaded="handleDesignReloaded"
           @saved="handleDesignSaved"
         />
         <SurveyDesignReadonly
@@ -550,8 +590,17 @@ useEventListener(window, 'beforeunload', handleBeforeUnload)
     <!-- 预览弹窗 -->
     <SurveyPreviewDialog ref="previewRef" />
     <!-- 发布弹窗 -->
-    <SurveyPublishDialog ref="publishRef" @success="loadSurvey" @locate="handleLocate" />
+    <SurveyPublishDialog
+      ref="publishRef"
+      @conflict="handleDraftConflict"
+      @success="loadSurvey"
+      @locate="handleLocate"
+    />
     <!-- 版本抽屉 -->
-    <SurveyVersionDrawer ref="versionRef" @restored="handleRestored" />
+    <SurveyVersionDrawer
+      ref="versionRef"
+      @conflict="handleDraftConflict"
+      @restored="handleRestored"
+    />
   </div>
 </template>

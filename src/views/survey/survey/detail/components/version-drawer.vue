@@ -8,15 +8,19 @@ import {
   getSurveyVersionList,
   restoreSurveyVersionDraft
 } from '@/api/survey/survey'
+import { SilentRequestError } from '@/config/axios/service'
 import { formatDateTime } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
 import { parseSchema } from '@/views/survey/components/schema'
-import { canWriteSurvey } from '@/views/survey/utils'
+import { canWriteSurvey, isDraftConflict } from '@/views/survey/utils'
 
 import SurveyPreviewDialog from './preview-dialog.vue'
 
 defineOptions({ name: 'SurveyVersionDrawer' })
-const emit = defineEmits<{ restored: [] }>()
+const emit = defineEmits<{
+  conflict: [] // 草稿已被他人修改
+  restored: []
+}>()
 
 const message = useMessage()
 
@@ -24,6 +28,7 @@ const drawerVisible = ref(false)
 const loading = ref(false)
 const failed = ref(false)
 const surveyId = ref<number>()
+const draftRevision = ref<number>() // 设计器中的草稿修订号，没有打开设计器时为空
 const survey = ref<SurveyRespVO>()
 const list = ref<SurveyVersionRespVO[]>([])
 const restorable = computed(
@@ -53,8 +58,9 @@ async function handleRefresh() {
 }
 
 /** 打开抽屉 */
-async function open(id: number) {
+async function open(id: number, revision?: number) {
   surveyId.value = id
+  draftRevision.value = revision
   survey.value = undefined
   list.value = []
   drawerVisible.value = true
@@ -96,12 +102,20 @@ async function handleRestore(row: SurveyVersionRespVO) {
   } catch {
     return
   }
+  const revision = draftRevision.value ?? survey.value?.draftRevision ?? undefined
   loading.value = true
   try {
-    await restoreSurveyVersionDraft(surveyId.value, row.version)
+    await restoreSurveyVersionDraft(surveyId.value, row.version, revision)
     message.success('已恢复为草稿，发布后对填写者生效')
     drawerVisible.value = false
     emit('restored')
+  } catch (error) {
+    if (isDraftConflict(error)) {
+      drawerVisible.value = false
+      emit('conflict')
+    } else if (error instanceof SilentRequestError) {
+      message.notifyError(error.message)
+    }
   } finally {
     loading.value = false
   }

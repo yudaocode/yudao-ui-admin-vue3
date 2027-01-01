@@ -1,8 +1,10 @@
+import { getErrorCode } from '@/config/axios/error'
 import { canWriteSurvey } from '@/views/survey/utils'
 
-/** 是否为业务错误，请求层统一以 'error' 拒绝 */
+/** 是否为业务错误；请求层以 'error' 拒绝，静默请求则携带错误码，其中 500 为系统异常 */
 function isBusinessError(error: unknown): boolean {
-  return error === 'error'
+  const code = getErrorCode(error)
+  return error === 'error' || (code !== undefined && code !== 500)
 }
 
 /**
