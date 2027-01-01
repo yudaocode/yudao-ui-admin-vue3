@@ -13,13 +13,35 @@ import type { SurveyKeyFactory } from '../../schema'
 import { cloneDeep } from '@/utils'
 
 import {
+  asKeys,
   createSurveyKey,
   getConditionValueKeys,
   getQuestionMap,
+  isChoiceType,
   isDynamicOption,
   remapFormula,
   remapPiping
 } from '../../schema'
+
+/**
+ * 替换选择题默认值中的选项 Key；全部未变化时返回原值，没有剩余选项时返回 undefined
+ *
+ * @param value 默认值，单选为选项 Key，多选为选项 Key 数组
+ * @param mapper 返回新的 Key；返回 undefined 时去掉该选项
+ */
+export function mapDefaultKeys(
+  value: unknown,
+  mapper: (key: string) => string | undefined
+): unknown {
+  if (!Array.isArray(value)) {
+    return typeof value === 'string' ? mapper(value) : undefined
+  }
+  const keys = asKeys(value).flatMap((key) => mapper(key) ?? [])
+  if (keys.length === value.length && keys.every((key, index) => key === value[index])) {
+    return value
+  }
+  return keys.length > 0 ? keys : undefined
+}
 
 /**
  * 重新生成问卷内容的全部 Key，并同步逻辑、公式、Piping 与测评中的引用
@@ -130,6 +152,9 @@ export function remapSchemaKeys(
     const props = question.props
     if (typeof props?.expression === 'string') {
       props.expression = remapFormula(props.expression, questionKeys, subKeys)
+    }
+    if (props?.defaultValue && isChoiceType(question.type) && !isDynamicOption(question)) {
+      props.defaultValue = mapDefaultKeys(props.defaultValue, mapSubKey)
     }
     for (const name of ['content', 'template', 'lowText', 'highText']) {
       if (typeof props?.[name] === 'string') {

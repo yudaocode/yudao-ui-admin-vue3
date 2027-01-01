@@ -11,6 +11,7 @@ import {
   asMap,
   buildSlots,
   createDefaultStyle,
+  isChoiceType,
   isListReference,
   isNumberReference,
   isSmsVerified,
@@ -146,7 +147,9 @@ export function getQuestionErrors(
   // 1. 校验答案；无法准确保存的数字只提示位数问题，不提示近似值的错误
   const value = getCheckedValue(question, result, answers)
   const inexactErrors = getInexactErrors(question, result, answers)
-  const isReasonMissing = SURVEY_SCORE_CONFIG_TYPES.includes(question.type) && value !== null // 已打分时，必填错误来自补充说明
+  const isReasonMissing =
+    value !== null &&
+    (SURVEY_SCORE_CONFIG_TYPES.includes(question.type) || isChoiceType(question.type)) // 已打分或已选择时，必填错误来自补充说明
   const answerErrors = validateQuestionAnswer(
     question,
     '',

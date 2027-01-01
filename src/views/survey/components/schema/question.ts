@@ -115,6 +115,20 @@ export const SURVEY_DATE_TYPES: string[] = [
   SurveyQuestionTypeEnum.TIME
 ] // 答案为日期或时间的题型
 
+export const SURVEY_DEFAULT_VALUE_TYPES: string[] = [
+  SurveyQuestionTypeEnum.INPUT_TEXT,
+  SurveyQuestionTypeEnum.INPUT_TEXTAREA,
+  SurveyQuestionTypeEnum.INPUT_NUMBER,
+  SurveyQuestionTypeEnum.SLIDER,
+  SurveyQuestionTypeEnum.RATE,
+  SurveyQuestionTypeEnum.RADIO,
+  SurveyQuestionTypeEnum.SELECT_RADIO,
+  SurveyQuestionTypeEnum.CHECKBOX,
+  SurveyQuestionTypeEnum.SELECT_CHECKBOX,
+  SurveyQuestionTypeEnum.DATE,
+  SurveyQuestionTypeEnum.TIME
+] // 可设置默认值的题型，只用于顶层题目
+
 export const SURVEY_MEMBER_TYPES: string[] = [
   SurveyQuestionTypeEnum.USER_SELECT,
   SurveyQuestionTypeEnum.DEPT_SELECT

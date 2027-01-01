@@ -20,6 +20,7 @@ export interface SurveyShareQueryRespVO {
     questionKey: string // 题目标识
     title: string // 题目标题
     type: string // 题型
+    granularity?: string // 日期题的填写粒度，参见 SurveyDateGranularityEnum 枚举；其它题型为空
     options?: SurveyOption[] // 选项
   }[] // 查询条件
   style: SurveyStyleConfig // 外观

@@ -4,7 +4,12 @@ import { useDebounceFn, useEventListener } from '@vueuse/core'
 import { ElMessageBox } from 'element-plus'
 
 import { SurveyDraftSourceEnum } from '@/utils/constants'
-import { evaluateLogic, isEmptyValue, parseSchema } from '@/views/survey/components/schema'
+import {
+  createDefaultAnswers,
+  evaluateLogic,
+  isEmptyValue,
+  parseSchema
+} from '@/views/survey/components/schema'
 import {
   createClientAnswerId,
   readDraft,
@@ -104,7 +109,7 @@ export function useFill() {
     }
   }
 
-  /** 开始填写，有草稿或上次答卷时恢复 */
+  /** 开始填写，有草稿或上次答卷时恢复；没有已填内容时使用题目的默认值，默认值不算未提交的内容 */
   function start(data: SurveyFormRespVO, key: string) {
     // 更换填写身份时，先保存原身份的草稿
     saveDraft()
@@ -114,6 +119,9 @@ export function useFill() {
     form.value = { ...data, schema }
     answers.value = {}
     restore(data, schema)
+    if (!restored.value) {
+      answers.value = createDefaultAnswers(schema)
+    }
   }
 
   /** 保存草稿并清空当前填写，切换问卷时使用 */
@@ -126,11 +134,14 @@ export function useFill() {
     resetSession()
   }
 
-  /** 更换为新版本的表单，按题目 Key 保留已填内容 */
+  /** 更换为新版本的表单，按题目 Key 保留已填内容；尚未填写时改用新版本的默认值 */
   function replaceForm(data: SurveyFormRespVO) {
     const schema = parseSchema(data.schema)
     form.value = { ...data, schema }
-    answers.value = restoreAnswers(schema, answers.value)
+    answers.value =
+      dirty.value || restored.value
+        ? restoreAnswers(schema, answers.value)
+        : createDefaultAnswers(schema)
     saveDraft()
   }
 
@@ -153,7 +164,7 @@ export function useFill() {
     removeDraft(draftKey)
     resetSession()
     baseDuration = duration
-    answers.value = {}
+    answers.value = form.value ? createDefaultAnswers(form.value.schema) : {}
   }
 
   /** 组装云端暂存内容 */

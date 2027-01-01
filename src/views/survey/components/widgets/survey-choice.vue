@@ -12,8 +12,10 @@ import {
   getIntProp,
   getProp,
   readKey,
+  SURVEY_MAX_OTHER_TEXT_LENGTH,
   SURVEY_MULTI_CHOICE_TYPES,
-  SURVEY_VOTE_TYPES
+  SURVEY_VOTE_TYPES,
+  toText
 } from '../schema'
 import { getSlotTip, isSlotUnavailable, useRenderContext } from './context'
 import AnswerText from './controls/answer-text.vue'
@@ -46,6 +48,9 @@ const isImage = computed(
 const selectedKeys = computed(() => getValidChoiceKeys(options.value, modelValue.value))
 const maxSelect = computed(() =>
   multiple.value ? Math.max(0, getIntProp(props.question, 'maxSelect', 0)) : 0
+)
+const otherPlaceholder = computed(
+  () => toText(getProp(props.question, 'otherPlaceholder')) || '请补充说明'
 )
 const columns = computed(() => {
   const count = Math.max(0, Math.min(6, getIntProp(props.question, 'columns', 0)))
@@ -213,8 +218,8 @@ function handleText(option: SurveyOption, text: string) {
           :model-value="getChoiceText(modelValue, option.key)"
           :disabled="disabled"
           :aria-label="`${renderLabel(option.label)}，补充说明`"
-          placeholder="请补充说明"
-          maxlength="500"
+          :placeholder="otherPlaceholder"
+          :maxlength="SURVEY_MAX_OTHER_TEXT_LENGTH"
           @update:model-value="handleText(option, $event)"
         />
       </div>

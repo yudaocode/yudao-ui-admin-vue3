@@ -7,7 +7,16 @@ import type { SurveyAreaNode, SurveySheetOption, SurveyWidgetProps } from './typ
 import { SurveyQuestionTypeEnum } from '@/utils/constants'
 import { defaultProps } from '@/utils/tree'
 
-import { asKeys, asMap, findByKey, getIntProp, getProp, isChoiceType, toText } from '../schema'
+import {
+  asKeys,
+  asMap,
+  findByKey,
+  getIntProp,
+  getProp,
+  isChoiceType,
+  SURVEY_MAX_OTHER_TEXT_LENGTH,
+  toText
+} from '../schema'
 import { getSlotTip, isSlotUnavailable, useRenderContext } from './context'
 import AnswerText from './controls/answer-text.vue'
 import {
@@ -82,6 +91,8 @@ const placeholder = computed(() => {
   }
   return isAddress.value ? '请选择省市区' : '请选择'
 })
+
+const otherPlaceholder = computed(() => toText(getProp(props.question, 'otherPlaceholder'))) // 补充内容的占位提示
 
 const validOptions = computed(() => props.options ?? props.question.options ?? []) // 当前有效的选项
 
@@ -401,8 +412,8 @@ watch(() => props.question.type, loadOptions, { immediate: true })
       :model-value="getChoiceText(modelValue, option.key)"
       :disabled="disabled"
       :aria-label="`${renderLabel(option.label)}，补充说明`"
-      :placeholder="`${renderLabel(option.label)}，请补充说明`"
-      maxlength="500"
+      :placeholder="otherPlaceholder || `${renderLabel(option.label)}，请补充说明`"
+      :maxlength="SURVEY_MAX_OTHER_TEXT_LENGTH"
       @update:model-value="handleText(option, $event)"
     />
     <ElInput

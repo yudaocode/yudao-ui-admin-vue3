@@ -1,6 +1,7 @@
 export * from './carry'
 export * from './cascader-path'
 export * from './check'
+export * from './default-value'
 export * from './draft-save'
 export * from './formula-text'
 export * from './local-draft'

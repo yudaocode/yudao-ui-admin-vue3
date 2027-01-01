@@ -1,14 +1,24 @@
 <!-- 题型属性：按声明渲染控件 -->
 <script lang="ts" setup>
 import type { SurveyQuestion } from '@/api/survey/types'
+import type { DatePickerType } from 'element-plus'
 
 import type { PropField } from '../utils'
 
 import { isNumber, roundNumber } from '@/utils'
-import { SURVEY_IMAGE_EXTENSIONS } from '@/views/survey/components/schema'
+import { SurveyDateGranularityEnum, SurveyQuestionTypeEnum } from '@/utils/constants'
+import {
+  convertSurveyDate,
+  getDateFormat,
+  getDateGranularity,
+  SURVEY_IMAGE_EXTENSIONS,
+  toText
+} from '@/views/survey/components/schema'
 
 import { useDesigner } from '../composables/use-designer'
 import { FILE_EXTENSIONS, normalizeExtensions, patchObject, QUESTION_PROP_FIELDS } from '../utils'
+import DefaultValue from './default-value.vue'
+import PatternField from './pattern-field.vue'
 
 defineOptions({ name: 'SurveyDesignerPropFields' })
 
@@ -23,12 +33,18 @@ const { anonymous } = useDesigner()
 
 const fields = computed(() =>
   (QUESTION_PROP_FIELDS[props.question.type] ?? []).filter(
-    (field) => !props.child || !field.topLevelOnly
+    (field) => (!props.child || !field.topLevelOnly) && (field.visible?.(props.question) ?? true)
   )
 )
 const extensions = computed(() =>
   props.question.props?.uploadKind === 'image' ? SURVEY_IMAGE_EXTENSIONS : FILE_EXTENSIONS
 )
+
+const granularity = computed(() =>
+  props.question.type === SurveyQuestionTypeEnum.DATE
+    ? getDateGranularity(props.question)
+    : SurveyDateGranularityEnum.DATE
+) // 日期属性的粒度，只有日期题可以调整
 
 /** 获取当前生效的值 */
 function getValue(field: PropField) {
@@ -52,7 +68,7 @@ function handleNumber(field: PropField, value: number | null | undefined) {
   handleChange(field.name, number, true)
 }
 
-/** 修改属性，清空时移除 */
+/** 修改属性，清空时移除；有关联的属性一并调整 */
 function handleChange(name: string, value: unknown, input = false) {
   const patch: Record<string, unknown> = {
     [name]: value === null || value === '' ? undefined : value
@@ -60,7 +76,21 @@ function handleChange(name: string, value: unknown, input = false) {
   if (name === 'uploadKind') {
     // 图片与文件的扩展名不通用
     patch.accept = []
+  } else if (name === 'granularity') {
+    // 范围与默认值换成新粒度的写法，最大值取该时段的最后一刻
+    const { min, max, defaultValue } = props.question.props ?? {}
+    patch.min = convertSurveyDate(toText(min), String(value))
+    patch.max = convertSurveyDate(toText(max), String(value), true)
+    patch.defaultValue = convertSurveyDate(toText(defaultValue), String(value))
+  } else if (name === 'defaultNow' && value === true) {
+    // 当前时间与固定的默认值只能二选一
+    patch.defaultValue = undefined
   }
+  handlePatch(patch, input)
+}
+
+/** 同时修改多个属性，值为 undefined 的移除 */
+function handlePatch(patch: Record<string, unknown>, input = false) {
   emit(
     'change',
     patchObject(props.question, { props: patchObject(props.question.props ?? {}, patch) }),
@@ -116,11 +146,39 @@ function handleChange(name: string, value: unknown, input = false) {
           {{ item.label }}
         </ElRadio>
       </ElRadioGroup>
+      <ElSelect
+        v-else-if="field.control === 'select'"
+        :model-value="getValue(field)"
+        :clearable="field.defaultValue === undefined"
+        :placeholder="field.placeholder"
+        class="!w-full"
+        @change="(value) => handleChange(field.name, value)"
+      >
+        <ElOption
+          v-for="item in field.options"
+          :key="item.label"
+          :label="item.label"
+          :value="item.value ?? ''"
+        />
+      </ElSelect>
+      <PatternField
+        v-else-if="field.control === 'pattern'"
+        :model-value="toText(getValue(field))"
+        :placeholder="field.placeholder"
+        :maxlength="field.maxLength"
+        @change="handlePatch"
+      />
+      <DefaultValue
+        v-else-if="field.control === 'default'"
+        :question="question"
+        @change="(value, input) => handleChange(field.name, value, input)"
+      />
       <ElDatePicker
         v-else-if="field.control === 'date'"
+        :key="granularity"
         :model-value="getValue(field)"
-        type="date"
-        value-format="YYYY-MM-DD"
+        :type="granularity as DatePickerType"
+        :value-format="getDateFormat(granularity)"
         placeholder="不限"
         class="!w-full"
         @update:model-value="(value) => handleChange(field.name, value)"

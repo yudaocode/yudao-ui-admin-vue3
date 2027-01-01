@@ -28,6 +28,7 @@ import {
 import {
   applyRequired,
   buildDesignerPages,
+  cleanDefaultValues,
   clearReferences,
   cloneQuestion,
   convertQuestion,
@@ -439,7 +440,8 @@ export function useDesignerState(
       message.warning('问卷内容已变化，请重新操作')
       return false
     }
-    updateSchema(separateOptionKeys(removeDetachedItems(next, detached)))
+    const applied = cleanDefaultValues(base, removeDetachedItems(next, detached))
+    updateSchema(separateOptionKeys(applied))
     return true
   }
 

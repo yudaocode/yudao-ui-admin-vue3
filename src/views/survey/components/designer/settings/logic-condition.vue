@@ -1,12 +1,13 @@
 <!-- 逻辑条件：题目、行列、操作符与比较值 -->
 <script lang="ts" setup>
-import type { CascaderOption } from 'element-plus'
+import type { CascaderOption, DatePickerType } from 'element-plus'
 
 import type { SurveyLogicCondition, SurveyOption, SurveyQuestion } from '@/api/survey/types'
 
 import { isNumber, parseNumber, toPlainText } from '@/utils'
 import {
   SurveyCellTypeEnum,
+  SurveyDateGranularityEnum,
   SurveyLogicOperatorEnum,
   SurveyQuestionTypeEnum
 } from '@/utils/constants'
@@ -14,8 +15,11 @@ import {
   asKeys,
   findByKey,
   getCellType,
+  getDateFormat,
+  getDateGranularity,
   getLogicOperators,
   isFixedMatrixType,
+  isSurveyDate,
   SURVEY_MATRIX_CHOICE_TYPES,
   SURVEY_MULTI_CHOICE_TYPES,
   toText
@@ -92,6 +96,18 @@ const control = computed(() => {
   }
   return operators.value.includes(SurveyLogicOperatorEnum.GT) ? 'number' : 'text'
 }) // 比较值的输入控件
+const granularity = computed(() =>
+  question.value?.type === SurveyQuestionTypeEnum.DATE
+    ? getDateGranularity(question.value)
+    : SurveyDateGranularityEnum.DATE
+) // 比较日期的粒度
+const isDateTime = computed(() => granularity.value === SurveyDateGranularityEnum.DATETIME)
+const textsPlaceholder = computed(() => {
+  if (control.value === 'date') {
+    return '输入时间后回车，例如 2026-01-31 09:30:00'
+  }
+  return control.value === 'time' ? '输入时间后回车，例如 09:30' : '输入后回车，可填多个'
+}) // 手动输入多个比较值的提示
 const values = computed<unknown[]>(() => {
   const { value } = props.condition
   return Array.isArray(value) ? value : [value]
@@ -214,6 +230,8 @@ function handleTexts(items: unknown[]) {
     handleValue([...new Set(texts.map(parseNumber).filter(isNumber))])
   } else if (control.value === 'time') {
     handleValue(texts.filter((item) => /^([01]\d|2[0-3]):[0-5]\d$/.test(item)))
+  } else if (control.value === 'date') {
+    handleValue(texts.filter((item) => isSurveyDate(item, granularity.value)))
   } else {
     handleValue(texts.filter((item) => !!item))
   }
@@ -371,19 +389,19 @@ watch(
           <ElDatePicker
             v-else
             :model-value="textValues[index]"
-            type="date"
-            value-format="YYYY-MM-DD"
-            class="!w-140px"
+            :type="granularity as DatePickerType"
+            :value-format="getDateFormat(granularity)"
+            :class="isDateTime ? '!w-200px' : '!w-140px'"
             @update:model-value="(value) => handleRange(index, value ?? undefined)"
           />
         </div>
       </template>
       <ElDatePicker
-        v-else-if="control === 'date'"
-        :key="`date-${multiple}`"
+        v-else-if="control === 'date' && !(multiple && isDateTime)"
+        :key="`${granularity}-${multiple}`"
         :model-value="multiple ? asKeys(values) : condition.value"
-        :type="multiple ? 'dates' : 'date'"
-        value-format="YYYY-MM-DD"
+        :type="(multiple ? `${granularity}s` : granularity) as DatePickerType"
+        :value-format="getDateFormat(granularity)"
         placeholder="选择日期"
         class="!w-240px"
         @update:model-value="(value) => handleValue(value ?? undefined)"
@@ -395,7 +413,7 @@ watch(
         filterable
         allow-create
         default-first-option
-        :placeholder="control === 'time' ? '输入时间后回车，例如 09:30' : '输入后回车，可填多个'"
+        :placeholder="textsPlaceholder"
         no-data-text="输入后按回车添加"
         class="!w-240px"
         @change="handleTexts"

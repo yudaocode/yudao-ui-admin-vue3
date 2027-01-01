@@ -12,6 +12,7 @@ import {
   findByKey,
   getCellOptions,
   getCellType,
+  getDateGranularity,
   isChoiceType,
   SURVEY_MATRIX_NUMBER_TYPES,
   SURVEY_NUMBER_TYPES
@@ -32,6 +33,7 @@ export interface FilterRule {
   control: FilterControl // 取值控件
   operators: string[] // 可用的操作符
   options?: SurveyOption[] // 可选值，选择类使用
+  granularity?: string // 日期的填写粒度，缺省为年月日
 }
 
 /** 筛选条件表单 */
@@ -250,6 +252,11 @@ export function getFilterRule(question: SurveyQuestion, columnKey?: string): Fil
         operators: NUMBER_OPERATORS
       }
     case SurveyQuestionTypeEnum.DATE:
+      return {
+        control: 'date',
+        operators: DATE_OPERATORS,
+        granularity: getDateGranularity(question)
+      }
     case SurveyQuestionTypeEnum.DATE_RANGE:
       return {
         control: 'date',

@@ -1,12 +1,21 @@
+import type { SurveyQuestion } from '@/api/survey/types'
+
 import {
+  SurveyDateGranularityEnum,
+  SurveyDateGranularityOptions,
   SurveyQuestionTypeEnum,
   SurveyRandomNumberRuleEnum,
-  SurveyRandomNumberRuleOptions
+  SurveyRandomNumberRuleOptions,
+  SurveyTextFormatOptions
 } from '@/utils/constants'
 
 import {
+  isDynamicOption,
   SURVEY_DENIED_EXTENSIONS,
   SURVEY_MAX_DYNAMIC_ROWS,
+  SURVEY_MAX_OTHER_TEXT_LENGTH,
+  SURVEY_MAX_PATTERN_LENGTH,
+  SURVEY_MAX_PATTERN_MESSAGE_LENGTH,
   SURVEY_MAX_UPLOAD_COUNT,
   SURVEY_NUMBER_MAX_SCALE,
   SURVEY_RANDOM_NUMBER_LENGTH
@@ -16,18 +25,29 @@ import {
 export interface PropField {
   name: string // 属性名
   label: string // 名称
-  control: 'date' | 'extensions' | 'number' | 'radio' | 'switch' | 'text' | 'time' // 控件
+  control:
+    | 'date'
+    | 'default'
+    | 'extensions'
+    | 'number'
+    | 'pattern'
+    | 'radio'
+    | 'select'
+    | 'switch'
+    | 'text'
+    | 'time' // 控件；default 为默认值，随题型变化
   min?: number // 数值下限
   max?: number // 数值上限
   precision?: number // 数值小数位数
   defaultValue?: boolean | number | string // 未设置时的生效值
   placeholder?: string // 占位提示
-  options?: { value: number | string | undefined; label: string }[] // 单选项；value 为 undefined 表示移除该属性
+  options?: { value: number | string | undefined; label: string }[] // 单选、下拉的选项；value 为 undefined 表示移除该属性
   tip?: string // 补充说明
   topLevelOnly?: boolean // 是否仅顶层题目可用，子表单的子题不展示
   maxLength?: number // 文本长度上限，缺省 100
   excludePattern?: RegExp // 文本中不允许的字符，输入时自动移除
   nonAnonymousOnly?: boolean // 是否仅非匿名问卷可开启
+  visible?: (question: SurveyQuestion) => boolean // 是否展示，缺省为始终展示
 }
 
 const placeholder: PropField = {
@@ -42,6 +62,14 @@ const notRepeat: PropField = {
   label: '答案不可重复',
   control: 'switch',
   tip: '开启后，同一问卷的有效答卷中该题不能出现相同答案',
+  topLevelOnly: true
+}
+
+const defaultAnswer: PropField = {
+  name: 'defaultValue',
+  label: '默认值',
+  control: 'default',
+  tip: '新填写时自动带出，填写者可以修改；已有答案或草稿时不生效',
   topLevelOnly: true
 }
 
@@ -135,6 +163,26 @@ const textFields: PropField[] = [
   }
 ]
 
+const plainTextFields: PropField[] = [
+  ...textFields,
+  {
+    name: 'pattern',
+    label: '自定义正则',
+    control: 'pattern',
+    maxLength: SURVEY_MAX_PATTERN_LENGTH,
+    placeholder: '例如：^[A-Z]{2}\\d{4}$',
+    tip: '答案须匹配该正则才能提交；要求整段内容匹配时，用 ^ 开头、$ 结尾。可以选择预设后再修改'
+  },
+  {
+    name: 'patternMessage',
+    label: '正则不匹配时的提示',
+    control: 'text',
+    maxLength: SURVEY_MAX_PATTERN_MESSAGE_LENGTH,
+    placeholder: '内容不符合要求的格式'
+  },
+  defaultAnswer
+]
+
 const voteFields: PropField[] = [
   {
     name: 'showVoteCount',
@@ -193,6 +241,54 @@ const shuffleOptions: PropField = {
   tip: '仅在正式填答和预览时生效；「其他」项固定在末尾'
 }
 
+/** 是否有允许填写补充内容的选项 */
+function hasOtherOption(question: SurveyQuestion): boolean {
+  return !isDynamicOption(question) && !!question.options?.some((option) => option.other === true)
+}
+
+const otherFields: PropField[] = [
+  {
+    name: 'otherRequired',
+    label: '「其他」必填',
+    control: 'switch',
+    tip: '开启后，选中可填写的选项时必须填写补充内容',
+    visible: hasOtherOption
+  },
+  {
+    name: 'otherFormat',
+    label: '「其他」内容格式',
+    control: 'select',
+    options: SurveyTextFormatOptions,
+    placeholder: '不限',
+    visible: hasOtherOption
+  },
+  {
+    name: 'otherMinLength',
+    label: '「其他」最少字数',
+    control: 'number',
+    min: 0,
+    max: SURVEY_MAX_OTHER_TEXT_LENGTH,
+    precision: 0,
+    visible: hasOtherOption
+  },
+  {
+    name: 'otherMaxLength',
+    label: '「其他」最多字数',
+    control: 'number',
+    min: 1,
+    max: SURVEY_MAX_OTHER_TEXT_LENGTH,
+    precision: 0,
+    visible: hasOtherOption
+  },
+  {
+    name: 'otherPlaceholder',
+    label: '「其他」占位提示',
+    control: 'text',
+    placeholder: '请补充说明',
+    visible: hasOtherOption
+  }
+]
+
 const rowLimitFields: PropField[] = [
   {
     name: 'minRows',
@@ -214,9 +310,28 @@ const rowLimitFields: PropField[] = [
 
 const dateRange = range({ control: 'date' })
 
+const dateFields: PropField[] = [
+  {
+    name: 'granularity',
+    label: '填写粒度',
+    control: 'select',
+    defaultValue: SurveyDateGranularityEnum.DATE,
+    options: SurveyDateGranularityOptions
+  },
+  ...dateRange,
+  {
+    name: 'defaultNow',
+    label: '默认当前时间',
+    control: 'switch',
+    tip: '新填写时按填写粒度带出填写者设备的当前时间，开启后不再使用固定的默认值',
+    topLevelOnly: true
+  },
+  { ...defaultAnswer, visible: (question) => question.props?.defaultNow !== true }
+]
+
 export const QUESTION_PROP_FIELDS: Partial<Record<string, PropField[]>> = {
-  [SurveyQuestionTypeEnum.INPUT_TEXT]: [...textFields, notRepeat],
-  [SurveyQuestionTypeEnum.INPUT_TEXTAREA]: textFields,
+  [SurveyQuestionTypeEnum.INPUT_TEXT]: [...plainTextFields, notRepeat],
+  [SurveyQuestionTypeEnum.INPUT_TEXTAREA]: plainTextFields,
   [SurveyQuestionTypeEnum.INPUT_MOBILE]: [
     placeholder,
     {
@@ -235,24 +350,44 @@ export const QUESTION_PROP_FIELDS: Partial<Record<string, PropField[]>> = {
     ...numberRange,
     numberPrecision,
     unit,
+    defaultAnswer,
     notRepeat
   ],
-  [SurveyQuestionTypeEnum.RADIO]: [...layoutFields, shuffleOptions, ...voteFields],
+  [SurveyQuestionTypeEnum.RADIO]: [
+    ...layoutFields,
+    shuffleOptions,
+    ...otherFields,
+    defaultAnswer,
+    ...voteFields
+  ],
   [SurveyQuestionTypeEnum.CHECKBOX]: [
     ...layoutFields,
     ...selectLimitFields,
     shuffleOptions,
+    ...otherFields,
+    defaultAnswer,
     ...voteFields
   ],
-  [SurveyQuestionTypeEnum.IMAGE_RADIO]: [...layoutFields, shuffleOptions, ...voteFields],
+  [SurveyQuestionTypeEnum.IMAGE_RADIO]: [
+    ...layoutFields,
+    shuffleOptions,
+    ...otherFields,
+    ...voteFields
+  ],
   [SurveyQuestionTypeEnum.IMAGE_CHECKBOX]: [
     ...layoutFields,
     ...selectLimitFields,
     shuffleOptions,
+    ...otherFields,
     ...voteFields
   ],
-  [SurveyQuestionTypeEnum.SELECT_RADIO]: [shuffleOptions],
-  [SurveyQuestionTypeEnum.SELECT_CHECKBOX]: [...selectLimitFields, shuffleOptions],
+  [SurveyQuestionTypeEnum.SELECT_RADIO]: [shuffleOptions, ...otherFields, defaultAnswer],
+  [SurveyQuestionTypeEnum.SELECT_CHECKBOX]: [
+    ...selectLimitFields,
+    shuffleOptions,
+    ...otherFields,
+    defaultAnswer
+  ],
   [SurveyQuestionTypeEnum.BOOLEAN]: layoutFields,
   [SurveyQuestionTypeEnum.USER_SELECT]: memberFields,
   [SurveyQuestionTypeEnum.DEPT_SELECT]: memberFields,
@@ -288,16 +423,27 @@ export const QUESTION_PROP_FIELDS: Partial<Record<string, PropField[]>> = {
       label: '允许半星',
       control: 'switch',
       tip: '图标样式为数字时不生效'
-    }
+    },
+    defaultAnswer
   ],
   [SurveyQuestionTypeEnum.SCALE]: [...scaleRange, ...scaleTexts],
   [SurveyQuestionTypeEnum.NPS]: [...npsRange, ...scaleTexts],
-  [SurveyQuestionTypeEnum.SLIDER]: [...sliderFields, unit],
+  [SurveyQuestionTypeEnum.SLIDER]: [...sliderFields, unit, defaultAnswer],
   [SurveyQuestionTypeEnum.SORT]: [shuffleOptions],
   [SurveyQuestionTypeEnum.PROPORTION]: [shuffleOptions],
-  [SurveyQuestionTypeEnum.DATE]: dateRange,
-  [SurveyQuestionTypeEnum.DATE_RANGE]: dateRange,
-  [SurveyQuestionTypeEnum.TIME]: range({ control: 'time' }),
+  [SurveyQuestionTypeEnum.DATE]: dateFields,
+  [SurveyQuestionTypeEnum.DATE_RANGE]: [
+    ...dateRange,
+    {
+      name: 'maxSpanDays',
+      label: '最大跨度（天）',
+      control: 'number',
+      min: 1,
+      precision: 0,
+      tip: '结束日期与开始日期最多相差的天数，不填时不限'
+    }
+  ],
+  [SurveyQuestionTypeEnum.TIME]: [...range({ control: 'time' }), defaultAnswer],
   [SurveyQuestionTypeEnum.MATRIX_SCALE]: scaleRange,
   [SurveyQuestionTypeEnum.MATRIX_RATE]: [rateMax],
   [SurveyQuestionTypeEnum.MATRIX_SLIDER]: sliderFields,

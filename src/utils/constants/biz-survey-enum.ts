@@ -127,6 +127,55 @@ export const SurveyOptionSourceOptions = [
   { label: '外部接口', value: SurveyOptionSourceEnum.HTTP }
 ] // 问卷选择题的选项来源选项
 
+/** 问卷日期题的填写粒度 */
+export const SurveyDateGranularityEnum = {
+  YEAR: 'year', // 年
+  MONTH: 'month', // 年月
+  DATE: 'date', // 年月日
+  DATETIME: 'datetime' // 年月日时分秒
+} as const
+
+export const SurveyDateGranularityOptions = [
+  { label: '年', value: SurveyDateGranularityEnum.YEAR, format: 'YYYY' },
+  { label: '年月', value: SurveyDateGranularityEnum.MONTH, format: 'YYYY-MM' },
+  { label: '年月日', value: SurveyDateGranularityEnum.DATE, format: 'YYYY-MM-DD' },
+  {
+    label: '年月日时分秒',
+    value: SurveyDateGranularityEnum.DATETIME,
+    format: 'YYYY-MM-DD HH:mm:ss'
+  }
+] // 问卷日期题的填写粒度选项，format 为答案的日期格式
+
+/** 问卷选项补充内容的格式 */
+export const SurveyTextFormatEnum = {
+  MOBILE: 'mobile', // 手机号
+  EMAIL: 'email', // 邮箱
+  NUMBER: 'number', // 数字
+  ID_CARD: 'id_card', // 身份证号
+  URL: 'url' // 网址
+} as const
+
+export const SurveyTextFormatOptions = [
+  { label: '手机号', value: SurveyTextFormatEnum.MOBILE },
+  { label: '邮箱', value: SurveyTextFormatEnum.EMAIL },
+  { label: '数字', value: SurveyTextFormatEnum.NUMBER },
+  { label: '身份证号', value: SurveyTextFormatEnum.ID_CARD },
+  { label: '网址', value: SurveyTextFormatEnum.URL }
+] // 问卷选项补充内容的格式选项
+
+export const SurveyTextPatternOptions = [
+  { label: '仅中文', value: '^[\\u4e00-\\u9fa5]+$', message: '只能填写中文' },
+  { label: '英文与数字', value: '^[A-Za-z0-9]+$', message: '只能填写英文字母与数字' },
+  { label: '邮政编码', value: '^\\d{6}$', message: '请填写 6 位邮政编码' },
+  {
+    label: '中国车牌号',
+    value:
+      '^[京津沪渝冀豫云辽黑湘皖鲁新苏浙赣鄂桂甘晋蒙陕吉闽贵粤青藏川宁琼][A-HJ-NP-Z](?:[A-HJ-NP-Z0-9]{4}[A-HJ-NP-Z0-9挂学警港澳]|[DF][A-HJ-NP-Z0-9]\\d{4}|\\d{5}[DF])$',
+    message: '请填写正确的车牌号，例如 沪A12345'
+  },
+  { label: '银行卡号', value: '^\\d{12,19}$', message: '请填写 12 到 19 位银行卡号' }
+] // 问卷文本题的预设正则选项，message 为不匹配时的提示
+
 /** 问卷随机编号的生成规则 */
 export const SurveyRandomNumberRuleEnum = {
   DATE_RANDOM: 'date_random', // 日期 + 随机数字

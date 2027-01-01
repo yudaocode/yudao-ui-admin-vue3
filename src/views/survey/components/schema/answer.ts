@@ -32,10 +32,13 @@ import {
 import {
   SurveyCellTypeEnum,
   SurveyOptionQuotaTypeEnum,
-  SurveyQuestionTypeEnum
+  SurveyQuestionTypeEnum,
+  SurveyTextFormatEnum
 } from '@/utils/constants'
 import { isDateString, isEmail, isIdCard, isTime, isUrl } from '@/utils/validator'
 
+import { compareSurveyDate, getDateGranularity, getDateSpanDays, isSurveyDate } from './date'
+import { isSurveyPatternMatched } from './pattern'
 import {
   findByKey,
   getCellOptions,
@@ -67,6 +70,8 @@ const LAT_MAX = 90
 
 export const SURVEY_MAX_SCORE_REASON_LENGTH = 500 // 评分、NPS 补充说明的最大码点数
 
+export const SURVEY_MAX_OTHER_TEXT_LENGTH = 500 // 选项补充内容的最大字数
+
 export const SURVEY_DEFAULT_REASON_PLACEHOLDER = '请填写具体原因' // 未设置追问提示时的占位文案
 
 const MOBILE_PATTERN = /^1[3-9]\d{9}$/ // 问卷手机号题接受全部 13 至 19 号段，比通用规则宽松
@@ -80,6 +85,8 @@ export const SURVEY_DENIED_EXTENSIONS = ['html', 'htm', 'svg', 'js', 'jsp'] // �
 export const SURVEY_IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'] // 图片题默认允许的扩展名
 
 const INVALID_FORMAT = '格式不正确'
+
+const INVALID_PATTERN = '内容不符合要求的格式' // 不匹配自定义正则，且题目没有设置提示
 
 const INVALID_OPTION = '包含无效的选项'
 
@@ -187,7 +194,7 @@ export function normalizeAnswer(
   const options = optionKeys ?? getKeys(question.options)
   if (isChoiceType(type)) {
     const multiple = SURVEY_MULTI_CHOICE_TYPES.includes(type)
-    return normalizeChoice(question.options, multiple, value, options)
+    return normalizeChoice(question, multiple, value, options)
   }
   if (isFixedMatrixType(type)) {
     return normalizeMatrix(question, value, rowKeys ?? getKeys(question.rows))
@@ -261,6 +268,23 @@ export function normalizeAnswerText(type: string | null, value: unknown): string
   }
 }
 
+/** 归一化选项的补充内容；设置了格式时，写法与对应的文本题一致 */
+function normalizeOtherText(question: SurveyQuestion, value: unknown): string | null {
+  switch (getProp(question, 'otherFormat')) {
+    case SurveyTextFormatEnum.MOBILE:
+      return normalizeAnswerText(SurveyQuestionTypeEnum.INPUT_MOBILE, value)
+    case SurveyTextFormatEnum.EMAIL:
+      return normalizeAnswerText(SurveyQuestionTypeEnum.INPUT_EMAIL, value)
+    case SurveyTextFormatEnum.ID_CARD:
+      return normalizeAnswerText(SurveyQuestionTypeEnum.INPUT_ID_CARD, value)
+    case SurveyTextFormatEnum.NUMBER:
+    case SurveyTextFormatEnum.URL:
+      return trimBlank(normalizeAnswerText(null, value) ?? '') || null
+    default:
+      return normalizeAnswerText(null, value)
+  }
+}
+
 /** 空数组、空对象转 null */
 function emptyToNull<T extends object>(value: T): T | null {
   return Object.keys(value).length > 0 ? value : null
@@ -279,7 +303,7 @@ function normalizeScore(question: SurveyQuestion, value: number | null, raw: unk
 
 /** 归一化选择类答案 */
 function normalizeChoice(
-  options: SurveyOption[] | undefined,
+  question: SurveyQuestion,
   multiple: boolean,
   value: unknown,
   optionKeys: string[]
@@ -295,8 +319,8 @@ function normalizeChoice(
   const sourceTexts = asMap(readKey(asMap(value), 'texts'))
   const texts: Record<string, string> = {}
   for (const key of keys) {
-    const text = normalizeAnswerText(null, readKey(sourceTexts, key))
-    if (findByKey(options, key)?.other === true && text !== null) {
+    const text = normalizeOtherText(question, readKey(sourceTexts, key))
+    if (findByKey(question.options, key)?.other === true && text !== null) {
       texts[key] = text
     }
   }
@@ -548,6 +572,24 @@ export function isSurveyMobile(text: string): boolean {
   return MOBILE_PATTERN.test(text)
 }
 
+/** 文本是否符合指定格式，参见 SurveyTextFormatEnum 枚举；没有设置格式时不限制 */
+function isTextFormatMatched(format: unknown, text: string): boolean {
+  switch (format) {
+    case SurveyTextFormatEnum.MOBILE:
+      return isSurveyMobile(text)
+    case SurveyTextFormatEnum.EMAIL:
+      return isEmail(text)
+    case SurveyTextFormatEnum.NUMBER:
+      return parseNumber(text) !== null
+    case SurveyTextFormatEnum.ID_CARD:
+      return isIdCard(text)
+    case SurveyTextFormatEnum.URL:
+      return isUrl(text)
+    default:
+      return true
+  }
+}
+
 /** 是否为预约日期，格式 YYYYMMDD */
 export function isBookingDate(text: string): boolean {
   return (
@@ -783,6 +825,15 @@ function validateText(
     addError('FORMAT', INVALID_FORMAT, location)
     return
   }
+  // 自定义正则只用于单行、多行文本
+  const isPlainText =
+    question.type === SurveyQuestionTypeEnum.INPUT_TEXT ||
+    question.type === SurveyQuestionTypeEnum.INPUT_TEXTAREA
+  if (isPlainText && !isSurveyPatternMatched(toText(getProp(question, 'pattern')), text)) {
+    const message = trimBlank(toText(getProp(question, 'patternMessage')))
+    addError('FORMAT', message || INVALID_PATTERN, location)
+    return
+  }
   const length = getCodePointLength(text)
   const minLength = getIntProp(question, 'minLength', 0)
   const maxLength = getIntProp(question, 'maxLength', 0)
@@ -803,7 +854,7 @@ function isValidText(question: SurveyQuestion, text: string): boolean {
     case SurveyQuestionTypeEnum.INPUT_ID_CARD:
       return isIdCard(text)
     default:
-      return getProp(question, 'format') !== 'url' || isUrl(text)
+      return getProp(question, 'format') !== SurveyTextFormatEnum.URL || isUrl(text)
   }
 }
 
@@ -867,34 +918,92 @@ function validateChoice(
   location: AnswerLocation
 ) {
   const keys = asKeys(readKey(asMap(raw), 'keys'))
+  // 选项与数量正确后，才检查补充内容，避免同时出现多条提示
+  if (validateSelection(addError, question, keys, options, location)) {
+    validateOtherTexts(addError, question, keys, asMap(readKey(asMap(raw), 'texts')), location)
+  }
+}
+
+/** 校验选中的选项与数量，返回是否正确 */
+function validateSelection(
+  addError: AddAnswerError,
+  question: SurveyQuestion,
+  keys: string[],
+  options: string[],
+  location: AnswerLocation
+): boolean {
   if (keys.length === 0) {
     addError('FORMAT', INVALID_FORMAT, location)
-    return
+    return false
   }
   if (!containsAll(options, keys)) {
     addError('OPTION', INVALID_OPTION, location)
-    return
+    return false
   }
   if (SURVEY_SINGLE_CHOICE_TYPES.includes(question.type)) {
     if (keys.length > 1) {
       addError('COUNT', '只能选择 1 项', location)
+      return false
     }
-    return
+    return true
   }
   // 互斥项只能单独选择，且不受最少选择数限制
   if (question.options?.some((option) => option.exclusive === true && keys.includes(option.key))) {
     if (keys.length > 1) {
       addError('OPTION', '互斥选项不能与其他选项同时选择', location)
+      return false
     }
-    return
+    return true
   }
   // 选项关联可能让有效选项少于最少选择数，此时全选即可
   const minSelect = Math.min(getIntProp(question, 'minSelect', 0), options.length)
   const maxSelect = getIntProp(question, 'maxSelect', 0)
   if (keys.length < minSelect) {
     addError('COUNT', `至少选择 ${minSelect} 项`, location)
-  } else if (maxSelect > 0 && keys.length > maxSelect) {
+    return false
+  }
+  if (maxSelect > 0 && keys.length > maxSelect) {
     addError('COUNT', `最多选择 ${maxSelect} 项`, location)
+    return false
+  }
+  return true
+}
+
+/** 校验选中选项的补充内容，只报首个错误；没有设置 otherRequired 时可以不填 */
+function validateOtherTexts(
+  addError: AddAnswerError,
+  question: SurveyQuestion,
+  keys: string[],
+  texts: Record<string, any>,
+  location: AnswerLocation
+) {
+  const minLength = getIntProp(question, 'otherMinLength', 0)
+  const maxLength = getIntProp(question, 'otherMaxLength', 0)
+  for (const key of keys) {
+    if (findByKey(question.options, key)?.other !== true) {
+      continue
+    }
+    const text = normalizeOtherText(question, readKey(texts, key))
+    if (text === null) {
+      if (getProp(question, 'otherRequired') === true) {
+        addError('REQUIRED', '请填写补充说明', location)
+        return
+      }
+      continue
+    }
+    const length = getCodePointLength(text)
+    if (!isTextFormatMatched(getProp(question, 'otherFormat'), text)) {
+      addError('FORMAT', `补充说明${INVALID_FORMAT}`, location)
+      return
+    }
+    if (length < minLength) {
+      addError('LENGTH', `补充说明至少输入 ${minLength} 个字`, location)
+      return
+    }
+    if (maxLength > 0 && length > maxLength) {
+      addError('LENGTH', `补充说明最多输入 ${maxLength} 个字`, location)
+      return
+    }
   }
 }
 
@@ -1000,7 +1109,11 @@ function validateDateOrTime(
   location: AnswerLocation
 ) {
   const text = toText(raw)
-  if (question.type === SurveyQuestionTypeEnum.TIME ? !isTime(text) : !isDateString(text)) {
+  const valid =
+    question.type === SurveyQuestionTypeEnum.TIME
+      ? isTime(text)
+      : isSurveyDate(text, getDateGranularity(question))
+  if (!valid) {
     addError('FORMAT', INVALID_FORMAT, location)
     return
   }
@@ -1020,27 +1133,34 @@ function validateDateRange(
     addError('FORMAT', INVALID_FORMAT, location)
   } else if (start > end) {
     addError('RANGE', '开始日期不能晚于结束日期', location)
-  } else {
-    validateDateLimits(addError, question, start, end, location)
+  } else if (validateDateLimits(addError, question, start, end, location)) {
+    const maxSpanDays = getIntProp(question, 'maxSpanDays', 0)
+    if (maxSpanDays > 0 && getDateSpanDays(start, end) > maxSpanDays) {
+      addError('RANGE', `日期跨度不能超过 ${maxSpanDays} 天`, location)
+    }
   }
 }
 
-/** 校验 min、max 属性；时间补齐秒后再比较 */
+/** 校验 min、max 属性，返回是否在范围内；时间补齐秒后再比较，日期按两者共有的部分比较 */
 function validateDateLimits(
   addError: AddAnswerError,
   question: SurveyQuestion,
   start: string,
   end: string,
   location: AnswerLocation
-) {
+): boolean {
   const pad = question.type === SurveyQuestionTypeEnum.TIME ? padSurveyTime : (text: string) => text
   const min = toText(getProp(question, 'min'))
   const max = toText(getProp(question, 'max'))
-  if (min && pad(start) < pad(min)) {
+  if (min && compareSurveyDate(pad(start), pad(min)) < 0) {
     addError('RANGE', `不能早于 ${min}`, location)
-  } else if (max && pad(end) > pad(max)) {
-    addError('RANGE', `不能晚于 ${max}`, location)
+    return false
   }
+  if (max && compareSurveyDate(pad(end), pad(max)) > 0) {
+    addError('RANGE', `不能晚于 ${max}`, location)
+    return false
+  }
+  return true
 }
 
 /** 校验文件，只报首个不合法的文件 */

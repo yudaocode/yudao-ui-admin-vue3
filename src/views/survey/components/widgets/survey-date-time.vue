@@ -4,7 +4,7 @@ import type { SurveyWidgetProps } from './types'
 
 import { SurveyQuestionTypeEnum } from '@/utils/constants'
 
-import { asMap, getProp, toText } from '../schema'
+import { asMap, getDateGranularity, getIntProp, getProp, toText } from '../schema'
 import { useRenderContext } from './context'
 import AnswerText from './controls/answer-text.vue'
 import DateField from './controls/date-field.vue'
@@ -18,6 +18,7 @@ const { compact, renderLabel } = useRenderContext()
 
 const isRange = computed(() => props.question.type === SurveyQuestionTypeEnum.DATE_RANGE)
 const type = computed(() => (props.question.type === SurveyQuestionTypeEnum.TIME ? 'time' : 'date'))
+const granularity = computed(() => getDateGranularity(props.question))
 const min = computed(() => toText(getProp(props.question, 'min')))
 const max = computed(() => toText(getProp(props.question, 'max')))
 const start = computed(() => toText(asMap(modelValue.value).start))
@@ -30,7 +31,11 @@ const answerText = computed(() => {
   }
   return start.value && end.value ? `${start.value} 至 ${end.value}` : ''
 })
-const limitTip = computed(() => {
+const spanTip = computed(() => {
+  const maxSpanDays = isRange.value ? getIntProp(props.question, 'maxSpanDays', 0) : 0
+  return maxSpanDays > 0 ? `最大跨度 ${maxSpanDays} 天` : ''
+})
+const rangeTip = computed(() => {
   if (min.value && max.value) {
     return `可选范围 ${min.value} 至 ${max.value}`
   }
@@ -39,6 +44,7 @@ const limitTip = computed(() => {
   }
   return max.value ? `不晚于 ${max.value}` : ''
 })
+const limitTip = computed(() => [rangeTip.value, spanTip.value].filter(Boolean).join('，'))
 
 /** 更新区间的一端 */
 function handleRange(key: 'end' | 'start', value?: string) {
@@ -79,6 +85,7 @@ function handleRange(key: 'end' | 'start', value?: string) {
       v-else
       v-model="modelValue"
       :type="type"
+      :granularity="granularity"
       :min="min"
       :max="max"
       :disabled="disabled"

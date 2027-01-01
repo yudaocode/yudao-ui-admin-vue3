@@ -14,6 +14,7 @@ import { getSurveyOptionQuotaList } from '@/api/survey/survey/option-quota'
 import { getAreaTree } from '@/api/system/area'
 import { useClipboard } from '@/hooks/web/useClipboard'
 import { SurveyPreviewDeviceEnum, SurveyPreviewDeviceOptions } from '@/utils/constants'
+import { createDefaultAnswers } from '@/views/survey/components/schema'
 import { SurveyRenderer } from '@/views/survey/components/widgets'
 import { getSurveyPreviewUrl } from '@/views/survey/utils'
 
@@ -76,7 +77,7 @@ async function open(data: SurveyPreviewOptions) {
 
 /** 重新作答 */
 function handleReset() {
-  answers.value = {}
+  answers.value = options.value ? createDefaultAnswers(options.value.schema) : {}
   serverTime.value = Date.now()
   rendererKey.value++
 }

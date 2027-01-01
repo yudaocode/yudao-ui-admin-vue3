@@ -17,6 +17,7 @@ import {
   getNestedKeys,
   getQuestionMap,
   getQuestionOrderMap,
+  isChoiceType,
   isDynamicOption,
   isFlowAction,
   parseFormulaReferences,
@@ -24,6 +25,7 @@ import {
   remapFormula
 } from '../../schema'
 import { mapList, mapQuestionTexts, patchObject } from './question'
+import { mapDefaultKeys } from './remap'
 
 /** 引用方式 */
 export type SurveyReferenceKind =
@@ -377,8 +379,13 @@ function remapOptionKeys(
       key: mapKey(option.key),
       children: mapList(option.children, mapOption)
     })
+  const mapProps = (item: SurveyQuestion) =>
+    item.props?.defaultValue && isChoiceType(item.type) && !isDynamicOption(item)
+      ? patchObject(item.props, { defaultValue: mapDefaultKeys(item.props.defaultValue, mapKey) })
+      : item.props
   const mapOptions = (item: SurveyQuestion): SurveyQuestion =>
     patchObject(item, {
+      props: mapProps(item),
       options: isDynamicOption(item) ? item.options : mapList(item.options, mapOption),
       rows: mapList(item.rows, (row) => patchObject(row, { key: mapKey(row.key) })),
       cols: mapList(item.cols, (col) =>

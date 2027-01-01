@@ -6,7 +6,7 @@ import { getShareAreaTree, getSurveySharePreview } from '@/api/survey/share'
 import { getErrorCode } from '@/config/axios/error'
 import { SurveyShareErrorCodeEnum } from '@/utils/constants'
 import { SurveyPageShell, SurveyPanel } from '@/views/survey/components/form'
-import { parseSchema } from '@/views/survey/components/schema'
+import { createDefaultAnswers, parseSchema } from '@/views/survey/components/schema'
 import { SurveyRenderer } from '@/views/survey/components/widgets'
 
 defineOptions({ name: 'SurveySharePreview' })
@@ -26,7 +26,9 @@ async function loadPreview() {
   expired.value = false
   try {
     const data = await getSurveySharePreview(String(route.params.code))
-    form.value = { ...data, schema: parseSchema(data.schema) }
+    const schema = parseSchema(data.schema)
+    form.value = { ...data, schema }
+    answers.value = createDefaultAnswers(schema)
     document.title = data.title
   } catch (error) {
     expired.value = getErrorCode(error) === SurveyShareErrorCodeEnum.CODE_INVALID
@@ -37,7 +39,7 @@ async function loadPreview() {
 
 /** 重新作答 */
 function handleReset() {
-  answers.value = {}
+  answers.value = form.value ? createDefaultAnswers(form.value.schema) : {}
   rendererKey.value++
 }
 

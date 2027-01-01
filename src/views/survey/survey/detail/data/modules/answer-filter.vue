@@ -2,11 +2,14 @@
 <script lang="ts" setup>
 import type { SurveyOption } from '@/api/survey/types'
 
+import type { DatePickerType } from 'element-plus'
+
 import type { FilterForm, FilterRule } from '../utils'
 
 import { toPlainText } from '@/utils'
-import { SurveyAnswerFilterLogicOptions } from '@/utils/constants'
+import { SurveyAnswerFilterLogicOptions, SurveyDateGranularityEnum } from '@/utils/constants'
 import { defaultProps, handleTree } from '@/utils/tree'
+import { getDateFormat } from '@/views/survey/components/schema'
 
 import { useDataContext } from '../use-data-context'
 import {
@@ -100,6 +103,11 @@ function handleOperatorChange(form: FilterForm, operator: string) {
 function handleDateRangeChange(form: FilterForm, range?: null | string[]) {
   form.value = range?.[0] ?? ''
   form.value2 = range?.[1] ?? ''
+}
+
+/** 获取日期的填写粒度，预约日期固定为年月日 */
+function getGranularity(rule: FilterRule): string {
+  return rule.granularity ?? SurveyDateGranularityEnum.DATE
 }
 
 /** 切换题目 */
@@ -203,8 +211,8 @@ function toPlainOptions(
             <ElDatePicker
               v-if="item.rule.control === 'date'"
               :model-value="item.form.value ? [item.form.value, item.form.value2] : []"
-              type="daterange"
-              value-format="YYYY-MM-DD"
+              :type="`${getGranularity(item.rule)}range` as DatePickerType"
+              :value-format="getDateFormat(getGranularity(item.rule))"
               :clearable="false"
               start-placeholder="开始日期"
               end-placeholder="结束日期"
@@ -307,8 +315,12 @@ function toPlainOptions(
           <ElDatePicker
             v-else-if="item.rule.control === 'date' || item.rule.control === 'booking'"
             v-model="item.form.value"
-            type="date"
-            :value-format="item.rule.control === 'booking' ? 'YYYYMMDD' : 'YYYY-MM-DD'"
+            :type="getGranularity(item.rule) as DatePickerType"
+            :value-format="
+              item.rule.control === 'booking'
+                ? 'YYYYMMDD'
+                : getDateFormat(getGranularity(item.rule))
+            "
             :clearable="false"
             placeholder="选择日期"
             class="!w-220px"

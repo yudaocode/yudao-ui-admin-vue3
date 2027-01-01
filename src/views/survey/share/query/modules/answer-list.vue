@@ -1,5 +1,7 @@
 <!-- 按条件查询答卷，允许修改时可以直接修改查询到的答卷 -->
 <script lang="ts" setup>
+import type { DatePickerType } from 'element-plus'
+
 import type {
   SurveyShareQueryAnswerDetailRespVO,
   SurveyShareQueryAnswerRespVO,
@@ -18,7 +20,7 @@ import {
   SurveyShareQueryFieldPermissionEnum
 } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { parseSchema } from '@/views/survey/components/schema'
+import { getDateFormat, parseSchema } from '@/views/survey/components/schema'
 import { SurveyRenderer } from '@/views/survey/components/widgets'
 
 import SurveyShareQueryAnswerForm from './answer-form.vue'
@@ -246,8 +248,8 @@ onMounted(async () => {
           v-model="formData[item.questionKey]"
           class="!w-full"
           size="large"
-          type="date"
-          value-format="YYYY-MM-DD"
+          :type="(item.granularity ?? 'date') as DatePickerType"
+          :value-format="getDateFormat(item.granularity ?? 'date')"
           placeholder="请选择日期"
           :disabled="loading"
           :teleported="false"

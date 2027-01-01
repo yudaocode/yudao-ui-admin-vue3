@@ -10,6 +10,7 @@ import { escapeHtml, toPlainText, truncateText } from '@/utils'
 import { SurveyCellTypeEnum, SurveyQuestionTypeEnum } from '@/utils/constants'
 
 import {
+  asKeys,
   createDefaultStyle,
   createQuestion,
   createSurveyKey,
@@ -31,9 +32,11 @@ import {
   SURVEY_TEXT_TYPES
 } from '../../schema'
 import { QUESTION_PROP_FIELDS } from './prop-fields'
-import { remapSchemaKeys } from './remap'
+import { mapDefaultKeys, remapSchemaKeys } from './remap'
 
 const LABEL_LENGTH = 24 // 题目简称的标题长度
+
+const TEXT_KEPT_PROPS = ['placeholder', 'pattern', 'patternMessage', 'defaultValue'] // 文本类题型互相切换时沿用的属性，新题型不支持的除外
 
 /** 逐项改写列表；全部未变化时返回原列表，保持引用不变 */
 export function mapList<T>(list: T[], mapper: (item: T) => T): T[]
@@ -268,14 +271,31 @@ function renewOptionKeys(options?: SurveyOption[]): SurveyOption[] | undefined {
 
 /** 转为静态选项：保留当前选项的文案，Key 重新生成；没有选项时使用题型的默认选项 */
 export function toStaticQuestion(question: SurveyQuestion): SurveyQuestion {
+  const options = question.options?.length
+    ? renewOptionKeys(question.options)
+    : createQuestion(question.type).options
+  const { props } = question
+  // 默认值改用对应选项的新 Key
+  const mapKey = (key: string) => {
+    const index = (question.options ?? []).findIndex((option) => option.key === key)
+    return options?.[index]?.key
+  }
   return patchObject(question, {
     optionSource: undefined,
     optionDictType: undefined,
     optionHttp: undefined,
-    options: question.options?.length
-      ? renewOptionKeys(question.options)
-      : createQuestion(question.type).options
+    options,
+    props: props && patchObject(props, { defaultValue: mapDefaultKeys(props.defaultValue, mapKey) })
   })
+}
+
+/** 切换单选、多选时，转换默认值的形态；多选转单选只保留第一项 */
+function convertDefaultKeys(value: unknown, type: string): string | string[] | undefined {
+  const keys = asKeys(Array.isArray(value) ? value : [value])
+  if (keys.length === 0) {
+    return undefined
+  }
+  return SURVEY_MULTI_CHOICE_TYPES.includes(type) ? keys : keys[0]
 }
 
 /** 清除题型不支持的选项设置 */
@@ -342,14 +362,17 @@ export function convertQuestion(question: SurveyQuestion, type: string): SurveyQ
     result.props = { template: names.map((name) => `${name} ___`).join('，') }
   }
   // 选择数、排列方式等新题型支持的同名属性沿用，其余用新题型的默认值
+  const names = (QUESTION_PROP_FIELDS[type] ?? []).map((field) => field.name)
   if (question.props && isChoiceType(question.type) && isChoiceType(type)) {
-    const names = (QUESTION_PROP_FIELDS[type] ?? []).map((field) => field.name)
-    result.props = Object.fromEntries(
+    const kept = Object.fromEntries(
       Object.entries(question.props).filter(([name]) => names.includes(name))
     )
+    result.props = patchObject(kept, { defaultValue: convertDefaultKeys(kept.defaultValue, type) })
   } else if (SURVEY_TEXT_TYPES.includes(question.type) && SURVEY_TEXT_TYPES.includes(type)) {
-    const { placeholder } = question.props ?? {}
-    result.props = placeholder ? { placeholder } : undefined
+    const kept = Object.entries(question.props ?? {}).filter(
+      ([name, value]) => value && TEXT_KEPT_PROPS.includes(name) && names.includes(name)
+    )
+    result.props = kept.length > 0 ? Object.fromEntries(kept) : undefined
   }
   return patchObject(result, { props: result.props })
 }

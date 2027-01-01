@@ -17,7 +17,7 @@ import { getSurveySetting, getSurveyVersion } from '@/api/survey/survey'
 import { getSurveyOptionQuotaList } from '@/api/survey/survey/option-quota'
 import { getAreaTree } from '@/api/system/area'
 import { SurveyPaginationModeEnum, SurveyShareQueryFieldPermissionEnum } from '@/utils/constants'
-import { parseSchema } from '@/views/survey/components/schema'
+import { createDefaultAnswers, parseSchema } from '@/views/survey/components/schema'
 import { SurveyRenderer } from '@/views/survey/components/widgets'
 
 import { useDataContext } from '../use-data-context'
@@ -89,7 +89,7 @@ async function open(id?: number) {
   }
 }
 
-/** 加载当前线上版本与投放渠道；动态选项随时变化，每次重新查询版本内容 */
+/** 加载当前线上版本与投放渠道，并填入题目的默认值；动态选项随时变化，每次重新查询版本内容 */
 async function loadLatest(key: number) {
   const version = survey.value.version!
   const [setting, data] = await Promise.all([
@@ -101,7 +101,9 @@ async function loadLatest(key: number) {
   }
   channels.value = setting.channels
   formData.value.version = version
-  setSchema(data ? parseSchema(data.content) : undefined)
+  const content = data ? parseSchema(data.content) : undefined
+  answers.value = content ? createDefaultAnswers(content) : {}
+  setSchema(content)
 }
 
 /** 加载答卷 */
