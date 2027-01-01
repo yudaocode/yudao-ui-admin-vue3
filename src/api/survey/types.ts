@@ -230,6 +230,11 @@ export interface SurveyFormRespVO {
   minAnswerDuration?: number | null // 最短答题时长，单位秒，空表示不限
   submitConfirmEnabled?: boolean // 是否开启提交前二次确认
   submitConfirmMessage?: string | null // 提交前确认提示语，纯文本，空表示使用默认提示语
+  wechatOnly?: boolean | null // 是否仅允许在微信内填写
+  wechatAuthEnabled?: boolean | null // 是否需要微信授权后填写
+  wechatShareTitle?: string | null // 微信分享标题，空表示使用问卷标题
+  wechatShareDesc?: string | null // 微信分享描述，空表示使用问卷说明
+  wechatShareImage?: string | null // 微信分享图标地址，空表示使用默认图标
   tempSaveEnabled?: boolean // 是否支持云端暂存
   draftAnswers?: SurveyAnswers | null // 预填答案，没有时为空
   draftSource?: string | null // 预填答案的来源，参见 SurveyDraftSourceEnum 枚举

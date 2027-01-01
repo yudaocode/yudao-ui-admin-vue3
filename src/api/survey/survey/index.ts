@@ -235,6 +235,13 @@ export interface SurveySettingCollectVO {
   allowedWeekdays?: number[] | null // 每周可填的星期，1 至 7 对应周一至周日，空表示每天可填
   dailyStartTime?: string | null // 每日可填的开始时间，HH:mm 格式，空表示全天可填
   dailyEndTime?: string | null // 每日可填的结束时间，HH:mm 格式，空表示全天可填
+  wechatOnly?: boolean // 是否仅允许在微信内填写，内部员工模式始终关闭
+  wechatAuthEnabled?: boolean // 是否开启微信授权填报，开启时同时开启仅微信内填写
+  wechatLimitPeriod?: number | null // 微信号限次周期，参见 SurveyIpLimitPeriodEnum 枚举；不限次时为空
+  wechatLimitCount?: number | null // 微信号限次次数，空表示不限次
+  wechatShareTitle?: string | null // 微信分享标题，空表示使用问卷标题
+  wechatShareDesc?: string | null // 微信分享描述，空表示使用问卷说明
+  wechatShareImage?: string | null // 微信分享图标地址，空表示使用默认图标
 }
 
 /** 投放渠道 */
@@ -303,6 +310,7 @@ export interface SurveySettingRespVO {
   reportShare?: SurveySettingReportShareVO | null // 公开统计报表，只读权限时为空
   evaluation: SurveyEvaluationConfig | null // 测评设置
   permissionLevel: number // 当前用户的权限级别，参见 SurveyPermissionLevelEnum 枚举
+  wechatMpConfigured?: boolean | null // 当前租户是否已配置微信公众号
 }
 
 /** 收集设置修改 Request VO */

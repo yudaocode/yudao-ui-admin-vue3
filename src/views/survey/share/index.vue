@@ -13,13 +13,16 @@ import {
   getSurveyShare,
   getSurveyShareForm,
   getSurveyShareQuota,
+  getSurveyShareWechatAuthUrl,
   saveSurveyShareDraft,
   sendSurveyShareSmsCode,
   submitSurveyShare,
   uploadSurveyShareFile,
-  verifySurveyShare
+  verifySurveyShare,
+  verifySurveyShareWechat
 } from '@/api/survey/share'
 import { getErrorCode, getErrorMessage } from '@/config/axios/error'
+import { toPlainText } from '@/utils'
 import {
   SurveyAccessModeEnum,
   SurveyShareErrorCodeEnum,
@@ -35,14 +38,27 @@ import {
   useFill
 } from '@/views/survey/components/form'
 import { SurveyRenderer } from '@/views/survey/components/widgets'
-import { getDeviceId, getDraftKey, removeDraft } from '@/views/survey/utils'
+import {
+  getDeviceId,
+  getDraftKey,
+  getSurveyShareUrl,
+  getWechatToken,
+  isWeChatBrowser,
+  removeDraft,
+  savePendingWechatAuth,
+  setupWechatShare,
+  setWechatToken,
+  takePendingWechatAuth
+} from '@/views/survey/utils'
 
 import Captcha from './modules/captcha.vue'
 import GateForm from './modules/gate-form.vue'
+import WechatGuide from './modules/wechat-guide.vue'
 
 defineOptions({ name: 'SurveyShare' })
 
-type Stage = 'closed' | 'failed' | 'fill' | 'gate' | 'loading' | 'result'
+type Stage =
+  'closed' | 'failed' | 'fill' | 'gate' | 'loading' | 'result' | 'wechat-failed' | 'wechat-guide'
 
 /** 填写会话 */
 interface ShareSession {
@@ -52,6 +68,7 @@ interface ShareSession {
 }
 
 const TICKET_STATE = 'surveyTicket' // 专属凭证在浏览历史状态中的键
+const WECHAT_CALLBACK_PARAMS = ['code', 'state'] // 微信授权回调时，追加在链接上的参数
 const STATE_TITLES: Record<number, string> = {
   [SurveyCollectStateEnum.NOT_STARTED]: '问卷尚未开始',
   [SurveyCollectStateEnum.PAUSED]: '问卷已暂停收集',
@@ -69,7 +86,12 @@ const GATE_ERRORS: number[] = [
 const CLOSED_ERRORS: number[] = [
   SurveyShareErrorCodeEnum.NOT_OPEN,
   SurveyShareErrorCodeEnum.ANSWER_TOTAL_FULL,
-  SurveyShareErrorCodeEnum.CHANNEL_DISABLED
+  SurveyShareErrorCodeEnum.CHANNEL_DISABLED,
+  SurveyShareErrorCodeEnum.SURVEY_WECHAT_LIMIT_EXCEEDED
+]
+const WECHAT_ERRORS: number[] = [
+  SurveyShareErrorCodeEnum.SURVEY_WECHAT_ONLY,
+  SurveyShareErrorCodeEnum.SURVEY_WECHAT_AUTH_REQUIRED
 ]
 const QUOTA_ERRORS: number[] = [
   SurveyShareErrorCodeEnum.QUOTA_FULL,
@@ -94,7 +116,7 @@ const info = shallowRef<SurveyShareRespVO>()
 const session = shallowRef<ShareSession>({ identity: '', shareToken: '' }) // 换问卷或换身份时更换对象，旧请求据此失效
 const gateError = ref('')
 const gateLoading = ref(false)
-const failure = ref('') // 加载失败的原因
+const failure = ref('') // 加载失败或微信授权失败的原因
 const closed = reactive({
   title: '',
   description: ''
@@ -109,6 +131,9 @@ const captchaRef = ref<InstanceType<typeof Captcha>>()
 let pendingAnswers: SurveyAnswers = {} // 等待滑块验证后提交的答案
 let pendingAutoSubmit = false // 等待滑块验证的是否为答题限时结束后的自动提交
 let ticket = '' // 链接自带的专属凭证，无效时清空
+let wechatToken = '' // 微信授权签发的访问凭证，换取填写凭证时提交
+let wechatCallback: undefined | { code: string; state: string } // 微信授权的回调参数，只使用一次
+let pendingWechatAuth: ReturnType<typeof takePendingWechatAuth> // 本次回调对应的授权
 let formIdentity = '' // 当前表单所属的身份
 let formDraftKey = '' // 当前表单的草稿键
 
@@ -126,6 +151,18 @@ const {
 } = useFill()
 
 const pageStyle = computed(() => form.value?.schema.style ?? info.value?.style)
+
+/** 获取当前问卷的链接，不含微信授权的回调参数 */
+function getShareUrl(credential?: string): string {
+  const params = { ...query.value }
+  for (const key of [SurveyShareParamEnum.CREDENTIAL, ...WECHAT_CALLBACK_PARAMS]) {
+    delete params[key]
+  }
+  if (credential) {
+    params[SurveyShareParamEnum.CREDENTIAL] = credential
+  }
+  return getSurveyShareUrl(router, code.value, params)
+}
 
 /** 展示不可填写的状态 */
 function showClosed(title: string, description: string) {
@@ -183,7 +220,7 @@ async function requestByToken<T>(handler: (shareToken: string) => Promise<T>): P
     ) {
       throw error
     }
-    const { shareToken } = await verifySurveyShare(currentSession.renewData)
+    const { shareToken } = await verifySurveyShare(currentSession.renewData, wechatToken)
     currentSession.shareToken = shareToken
     return await handler(shareToken)
   }
@@ -201,7 +238,7 @@ async function verify(data: Pick<SurveyShareGateReqVO, 'extKey' | 'k' | 'passwor
   gateLoading.value = true
   gateError.value = ''
   try {
-    const { shareToken } = await verifySurveyShare(gate)
+    const { shareToken } = await verifySurveyShare(gate, wechatToken)
     currentSession.shareToken = shareToken
   } catch (error) {
     if (session.value === currentSession) {
@@ -252,12 +289,102 @@ function handleLoadError(error: unknown) {
   const text = getErrorMessage(error, '网络异常，请稍后重试')
   if (errorCode !== undefined && CLOSED_ERRORS.includes(errorCode)) {
     showClosed('暂时无法填写', text)
+  } else if (isWechatError(error)) {
+    handleWechatError(error)
   } else if (stage.value === 'gate' || isGateError(error)) {
     showGate(text)
   } else {
     failure.value = text
     stage.value = 'failed'
   }
+}
+
+/** 判断是否需要在微信内打开，或重新完成微信授权 */
+function isWechatError(error: unknown): boolean {
+  const errorCode = getErrorCode(error)
+  return errorCode !== undefined && WECHAT_ERRORS.includes(errorCode)
+}
+
+/** 处理微信环境或微信授权不满足要求，已填内容保留在本地草稿 */
+function handleWechatError(error: unknown) {
+  fill.saveDraft()
+  if (getErrorCode(error) === SurveyShareErrorCodeEnum.SURVEY_WECHAT_ONLY) {
+    stage.value = 'wechat-guide'
+    return
+  }
+  wechatToken = ''
+  setWechatToken(code.value, '')
+  showWechatFailed(getErrorMessage(error, '请先完成微信授权'))
+}
+
+/** 展示微信授权失败；只能手动重新授权，避免循环跳转 */
+function showWechatFailed(text: string) {
+  failure.value = text
+  stage.value = 'wechat-failed'
+}
+
+/** 跳转到微信授权页 */
+async function redirectToWechatAuth() {
+  const currentSession = session.value
+  stage.value = 'loading'
+  try {
+    const redirectUri = getShareUrl()
+    const authUrl = await getSurveyShareWechatAuthUrl(code.value, redirectUri)
+    if (session.value !== currentSession) {
+      return
+    }
+    const state = new URL(authUrl).searchParams.get('state') ?? ''
+    savePendingWechatAuth(code.value, { redirectUri, state, ticket })
+    window.location.replace(authUrl)
+  } catch (error) {
+    if (session.value === currentSession) {
+      showWechatFailed(getErrorMessage(error, '网络异常，请稍后重试'))
+    }
+  }
+}
+
+/** 使用微信授权的回调参数换取微信身份，返回是否成功 */
+async function verifyWechatCallback(callback: { code: string; state: string }): Promise<boolean> {
+  const currentSession = session.value
+  // 授权结果不是由当前页面发起时不能使用，否则会以他人的微信身份填写
+  if (!callback.code || !callback.state || pendingWechatAuth?.state !== callback.state) {
+    showWechatFailed('微信授权已失效，请重新授权')
+    return false
+  }
+  try {
+    const { shareToken } = await verifySurveyShareWechat({
+      code: code.value,
+      channelCode: channelCode.value,
+      wechatCode: callback.code,
+      wechatState: callback.state,
+      redirectUri: pendingWechatAuth.redirectUri
+    })
+    if (session.value !== currentSession) {
+      return false
+    }
+    wechatToken = shareToken
+    setWechatToken(code.value, shareToken)
+    return true
+  } catch (error) {
+    if (session.value === currentSession) {
+      showWechatFailed(getErrorMessage(error, '网络异常，请重新授权'))
+    }
+    return false
+  }
+}
+
+/** 完成微信授权，返回是否可以继续填写；没有授权过时跳转到微信授权页 */
+async function authorizeWechat(): Promise<boolean> {
+  const callback = wechatCallback
+  wechatCallback = undefined
+  if (wechatToken) {
+    return true
+  }
+  if (callback) {
+    return await verifyWechatCallback(callback)
+  }
+  await redirectToWechatAuth()
+  return false
 }
 
 /** 加载问卷，按状态与门禁决定下一步 */
@@ -288,10 +415,24 @@ async function loadSurvey() {
     showClosed(STATE_TITLES[state] ?? '暂时无法填写', text)
     return
   }
+  if ((data.wechatOnly || data.wechatAuthEnabled) && !isWeChatBrowser()) {
+    stage.value = 'wechat-guide'
+    return
+  }
   if (data.deviceLimited) {
     showClosed('暂时无法填写', '当前设备已达到填写次数上限，请稍后再试')
     return
   }
+  if (data.wechatAuthEnabled && !(await authorizeWechat())) {
+    return
+  }
+  // 分享卡片不影响填写，不等待设置完成
+  setupWechatShare(code.value, {
+    title: data.wechatShareTitle || title,
+    desc: data.wechatShareDesc || toPlainText(data.description ?? ''),
+    image: data.wechatShareImage,
+    link: getShareUrl()
+  })
   if (isGateRequired()) {
     stage.value = 'gate'
     return
@@ -429,6 +570,8 @@ async function handleSubmitError(error: unknown) {
     if (session.value === currentSession) {
       rendererRef.value?.validate()
     }
+  } else if (isWechatError(error)) {
+    handleWechatError(error)
   } else if (isGateError(error)) {
     showGate(text)
   } else if (errorCode !== undefined && CLOSED_ERRORS.includes(errorCode)) {
@@ -499,9 +642,15 @@ async function initialize() {
       String((Array.isArray(value) ? value[0] : value) ?? '')
     ])
   )
+  const { code: wechatCode, state: wechatState } = query.value
+  wechatCallback =
+    wechatCode || wechatState ? { code: wechatCode ?? '', state: wechatState ?? '' } : undefined
+  pendingWechatAuth = wechatCallback ? takePendingWechatAuth(code.value) : undefined
+  wechatToken = getWechatToken(code.value)
   ticket =
     query.value[SurveyShareParamEnum.CREDENTIAL] ||
-    String(window.history.state?.[TICKET_STATE] ?? '')
+    String(window.history.state?.[TICKET_STATE] ?? '') ||
+    (pendingWechatAuth?.ticket ?? '')
   const currentSession: ShareSession = { identity: '', shareToken: '' }
   session.value = currentSession
   formIdentity = ''
@@ -516,9 +665,12 @@ async function initialize() {
   submitting.value = false
   savingDraft.value = false
   stage.value = 'loading'
-  // 专属凭证等同身份，移出地址栏，避免随截图或转发泄露；刷新页面时从历史状态读取
-  if (query.value[SurveyShareParamEnum.CREDENTIAL]) {
-    const { [SurveyShareParamEnum.CREDENTIAL]: _, ...rest } = route.query
+  // 专属凭证等同身份，移出地址栏，避免随截图或转发泄露；刷新页面时从历史状态读取。微信授权的回调参数只能使用一次，同样移出
+  if (query.value[SurveyShareParamEnum.CREDENTIAL] || wechatCallback) {
+    const rest = { ...route.query }
+    for (const key of [SurveyShareParamEnum.CREDENTIAL, ...WECHAT_CALLBACK_PARAMS]) {
+      delete rest[key]
+    }
     await router.replace({ query: rest, state: { [TICKET_STATE]: ticket } })
     if (session.value !== currentSession) {
       return
@@ -556,6 +708,19 @@ onMounted(initialize)
       :description="failure"
     >
       <ElButton class="mt-24px" type="primary" @click="loadSurvey">重新加载</ElButton>
+    </SurveyPanel>
+    <WechatGuide
+      v-else-if="stage === 'wechat-guide'"
+      :title="info?.title"
+      :url="getShareUrl(ticket)"
+    />
+    <SurveyPanel
+      v-else-if="stage === 'wechat-failed'"
+      icon="ep:warning-filled"
+      title="微信授权失败"
+      :description="failure"
+    >
+      <ElButton class="mt-24px" type="primary" @click="redirectToWechatAuth">重新授权</ElButton>
     </SurveyPanel>
     <SurveyPanel
       v-else-if="stage === 'closed'"

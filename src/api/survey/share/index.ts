@@ -23,6 +23,11 @@ export interface SurveyShareRespVO {
   anonymous: boolean // 是否匿名
   style: SurveyStyleConfig // 外观
   surveyId?: number // 问卷编号，仅内部员工问卷返回
+  wechatOnly?: boolean | null // 是否仅允许在微信内填写
+  wechatAuthEnabled?: boolean | null // 是否需要微信授权后填写
+  wechatShareTitle?: string | null // 微信分享标题，空表示使用问卷标题
+  wechatShareDesc?: string | null // 微信分享描述，空表示使用问卷说明
+  wechatShareImage?: string | null // 微信分享图标地址，空表示使用默认图标
 }
 
 /** 公开门禁 Request VO；没有门禁时只传公开短码与渠道码 */
@@ -38,6 +43,23 @@ export interface SurveyShareGateReqVO {
 export interface SurveyShareVerifyRespVO {
   shareToken: string // 访问凭证，只能用于签发时的场景
   expiresIn: number // 有效时长，单位秒，每次使用后重新计算
+}
+
+/** 微信授权验证 Request VO */
+export interface SurveyShareWechatVerifyReqVO {
+  code: string // 公开短码
+  channelCode?: string // 渠道码，渠道停用后不能填写
+  wechatCode: string // 微信授权码
+  wechatState: string // 微信授权的 state
+  redirectUri: string // 发起授权时的回调地址
+}
+
+/** 微信 JS-SDK 签名 Response VO */
+export interface SurveyShareWechatJsapiRespVO {
+  appId: string // 微信公众号的 appId
+  timestamp: number // 时间戳，单位秒
+  nonceStr: string // 随机串
+  signature: string // 签名
 }
 
 /** 答卷提交 Request VO */
@@ -75,9 +97,37 @@ export const getSurveyShare = async (code: string, channelCode?: string, deviceI
   })
 }
 
-/** 验证公开问卷门禁，返回访问凭证 */
-export const verifySurveyShare = async (data: SurveyShareGateReqVO) => {
-  return await shareRequest.post<SurveyShareVerifyRespVO>({ url: '/survey/share/verify', data })
+/** 验证公开问卷门禁，返回访问凭证；开启微信授权时，需要携带微信授权签发的凭证 */
+export const verifySurveyShare = async (data: SurveyShareGateReqVO, wechatToken?: string) => {
+  return await shareRequest.post<SurveyShareVerifyRespVO>({
+    url: '/survey/share/verify',
+    data,
+    headers: wechatToken ? buildShareHeaders(wechatToken) : undefined
+  })
+}
+
+/** 查询微信授权的跳转地址 */
+export const getSurveyShareWechatAuthUrl = async (code: string, redirectUri: string) => {
+  return await shareRequest.get<string>({
+    url: '/survey/share/wechat-auth-url',
+    params: { code, redirectUri }
+  })
+}
+
+/** 验证微信授权，返回的访问凭证只能用于验证公开问卷门禁 */
+export const verifySurveyShareWechat = async (data: SurveyShareWechatVerifyReqVO) => {
+  return await shareRequest.post<SurveyShareVerifyRespVO>({
+    url: '/survey/share/wechat-verify',
+    data
+  })
+}
+
+/** 查询微信 JS-SDK 签名 */
+export const getSurveyShareWechatJsapiSignature = async (code: string, url: string) => {
+  return await shareRequest.get<SurveyShareWechatJsapiRespVO>({
+    url: '/survey/share/wechat-jsapi-signature',
+    params: { code, url }
+  })
 }
 
 /** 查询公开填报表单 */

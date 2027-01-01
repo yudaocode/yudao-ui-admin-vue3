@@ -373,6 +373,10 @@ export const SurveyShareErrorCodeEnum = {
   REPORT_CLOSED: 1061013021, // 公开统计报表未开启
   CHANNEL_DISABLED: 1061013027, // 投放渠道已暂停收集
   TOKEN_INVALID: 1061013028, // 访问凭证已失效
+  SURVEY_WECHAT_ONLY: 1061013029, // 仅允许在微信内填写
+  SURVEY_WECHAT_AUTH_REQUIRED: 1061013030, // 需要先完成微信授权
+  SURVEY_WECHAT_LIMIT_EXCEEDED: 1061013031, // 当前微信号已达到填写次数上限
+  SURVEY_WECHAT_NOT_CONFIGURED: 1061013032, // 微信公众号未配置或暂不可用
   ANSWER_NOT_EXISTS: 1061009000 // 答卷不存在，修改时密码、条件不符也返回该错误
 } as const
 

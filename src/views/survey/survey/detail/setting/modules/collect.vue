@@ -1,4 +1,4 @@
-<!-- 收集设置：填写身份、时间总量、防重与结果页 -->
+<!-- 收集设置：填写身份、时间总量、防重、微信投放与结果页 -->
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
@@ -30,13 +30,18 @@ import {
   applyDeviceLimit,
   applyIpLimit,
   applyResultTypeDefaults,
+  applyWechatAuth,
+  applyWechatLimit,
   isIdentifiedAccessMode,
   MAX_ANSWER_TIME_LIMIT,
   MAX_LIMIT_COUNT,
   MAX_MIN_ANSWER_DURATION,
   MAX_NOTIFY_EMAIL_COUNT,
-  MAX_RESULT_MESSAGE_LENGTH
+  MAX_RESULT_MESSAGE_LENGTH,
+  MAX_WECHAT_SHARE_DESC_LENGTH,
+  MAX_WECHAT_SHARE_TITLE_LENGTH
 } from './collect-form'
+import WechatSharePreview from './wechat-share-preview.vue'
 
 defineOptions({ name: 'SurveySettingCollect' })
 
@@ -67,6 +72,22 @@ const deviceLimited = computed({
   get: () => formData.value.collect.deviceLimitCount !== null,
   set: (value) => applyDeviceLimit(formData.value.collect, value)
 }) // 是否限制同一设备的填写次数
+const wechatLimited = computed({
+  get: () => formData.value.collect.wechatLimitCount !== null,
+  set: (value) => applyWechatLimit(formData.value.collect, value)
+}) // 是否限制同一微信号的填写次数
+const wechatAuthTip = computed(() => {
+  if (anonymous.value) {
+    return '填写前需要微信授权；匿名问卷只用于限制次数，不记录微信昵称'
+  }
+  if (formData.value.accessMode === SurveyAccessModeEnum.WHITELIST) {
+    return '填写前需要微信授权；填写者以白名单身份为准，不记录微信昵称'
+  }
+  return '填写前需要微信授权，答卷会记录填写者的微信昵称'
+}) // 微信授权填报的说明
+const wechatShareDesc = computed(
+  () => formData.value.collect.wechatShareDesc || toPlainText(survey.value.description ?? '')
+) // 分享卡片的描述，没有填写时使用问卷说明
 const captchaOnRepeat = computed({
   get: () => formData.value.collect.captchaAfterCount !== null,
   set: (value) => (formData.value.collect.captchaAfterCount = value ? 1 : null)
@@ -159,6 +180,13 @@ function buildForm(data: SurveySettingRespVO) {
       tempSaveEnabled: Boolean(collect.tempSaveEnabled),
       fillLastAnswer: Boolean(collect.fillLastAnswer) && !data.anonymous,
       allowedWeekdays: collect.allowedWeekdays ?? [], // 空表示每天，多选框组需要数组
+      wechatOnly: collect.wechatOnly ?? false,
+      wechatAuthEnabled: collect.wechatAuthEnabled ?? false,
+      wechatLimitPeriod: collect.wechatLimitPeriod ?? null,
+      wechatLimitCount: collect.wechatLimitCount ?? null,
+      wechatShareTitle: collect.wechatShareTitle ?? '',
+      wechatShareDesc: collect.wechatShareDesc ?? '',
+      wechatShareImage: collect.wechatShareImage ?? '',
       password: ''
     }
   }
@@ -233,6 +261,11 @@ function handleResultMessageEdit() {
 /** 切换填写身份：带出投放范围、每人次数与防重默认值 */
 function handleAccessModeChange() {
   applyAccessModeDefaults(formData.value)
+}
+
+/** 切换微信授权：带出仅微信内填写与微信号限制 */
+function handleWechatAuthChange(value: boolean | number | string) {
+  applyWechatAuth(formData.value.collect, Boolean(value))
 }
 
 /** 切换结果页：外部投票默认开启 IP 限制 */
@@ -570,6 +603,105 @@ async function handleSave() {
           <span class="setting-tip">可填 1 至 {{ MAX_LIMIT_COUNT }}</span>
         </div>
       </ElFormItem>
+
+      <!-- 微信投放与分享 -->
+      <template v-if="!internal">
+        <div class="mb-16px mt-26px text-14px font-600">微信投放与分享</div>
+        <ElFormItem label="仅允许微信内填写" prop="collect.wechatOnly">
+          <ElSwitch
+            v-model="formData.collect.wechatOnly"
+            :disabled="formData.collect.wechatAuthEnabled"
+          />
+          <span class="setting-tip ml-10px">
+            {{
+              formData.collect.wechatAuthEnabled
+                ? '微信授权只能在微信内完成，已自动开启'
+                : '在微信外打开时，提示使用微信扫码填写'
+            }}
+          </span>
+        </ElFormItem>
+        <ElFormItem label="微信授权填报" prop="collect.wechatAuthEnabled">
+          <ElSwitch
+            :model-value="formData.collect.wechatAuthEnabled"
+            @change="handleWechatAuthChange"
+          />
+          <span class="setting-tip ml-10px">{{ wechatAuthTip }}</span>
+          <ElAlert
+            v-if="formData.collect.wechatAuthEnabled && setting.wechatMpConfigured === false"
+            type="warning"
+            show-icon
+            :closable="false"
+            title="当前租户尚未在「系统管理 → 社交客户端」配置微信公众号，保存后需完成配置方可正式生效"
+            class="!mt-8px"
+          />
+        </ElFormItem>
+        <ElFormItem v-if="formData.collect.wechatAuthEnabled" label="微信号限制">
+          <div class="flex items-center gap-10px">
+            <ElSwitch v-model="wechatLimited" />
+            <template v-if="wechatLimited">
+              <span>每个微信号</span>
+              <ElSelect v-model="formData.collect.wechatLimitPeriod" class="!w-110px">
+                <ElOption
+                  v-for="item in SurveyLimitPeriodOptions"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                />
+              </ElSelect>
+              <span>最多</span>
+              <ElInputNumber
+                v-model="formData.collect.wechatLimitCount"
+                :min="1"
+                :max="MAX_LIMIT_COUNT"
+                :precision="0"
+                :value-on-clear="1"
+                controls-position="right"
+                class="!w-120px"
+              />
+              <span>次</span>
+              <span class="setting-tip">可填 1 至 {{ MAX_LIMIT_COUNT }}</span>
+            </template>
+          </div>
+        </ElFormItem>
+        <ElFormItem label="分享标题" prop="collect.wechatShareTitle">
+          <ElInput
+            v-model="formData.collect.wechatShareTitle"
+            :maxlength="MAX_WECHAT_SHARE_TITLE_LENGTH"
+            show-word-limit
+            placeholder="留空时使用问卷标题"
+          />
+        </ElFormItem>
+        <ElFormItem label="分享描述" prop="collect.wechatShareDesc">
+          <ElInput
+            v-model="formData.collect.wechatShareDesc"
+            type="textarea"
+            :rows="2"
+            :maxlength="MAX_WECHAT_SHARE_DESC_LENGTH"
+            show-word-limit
+            placeholder="留空时使用问卷说明"
+          />
+        </ElFormItem>
+        <ElFormItem prop="collect.wechatShareImage">
+          <template #label>
+            <Tooltip title="分享图标" message="建议使用不小于 300 × 300 像素的正方形图片" />
+          </template>
+          <ImageUpload
+            v-model="formData.collect.wechatShareImage"
+            height="90px"
+            width="90px"
+            directory="survey-design"
+            :disabled="readonly"
+          />
+        </ElFormItem>
+        <ElFormItem label="分享卡片预览">
+          <WechatSharePreview
+            :title="formData.collect.wechatShareTitle || survey.title"
+            :description="wechatShareDesc"
+            :image="formData.collect.wechatShareImage"
+          />
+          <div class="setting-tip w-full">在微信内打开问卷后，转发给好友或朋友圈时生效</div>
+        </ElFormItem>
+      </template>
 
       <!-- 暂存与回填 -->
       <div class="mb-16px mt-26px text-14px font-600">暂存与回填</div>

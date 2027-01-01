@@ -7,11 +7,13 @@ import {
   SurveyRespondentScopeEnum
 } from '@/utils/constants'
 
-export const MAX_LIMIT_COUNT = 1000 // 每人次数、IP 次数、设备次数与滑块验证触发次数的上限
+export const MAX_LIMIT_COUNT = 1000 // 每人次数、IP 次数、设备次数、微信号次数与滑块验证触发次数的上限
 export const MAX_ANSWER_TIME_LIMIT = 1440 // 答题限时的上限，单位分钟
 export const MAX_MIN_ANSWER_DURATION = 3600 // 最短答题时长的上限，单位秒
 export const MAX_RESULT_MESSAGE_LENGTH = 5000 // 提交成功提示的最大长度，含排版标签
 export const MAX_NOTIFY_EMAIL_COUNT = 20 // 额外通知邮箱的数量上限
+export const MAX_WECHAT_SHARE_TITLE_LENGTH = 100 // 微信分享标题的最大长度
+export const MAX_WECHAT_SHARE_DESC_LENGTH = 200 // 微信分享描述的最大长度
 
 /** 收集设置表单中，随填写身份与结果页联动的字段 */
 export interface SurveyCollectLinkageForm {
@@ -28,6 +30,10 @@ export interface SurveyCollectLinkageForm {
     | 'ipLimitPeriod'
     | 'resultType'
     | 'tempSaveEnabled'
+    | 'wechatAuthEnabled'
+    | 'wechatLimitCount'
+    | 'wechatLimitPeriod'
+    | 'wechatOnly'
   > // 收集设置
 }
 
@@ -52,6 +58,30 @@ export function applyDeviceLimit(
 ) {
   collect.deviceLimitPeriod = enabled ? SurveyIpLimitPeriodEnum.DAY : null
   collect.deviceLimitCount = enabled ? 1 : null
+}
+
+/** 开启或关闭微信号限制，开启时默认同一微信号每天 1 次 */
+export function applyWechatLimit(
+  collect: Pick<SurveySettingCollectVO, 'wechatLimitCount' | 'wechatLimitPeriod'>,
+  enabled: boolean
+) {
+  collect.wechatLimitPeriod = enabled ? SurveyIpLimitPeriodEnum.DAY : null
+  collect.wechatLimitCount = enabled ? 1 : null
+}
+
+/** 开启或关闭微信授权，授权只能在微信内完成，开启时同时开启仅微信内填写 */
+export function applyWechatAuth(
+  collect: Pick<
+    SurveySettingCollectVO,
+    'wechatAuthEnabled' | 'wechatLimitCount' | 'wechatLimitPeriod' | 'wechatOnly'
+  >,
+  enabled: boolean
+) {
+  collect.wechatAuthEnabled = enabled
+  if (enabled) {
+    collect.wechatOnly = true
+  }
+  applyWechatLimit(collect, enabled)
 }
 
 /** 切换结果页后的默认值：外部投票开启 IP 限制，之后可手动关闭 */
@@ -82,6 +112,9 @@ export function applyAccessModeDefaults(form: SurveyCollectLinkageForm) {
     applyIpLimit(form.collect, false)
     applyDeviceLimit(form.collect, false)
     form.collect.captchaAfterCount = null
+    // 员工在后台填写，不支持微信投放
+    applyWechatAuth(form.collect, false)
+    form.collect.wechatOnly = false
   } else if (oldInternal) {
     // 外部身份之间切换时，保留手动选择的 IP 限制
     applyResultTypeDefaults(form)
