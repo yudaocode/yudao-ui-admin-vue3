@@ -43,6 +43,7 @@ import {
   isSameKeys,
   normalizeAnswerText,
   normalizeEvaluated,
+  normalizeFormatText,
   readKey,
   toText
 } from './answer'
@@ -59,6 +60,7 @@ import {
   isFixedMatrixType,
   isNumberType,
   isStorableNumber,
+  SURVEY_BLANK_TYPES,
   SURVEY_CHOICE_CELL_TYPES,
   SURVEY_NUMBER_MAX_SCALE,
   SURVEY_NUMBER_TYPES
@@ -85,7 +87,8 @@ const PIPING_MAX_LENGTH = 100 // 单个引用最多展示的码点数
 /** 条件左值；ordered 为可按字符串序比较的日期时间，none 只能判断是否已答 */
 type Operand =
   | { kind: 'number'; value: number }
-  | { kind: 'ordered' | 'text'; value: string }
+  | { kind: 'ordered'; value: string }
+  | { kind: 'text'; value: string; format?: string | null } // format 为填空项的文本格式
   | { kind: 'keys' | 'path'; value: string[] }
   | { kind: 'none' }
 
@@ -285,7 +288,8 @@ function getCellOperand(
     default:
       return {
         kind: 'text',
-        value: cell
+        value: cell,
+        format: SURVEY_BLANK_TYPES.includes(question.type) ? axis.format : null
       }
   }
 }
@@ -304,8 +308,10 @@ function compareOperand(
     }
     case 'ordered':
       return compareOrdered(operand.value, toTexts(null, items), op)
-    case 'text':
-      return compareText(operand.value, toTexts(question.type, items), op)
+    case 'text': {
+      const texts = items.map((item) => normalizeFormatText(operand.format, toText(item)))
+      return compareText(operand.value, toTexts(question.type, texts), op)
+    }
     case 'keys':
       return compareKeys(operand.value, toTexts(null, items), op)
     case 'path':

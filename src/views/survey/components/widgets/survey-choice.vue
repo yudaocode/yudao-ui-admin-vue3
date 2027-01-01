@@ -200,7 +200,12 @@ function handleText(option: SurveyOption, text: string) {
               @change="handleChange(option)"
               @click="handleClick(option)"
             />
-            <span class="survey-choice__label">{{ renderLabel(option.label) }}</span>
+            <span class="survey-choice__text">
+              <span class="survey-choice__label">{{ renderLabel(option.label) }}</span>
+              <span v-if="option.description" class="survey-choice__description">
+                {{ option.description }}
+              </span>
+            </span>
             <span v-if="getOptionTip(option)" class="survey-choice__tip">
               {{ getOptionTip(option) }}
             </span>
@@ -281,10 +286,16 @@ function handleText(option: SurveyOption, text: string) {
     }
   }
 
-  &__label {
+  &__text {
+    display: grid;
     min-width: 0;
     line-height: 1.5;
     overflow-wrap: anywhere;
+  }
+
+  &__description {
+    font-size: 12px;
+    color: var(--survey-text-secondary);
   }
 
   &__tip {

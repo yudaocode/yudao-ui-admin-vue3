@@ -3,7 +3,11 @@
 import type { SurveyQuestion } from '@/api/survey/types'
 
 import { SurveyQuestionTypeEnum } from '@/utils/constants'
-import { isChoiceType, SURVEY_MULTI_CHOICE_TYPES } from '@/views/survey/components/schema'
+import {
+  isChoiceType,
+  SURVEY_MULTI_CHOICE_TYPES,
+  SURVEY_OPTION_DESCRIPTION_TYPES
+} from '@/views/survey/components/schema'
 
 import { patchObject } from '../utils'
 import OptionList from './option-list.vue'
@@ -34,6 +38,7 @@ const multiple = computed(() => SURVEY_MULTI_CHOICE_TYPES.includes(type.value))
     "
     :other="isChoiceType(type) && !isBoolean"
     :exclusive="multiple"
+    :description="SURVEY_OPTION_DESCRIPTION_TYPES.includes(type)"
     @change="(options, input) => emit('change', patchObject(question, { options }), input)"
   />
 </template>

@@ -1,12 +1,17 @@
 <!-- 选项列表：增删、排序、批量编辑、图片、填写与互斥；画布与属性面板共用 -->
 <script lang="ts" setup>
+import type { InputInstance } from 'element-plus'
+
 import type { SurveyOption } from '@/api/survey/types'
 
 import VueDraggable from 'vuedraggable'
 
 import { ImageUpload } from '@/components/upload'
 import { toPlainText } from '@/utils'
-import { createSurveyOption } from '@/views/survey/components/schema'
+import {
+  createSurveyOption,
+  SURVEY_MAX_OPTION_DESCRIPTION_LENGTH
+} from '@/views/survey/components/schema'
 
 import LinesDialog from '../common/lines-dialog.vue'
 import PipingPicker from '../common/piping-picker.vue'
@@ -22,6 +27,7 @@ const props = defineProps<{
   image?: boolean // 是否可设置图片
   other?: boolean // 是否可设置补充填写
   exclusive?: boolean // 是否可设置互斥
+  description?: boolean // 是否可设置补充说明
   inline?: boolean // 是否在画布中编辑，只保留常用操作
 }>()
 
@@ -34,6 +40,8 @@ const message = useMessage()
 const linesRef = ref<InstanceType<typeof LinesDialog>>()
 const focusedKey = ref<string>() // 最近编辑的选项，引用插入到该选项
 const inputRefs = new Map<string, InstanceType<typeof PlainInput>>()
+const descriptionKey = ref<string>() // 正在编辑说明的选项
+const descriptionRefs = new Map<string, InputInstance>()
 
 const list = computed(() => props.options ?? [])
 
@@ -50,6 +58,22 @@ function setInputRef(key: string, element: unknown) {
 async function focusOption(key?: string) {
   await nextTick()
   inputRefs.get(key ?? '')?.focus()
+}
+
+/** 记录说明输入框，用于展开后聚焦 */
+function setDescriptionRef(key: string, element: unknown) {
+  if (element) {
+    descriptionRefs.set(key, element as InputInstance)
+  } else {
+    descriptionRefs.delete(key)
+  }
+}
+
+/** 展开并聚焦选项说明 */
+async function handleDescription(key: string) {
+  descriptionKey.value = key
+  await nextTick()
+  descriptionRefs.get(key)?.focus()
 }
 
 /** 修改单个选项 */
@@ -139,68 +163,103 @@ function getFlagClass(active?: boolean) {
       @update:model-value="(value: SurveyOption[]) => emit('change', value)"
     >
       <template #item="{ element, index }: { element: SurveyOption; index: number }">
-        <div class="mb-6px flex items-center gap-6px">
-          <span
-            class="option-list__handle inline-flex cursor-grab text-[var(--el-text-color-placeholder)]"
-            title="拖动排序"
+        <div class="mb-6px">
+          <div class="flex items-center gap-6px">
+            <span
+              class="option-list__handle inline-flex cursor-grab text-[var(--el-text-color-placeholder)]"
+              title="拖动排序"
+            >
+              <Icon icon="ic:round-drag-indicator" :size="16" />
+            </span>
+            <ImageUpload
+              v-if="image"
+              :model-value="element.image"
+              height="44px"
+              width="44px"
+              directory="survey-design"
+              :show-btn-text="false"
+              @update:model-value="
+                (value) => handleUpdate(element.key, { image: (value as string) || undefined })
+              "
+            />
+            <PlainInput
+              :ref="(instance) => setInputRef(element.key, instance)"
+              :model-value="element.label"
+              placeholder="选项文案"
+              class="min-w-0 flex-1"
+              @focusin="focusedKey = element.key"
+              @update:model-value="(label) => handleUpdate(element.key, { label }, true)"
+              @enter="handleInsert(index)"
+              @remove="handleRemove(index)"
+              v-on="
+                fixed ? {} : { pasteLines: (lines: string[]) => handlePasteLines(index, lines) }
+              "
+            />
+            <button
+              v-if="other"
+              type="button"
+              class="h-22px cursor-pointer whitespace-nowrap border rounded-3px border-solid bg-transparent px-5px text-12px"
+              :class="getFlagClass(element.other)"
+              :aria-pressed="!!element.other"
+              title="选中后可以填写补充内容"
+              @click="handleUpdate(element.key, { other: element.other ? undefined : true })"
+            >
+              填写
+            </button>
+            <button
+              v-if="exclusive"
+              type="button"
+              class="h-22px cursor-pointer whitespace-nowrap border rounded-3px border-solid bg-transparent px-5px text-12px"
+              :class="getFlagClass(element.exclusive)"
+              :aria-pressed="!!element.exclusive"
+              title="选中后自动取消其它选项"
+              @click="
+                handleUpdate(element.key, { exclusive: element.exclusive ? undefined : true })
+              "
+            >
+              互斥
+            </button>
+            <ElButton
+              v-if="description"
+              link
+              :type="element.description ? 'primary' : undefined"
+              title="选项说明"
+              aria-label="选项说明"
+              @click="handleDescription(element.key)"
+            >
+              <Icon icon="ep:document" />
+            </ElButton>
+            <ElButton
+              v-if="!fixed"
+              link
+              title="删除选项"
+              aria-label="删除选项"
+              class="!ml-0"
+              :disabled="list.length <= 1"
+              @click="handleRemove(index)"
+            >
+              <Icon icon="ep:close" />
+            </ElButton>
+          </div>
+          <div
+            v-if="description && (element.description || descriptionKey === element.key)"
+            class="ml-22px mt-4px"
           >
-            <Icon icon="ic:round-drag-indicator" :size="16" />
-          </span>
-          <ImageUpload
-            v-if="image"
-            :model-value="element.image"
-            height="44px"
-            width="44px"
-            directory="survey-design"
-            :show-btn-text="false"
-            @update:model-value="
-              (value) => handleUpdate(element.key, { image: (value as string) || undefined })
-            "
-          />
-          <PlainInput
-            :ref="(instance) => setInputRef(element.key, instance)"
-            :model-value="element.label"
-            placeholder="选项文案"
-            class="min-w-0 flex-1"
-            @focusin="focusedKey = element.key"
-            @update:model-value="(label) => handleUpdate(element.key, { label }, true)"
-            @enter="handleInsert(index)"
-            @remove="handleRemove(index)"
-            v-on="fixed ? {} : { pasteLines: (lines: string[]) => handlePasteLines(index, lines) }"
-          />
-          <button
-            v-if="other"
-            type="button"
-            class="h-22px cursor-pointer whitespace-nowrap border rounded-3px border-solid bg-transparent px-5px text-12px"
-            :class="getFlagClass(element.other)"
-            :aria-pressed="!!element.other"
-            title="选中后可以填写补充内容"
-            @click="handleUpdate(element.key, { other: element.other ? undefined : true })"
-          >
-            填写
-          </button>
-          <button
-            v-if="exclusive"
-            type="button"
-            class="h-22px cursor-pointer whitespace-nowrap border rounded-3px border-solid bg-transparent px-5px text-12px"
-            :class="getFlagClass(element.exclusive)"
-            :aria-pressed="!!element.exclusive"
-            title="选中后自动取消其它选项"
-            @click="handleUpdate(element.key, { exclusive: element.exclusive ? undefined : true })"
-          >
-            互斥
-          </button>
-          <ElButton
-            v-if="!fixed"
-            link
-            title="删除选项"
-            aria-label="删除选项"
-            class="!ml-0"
-            :disabled="list.length <= 1"
-            @click="handleRemove(index)"
-          >
-            <Icon icon="ep:close" />
-          </ElButton>
+            <ElInput
+              :ref="(instance) => setDescriptionRef(element.key, instance)"
+              :model-value="element.description ?? ''"
+              :maxlength="SURVEY_MAX_OPTION_DESCRIPTION_LENGTH"
+              show-word-limit
+              size="small"
+              placeholder="选项说明，显示在选项文案下方"
+              :aria-label="`${toPlainText(element.label)}，选项说明`"
+              @update:model-value="
+                (value) => handleUpdate(element.key, { description: value || undefined }, true)
+              "
+              @focus="descriptionKey = element.key"
+              @blur="descriptionKey = undefined"
+            />
+          </div>
         </div>
       </template>
     </VueDraggable>

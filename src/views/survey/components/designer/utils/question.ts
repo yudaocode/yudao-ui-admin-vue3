@@ -21,6 +21,7 @@ import {
   isChoiceType,
   isDynamicOption,
   isFixedMatrixType,
+  SURVEY_BLANK_TYPES,
   SURVEY_CARRY_SOURCE_TYPES,
   SURVEY_DATE_TYPES,
   SURVEY_DYNAMIC_OPTION_TYPES,
@@ -29,6 +30,7 @@ import {
   SURVEY_MATRIX_NUMBER_TYPES,
   SURVEY_MULTI_CHOICE_TYPES,
   SURVEY_NUMBER_TYPES,
+  SURVEY_OPTION_DESCRIPTION_TYPES,
   SURVEY_TEXT_TYPES
 } from '../../schema'
 import { QUESTION_PROP_FIELDS } from './prop-fields'
@@ -225,23 +227,19 @@ export function cloneQuestion(question: SurveyQuestion): SurveyQuestion {
 }
 
 const CHOICE_TYPES = SURVEY_CARRY_SOURCE_TYPES // 判断题的选项固定，不参与切换
-const BLANK_TYPES: string[] = [
-  SurveyQuestionTypeEnum.MULTI_BLANK,
-  SurveyQuestionTypeEnum.HORZ_BLANK
-]
 
 const SAME_SHAPE_GROUPS = [
   SURVEY_TEXT_TYPES,
   SURVEY_NUMBER_TYPES,
   CHOICE_TYPES,
-  BLANK_TYPES,
+  SURVEY_BLANK_TYPES,
   SURVEY_MATRIX_NUMBER_TYPES
 ] // 组内答案形状相同，切换后沿用原 Key
 
 const CONVERTIBLE_GROUPS: string[][] = [
   [...SURVEY_TEXT_TYPES, ...SURVEY_NUMBER_TYPES],
   [...CHOICE_TYPES, SurveyQuestionTypeEnum.SORT, SurveyQuestionTypeEnum.PROPORTION],
-  BLANK_TYPES,
+  SURVEY_BLANK_TYPES,
   SURVEY_DATE_TYPES,
   SURVEY_FIXED_MATRIX_TYPES
 ] // 组内题型内容可以互相沿用
@@ -305,7 +303,8 @@ function cleanOption(option: SurveyOption, type: string): SurveyOption {
   return patchObject(option, {
     other: CHOICE_TYPES.includes(type) ? option.other : undefined,
     exclusive: SURVEY_MULTI_CHOICE_TYPES.includes(type) ? option.exclusive : undefined,
-    image: hasImage ? option.image : undefined
+    image: hasImage ? option.image : undefined,
+    description: SURVEY_OPTION_DESCRIPTION_TYPES.includes(type) ? option.description : undefined
   })
 }
 

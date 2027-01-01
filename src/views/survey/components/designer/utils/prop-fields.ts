@@ -16,6 +16,7 @@ import {
   SURVEY_MAX_OTHER_TEXT_LENGTH,
   SURVEY_MAX_PATTERN_LENGTH,
   SURVEY_MAX_PATTERN_MESSAGE_LENGTH,
+  SURVEY_MAX_TEXT_LENGTH,
   SURVEY_MAX_UPLOAD_COUNT,
   SURVEY_NUMBER_MAX_SCALE,
   SURVEY_RANDOM_NUMBER_LENGTH
@@ -150,8 +151,22 @@ const scaleTexts: PropField[] = [
 
 const textFields: PropField[] = [
   placeholder,
-  { name: 'minLength', label: '最少字数', control: 'number', min: 0, max: 10000, precision: 0 },
-  { name: 'maxLength', label: '最多字数', control: 'number', min: 1, max: 10000, precision: 0 },
+  {
+    name: 'minLength',
+    label: '最少字数',
+    control: 'number',
+    min: 0,
+    max: SURVEY_MAX_TEXT_LENGTH,
+    precision: 0
+  },
+  {
+    name: 'maxLength',
+    label: '最多字数',
+    control: 'number',
+    min: 1,
+    max: SURVEY_MAX_TEXT_LENGTH,
+    precision: 0
+  },
   {
     name: 'format',
     label: '内容格式',
@@ -444,8 +459,8 @@ export const QUESTION_PROP_FIELDS: Partial<Record<string, PropField[]>> = {
     }
   ],
   [SurveyQuestionTypeEnum.TIME]: [...range({ control: 'time' }), defaultAnswer],
-  [SurveyQuestionTypeEnum.MATRIX_SCALE]: scaleRange,
-  [SurveyQuestionTypeEnum.MATRIX_RATE]: [rateMax],
+  [SurveyQuestionTypeEnum.MATRIX_SCALE]: [...scaleRange, ...scaleTexts],
+  [SurveyQuestionTypeEnum.MATRIX_RATE]: [rateMax, ...scaleTexts],
   [SurveyQuestionTypeEnum.MATRIX_SLIDER]: sliderFields,
   [SurveyQuestionTypeEnum.MATRIX_NUMBER]: [...numberRange, numberPrecision],
   [SurveyQuestionTypeEnum.MATRIX_AUTO]: rowLimitFields,

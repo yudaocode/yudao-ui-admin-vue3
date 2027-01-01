@@ -5,13 +5,18 @@ import type { SurveyAxis, SurveyQuestion } from '@/api/survey/types'
 import VueDraggable from 'vuedraggable'
 
 import { toPlainText } from '@/utils'
-import { SurveyCellTypeEnum, SurveyQuestionTypeEnum } from '@/utils/constants'
+import {
+  SurveyCellTypeEnum,
+  SurveyQuestionTypeEnum,
+  SurveyTextFormatOptions
+} from '@/utils/constants'
 import {
   createSurveyAxis,
   createSurveyOption,
   getCellType,
   SURVEY_CHOICE_CELL_TYPES,
-  SURVEY_MATRIX_CHOICE_TYPES
+  SURVEY_MATRIX_CHOICE_TYPES,
+  SURVEY_MAX_TEXT_LENGTH
 } from '@/views/survey/components/schema'
 
 import LinesDialog from '../common/lines-dialog.vue'
@@ -104,7 +109,11 @@ function handleTypeChange(axis: SurveyAxis, cellType: string) {
   handleUpdate(axis.key, {
     type: cellType,
     options: needOptions ? options : undefined,
-    placeholder: PLACEHOLDER_CELL_TYPES.includes(cellType) ? axis.placeholder : undefined
+    placeholder: PLACEHOLDER_CELL_TYPES.includes(cellType) ? axis.placeholder : undefined,
+    // 格式与字数只用于文本
+    ...(cellType === SurveyCellTypeEnum.TEXT
+      ? {}
+      : { format: undefined, minLength: undefined, maxLength: undefined })
   })
   expandedKey.value = needOptions ? axis.key : expandedKey.value
 }
@@ -167,6 +176,11 @@ function handleBatch() {
 /** 该列能否设置占位提示 */
 function hasPlaceholder(axis: SurveyAxis) {
   return PLACEHOLDER_CELL_TYPES.includes(getCellType(props.question, axis))
+}
+
+/** 该填空项能否限制格式与字数 */
+function hasTextLimit(axis: SurveyAxis) {
+  return props.field === 'blanks' && getCellType(props.question, axis) === SurveyCellTypeEnum.TEXT
 }
 
 /** 是否有更多设置 */
@@ -252,7 +266,7 @@ function isExpandable(axis: SurveyAxis) {
               <Icon icon="ep:close" />
             </ElButton>
           </div>
-          <!-- 占位提示与列选项 -->
+          <!-- 占位提示、填空项的格式与字数、列选项 -->
           <div
             v-if="expandedKey === element.key && isExpandable(element)"
             class="ml-22px mt-6px rounded-4px bg-[var(--el-fill-color-light)] p-8px"
@@ -267,6 +281,57 @@ function isExpandable(axis: SurveyAxis) {
                 (value) => handleUpdate(element.key, { placeholder: value || undefined }, true)
               "
             />
+            <div
+              v-if="hasTextLimit(element)"
+              class="grid grid-cols-3 gap-6px text-12px leading-20px text-[var(--el-text-color-secondary)]"
+            >
+              <div>
+                <div>格式</div>
+                <ElSelect
+                  :model-value="element.format ?? undefined"
+                  aria-label="格式"
+                  placeholder="不限"
+                  clearable
+                  class="!w-full"
+                  @change="(value) => handleUpdate(element.key, { format: value || undefined })"
+                >
+                  <ElOption
+                    v-for="item in SurveyTextFormatOptions"
+                    :key="item.value"
+                    :label="item.label"
+                    :value="item.value"
+                  />
+                </ElSelect>
+              </div>
+              <div>
+                <div>最少字数</div>
+                <ElInputNumber
+                  :model-value="element.minLength ?? undefined"
+                  aria-label="最少字数"
+                  placeholder="不限"
+                  :min="0"
+                  :max="SURVEY_MAX_TEXT_LENGTH"
+                  :precision="0"
+                  :controls="false"
+                  class="!w-full"
+                  @change="(value) => handleUpdate(element.key, { minLength: value ?? undefined })"
+                />
+              </div>
+              <div>
+                <div>最多字数</div>
+                <ElInputNumber
+                  :model-value="element.maxLength ?? undefined"
+                  aria-label="最多字数"
+                  placeholder="不限"
+                  :min="1"
+                  :max="SURVEY_MAX_TEXT_LENGTH"
+                  :precision="0"
+                  :controls="false"
+                  class="!w-full"
+                  @change="(value) => handleUpdate(element.key, { maxLength: value ?? undefined })"
+                />
+              </div>
+            </div>
             <OptionList
               v-if="element.options"
               :options="element.options"

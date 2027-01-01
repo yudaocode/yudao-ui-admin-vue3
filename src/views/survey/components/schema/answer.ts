@@ -53,6 +53,7 @@ import {
   isChoiceType,
   isFixedMatrixType,
   isStorableNumber,
+  SURVEY_BLANK_TYPES,
   SURVEY_MAX_DYNAMIC_ROWS,
   SURVEY_MAX_UPLOAD_COUNT,
   SURVEY_MEMBER_TYPES,
@@ -71,6 +72,8 @@ const LAT_MAX = 90
 export const SURVEY_MAX_SCORE_REASON_LENGTH = 500 // 评分、NPS 补充说明的最大码点数
 
 export const SURVEY_MAX_OTHER_TEXT_LENGTH = 500 // 选项补充内容的最大字数
+
+export const SURVEY_MAX_TEXT_LENGTH = 10000 // 文本题、填空项可设置的最大字数
 
 export const SURVEY_DEFAULT_REASON_PLACEHOLDER = '请填写具体原因' // 未设置追问提示时的占位文案
 
@@ -270,7 +273,12 @@ export function normalizeAnswerText(type: string | null, value: unknown): string
 
 /** 归一化选项的补充内容；设置了格式时，写法与对应的文本题一致 */
 function normalizeOtherText(question: SurveyQuestion, value: unknown): string | null {
-  switch (getProp(question, 'otherFormat')) {
+  return normalizeFormatText(getProp(question, 'otherFormat'), value)
+}
+
+/** 按文本格式归一化文本，写法与对应的文本题一致；格式参见 SurveyTextFormatEnum 枚举，为空时不限制 */
+export function normalizeFormatText(format: unknown, value: unknown): string | null {
+  switch (format) {
     case SurveyTextFormatEnum.MOBILE:
       return normalizeAnswerText(SurveyQuestionTypeEnum.INPUT_MOBILE, value)
     case SurveyTextFormatEnum.EMAIL:
@@ -428,7 +436,7 @@ function normalizeCells(
   return emptyToNull(result)
 }
 
-/** 归一化单元格 */
+/** 归一化单元格、填空项 */
 function normalizeCell(question: SurveyQuestion, axis: SurveyAxis, value: unknown): any {
   switch (getCellType(question, axis)) {
     case SurveyCellTypeEnum.NUMBER:
@@ -439,7 +447,10 @@ function normalizeCell(question: SurveyQuestion, axis: SurveyAxis, value: unknow
     case SurveyCellTypeEnum.CHECKBOX:
       return emptyToNull(orderKeys(asKeys(value), getKeys(getCellOptions(question, axis))))
     default:
-      return normalizeAnswerText(null, value)
+      return normalizeFormatText(
+        SURVEY_BLANK_TYPES.includes(question.type) ? axis.format : null,
+        value
+      )
   }
 }
 
@@ -808,9 +819,14 @@ function containsAll(validKeys: string[], keys: string[]): boolean {
   return keys.every((key) => validKeys.includes(key))
 }
 
-/** 获取行、列、填空项的展示名称 */
+/** 获取行、列的展示名称 */
 function getAxisLabel(axis: SurveyAxis): string {
   return toPlainText(axis.label) || axis.key
+}
+
+/** 获取填空项的展示名称，没有名称时按序号返回，例如「第 2 空」 */
+export function getBlankLabel(blank: SurveyAxis, index: number): string {
+  return toPlainText(blank.label) || `第 ${index + 1} 空`
 }
 
 /** 校验文本 */
@@ -1330,16 +1346,18 @@ function validateCells(
   if (hasUnknownKey(source, getKeys(axes))) {
     addError('OPTION', '包含无效的列', rowLocation)
   }
-  for (const axis of axes ?? []) {
+  const isBlank = SURVEY_BLANK_TYPES.includes(question.type)
+  for (const [index, axis] of (axes ?? []).entries()) {
+    const axisLabel = isBlank ? getBlankLabel(axis, index) : getAxisLabel(axis)
     validateCell(addError, question, axis, readKey(source, axis.key), required, {
       rowKey,
       columnKey: axis.key,
-      label: `的「${rowLabel ? `${rowLabel} / ` : ''}${getAxisLabel(axis)}」`
+      label: `的「${rowLabel ? `${rowLabel} / ` : ''}${axisLabel}」`
     })
   }
 }
 
-/** 校验单元格 */
+/** 校验单元格、填空项 */
 function validateCell(
   addError: AddAnswerError,
   question: SurveyQuestion,
@@ -1379,7 +1397,31 @@ function validateCell(
     default:
       if (typeof value !== 'string') {
         addError('FORMAT', INVALID_FORMAT, location)
+      } else if (SURVEY_BLANK_TYPES.includes(question.type)) {
+        validateBlankText(addError, axis, value, location)
       }
+  }
+}
+
+/** 校验文本类型填空项的格式与字数，只提示首个不符合的限制 */
+function validateBlankText(
+  addError: AddAnswerError,
+  blank: SurveyAxis,
+  value: string,
+  location: AnswerLocation
+) {
+  const text = normalizeFormatText(blank.format, value)
+  if (text === null || !isTextFormatMatched(blank.format, text)) {
+    addError('FORMAT', INVALID_FORMAT, location)
+    return
+  }
+  const length = getCodePointLength(text)
+  const minLength = blank.minLength ?? 0
+  const maxLength = blank.maxLength ?? 0
+  if (length < minLength) {
+    addError('LENGTH', `至少输入 ${minLength} 个字`, location)
+  } else if (maxLength > 0 && length > maxLength) {
+    addError('LENGTH', `最多输入 ${maxLength} 个字`, location)
   }
 }
 

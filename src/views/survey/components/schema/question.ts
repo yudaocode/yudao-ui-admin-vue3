@@ -59,6 +59,8 @@ export const SURVEY_MAX_CASCADER_DEPTH = 4 // 级联最大层数
 
 export const SURVEY_MAX_UPLOAD_COUNT = 9 // 单题最大文件数
 
+export const SURVEY_MAX_OPTION_DESCRIPTION_LENGTH = 200 // 选项说明的最大字数
+
 export const SURVEY_RANDOM_NUMBER_LENGTH = { min: 4, max: 12, default: 6 } // 随机编号中随机部分的位数
 
 export const SURVEY_NUMBER_MAX_SCALE = 4 // 小数位数上限，对应 decimal(18,4)
@@ -95,6 +97,11 @@ export const SURVEY_TEXT_TYPES: string[] = [
   SurveyQuestionTypeEnum.INPUT_EMAIL,
   SurveyQuestionTypeEnum.INPUT_ID_CARD
 ] // 答案为单个文本的题型
+
+export const SURVEY_BLANK_TYPES: string[] = [
+  SurveyQuestionTypeEnum.MULTI_BLANK,
+  SurveyQuestionTypeEnum.HORZ_BLANK
+] // 由多个填空项组成的题型
 
 export const SURVEY_NUMBER_TYPES: string[] = [
   SurveyQuestionTypeEnum.INPUT_NUMBER,
@@ -145,6 +152,8 @@ export const SURVEY_VOTE_TYPES: string[] = [
   SurveyQuestionTypeEnum.IMAGE_RADIO,
   SurveyQuestionTypeEnum.IMAGE_CHECKBOX
 ] // 作答页可展示实时票数的题型
+
+export const SURVEY_OPTION_DESCRIPTION_TYPES = SURVEY_VOTE_TYPES // 静态选项可设置补充说明的题型
 
 export const SURVEY_MATRIX_CHOICE_TYPES: string[] = [
   SurveyQuestionTypeEnum.MATRIX_RADIO,

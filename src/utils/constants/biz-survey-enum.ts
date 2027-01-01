@@ -161,7 +161,7 @@ export const SurveyTextFormatOptions = [
   { label: '数字', value: SurveyTextFormatEnum.NUMBER },
   { label: '身份证号', value: SurveyTextFormatEnum.ID_CARD },
   { label: '网址', value: SurveyTextFormatEnum.URL }
-] // 问卷选项补充内容的格式选项
+] // 问卷选项补充内容、填空项的格式选项
 
 export const SurveyTextPatternOptions = [
   { label: '仅中文', value: '^[\\u4e00-\\u9fa5]+$', message: '只能填写中文' },

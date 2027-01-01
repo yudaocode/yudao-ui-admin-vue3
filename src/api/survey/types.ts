@@ -5,6 +5,7 @@ import type { SurveyQuestionStatRespVO } from '@/api/survey/statistics'
 export interface SurveyOption {
   key: string // 全卷唯一，仅「从源题同步」时共用
   label: string // 选项文案，支持 Piping
+  description?: string // 补充说明，纯文本，最多 200 字
   image?: string // 图片地址
   other?: boolean // 是否可填写补充文本
   exclusive?: boolean // 是否与其它选项互斥
@@ -19,6 +20,9 @@ export interface SurveyAxis {
   type?: string // 单元格类型，参见 SurveyCellTypeEnum 枚举，默认 text
   options?: SurveyOption[] // 单元格选项
   placeholder?: string // 占位提示
+  format?: string // 文本格式，参见 SurveyTextFormatEnum 枚举；仅文本类型的填空项生效
+  minLength?: number // 最少字数，生效范围同 format
+  maxLength?: number // 最多字数，生效范围同 format
 }
 
 /** 选项的外部接口配置 */

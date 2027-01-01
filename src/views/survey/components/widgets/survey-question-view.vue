@@ -11,6 +11,7 @@ import type { SurveyAnswerError, SurveyEvaluateResult } from '../schema'
 import type { SurveyRendererMode } from './types'
 
 import { toPlainText } from '@/utils'
+import { SurveyQuestionTypeEnum } from '@/utils/constants'
 
 import { getQuestionTypeMeta, isAnswerable, readKey, renderPiping } from '../schema'
 import { createRenderContext, SURVEY_RENDER_CONTEXT } from './context'
@@ -75,7 +76,13 @@ const rows = computed(() => {
   return keys ? list.filter((row) => keys.includes(row.key)) : list
 })
 const formula = computed(() => readKey(props.result?.formulas, props.question.key))
-const messages = computed(() => [...new Set(props.errors?.map((error) => error.message))])
+const invalid = computed(() => (props.errors?.length ?? 0) > 0)
+const messages = computed(() => {
+  // 多项填空的逐空错误展示在各填空项下方，不重复汇总
+  const isMultiBlank = props.question.type === SurveyQuestionTypeEnum.MULTI_BLANK
+  const errors = (props.errors ?? []).filter((error) => !isMultiBlank || !error.columnKey)
+  return [...new Set(errors.map((error) => error.message))]
+})
 
 /** 替换文案中的引用；没有答案来源时保留引用原文，便于设计器识别 */
 function render(text: string | undefined): string {
@@ -99,7 +106,7 @@ provide(SURVEY_RENDER_CONTEXT, {
   <div
     class="survey-question"
     :class="{
-      'is-error': messages.length > 0,
+      'is-error': invalid,
       'is-compact': baseContext.compact.value,
       'is-readonly': isReadonly
     }"

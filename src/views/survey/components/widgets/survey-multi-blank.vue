@@ -6,7 +6,7 @@ import type { SurveyWidgetProps } from './types'
 
 import { SurveyCellTypeEnum, SurveyQuestionTypeEnum } from '@/utils/constants'
 
-import { asMap, getProp, isEmptyValue, readKey, toText } from '../schema'
+import { asMap, getBlankLabel, getProp, isEmptyValue, readKey, toText } from '../schema'
 import NumberField from './controls/number-field.vue'
 import { useRenderContext } from './context'
 
@@ -34,9 +34,19 @@ function isRequired(blank: SurveyAxis): boolean {
   return props.question.required === true || blank.required === true
 }
 
+/** 获取填空项的错误提示，没有错误时返回空串 */
+function getError(blank: SurveyAxis): string {
+  return props.errors?.find((error) => error.columnKey === blank.key)?.message ?? ''
+}
+
 /** 填空项是否有错误 */
 function isInvalid(blank: SurveyAxis): boolean {
   return !!props.errors?.some((error) => error.columnKey === blank.key)
+}
+
+/** 获取句子中填空项的无障碍名称，没有名称时按序号返回 */
+function getAriaLabel(blank: SurveyAxis, index: number): string {
+  return renderLabel(blank.label) || getBlankLabel(blank, index)
 }
 
 /** 获取填空项的值 */
@@ -71,7 +81,7 @@ function handleChange(blank: SurveyAxis, value: unknown) {
           :disabled="disabled"
           :invalid="isInvalid(segment.blank)"
           :placeholder="segment.blank.placeholder"
-          :aria-label="renderLabel(segment.blank.label)"
+          :aria-label="getAriaLabel(segment.blank, index)"
           @update:model-value="handleChange(segment.blank, $event)"
         />
         <ElInput
@@ -80,7 +90,7 @@ function handleChange(blank: SurveyAxis, value: unknown) {
           :model-value="toText(getValue(segment.blank))"
           :disabled="disabled"
           :placeholder="segment.blank.placeholder"
-          :aria-label="renderLabel(segment.blank.label)"
+          :aria-label="getAriaLabel(segment.blank, index)"
           :aria-invalid="isInvalid(segment.blank) || undefined"
           autocomplete="off"
           @update:model-value="handleChange(segment.blank, $event)"
@@ -118,6 +128,9 @@ function handleChange(blank: SurveyAxis, value: unknown) {
         autocomplete="off"
         @update:model-value="handleChange(blank, $event)"
       />
+      <div v-if="isInvalid(blank)" class="multi-blank__error" role="alert">
+        {{ getError(blank) }}
+      </div>
     </div>
   </div>
 </template>
@@ -152,7 +165,7 @@ function handleChange(blank: SurveyAxis, value: unknown) {
     display: grid;
     grid-template-columns: minmax(80px, 160px) minmax(0, 1fr);
     align-items: center;
-    gap: 12px;
+    gap: 4px 12px;
   }
 
   &__label {
@@ -163,9 +176,20 @@ function handleChange(blank: SurveyAxis, value: unknown) {
     width: 100%;
   }
 
+  &__error {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--el-color-danger);
+    grid-column: 2;
+  }
+
   &.is-compact &__row {
     grid-template-columns: minmax(0, 1fr);
     gap: 4px;
+  }
+
+  &.is-compact &__error {
+    grid-column: 1;
   }
 }
 </style>

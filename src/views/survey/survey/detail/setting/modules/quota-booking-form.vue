@@ -2,7 +2,10 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
-import type { SurveyOptionQuotaCreateBookingListReqVO } from '@/api/survey/survey/option-quota'
+import type {
+  SurveyOptionQuotaCreateBookingListReqVO,
+  SurveyOptionQuotaCreateBookingListRespVO
+} from '@/api/survey/survey/option-quota'
 
 import dayjs from 'dayjs'
 
@@ -15,7 +18,7 @@ import { useSettingContext } from '../../use-setting-context'
 defineOptions({ name: 'SurveyQuotaBookingForm' })
 const emit = defineEmits<{ success: [] }>()
 
-const MAX_SLOTS_PER_REQUEST = 1000 // 单次生成上限
+const MAX_SLOTS_PER_REQUEST = 1000 // 每题单次生成上限
 const MAX_SLOTS_PER_QUESTION = 2000 // 单题累计上限
 
 const message = useMessage()
@@ -23,8 +26,10 @@ const { questions, readonly, setting } = useSettingContext()
 
 const dialogVisible = ref(false)
 const formLoading = ref(false)
-const defaultData: Omit<SurveyOptionQuotaCreateBookingListReqVO, 'surveyId'> = {
-  questionKey: '',
+const defaultData: Omit<SurveyOptionQuotaCreateBookingListReqVO, 'questionKey' | 'surveyId'> & {
+  questionKeys: string[] // 预约题，提交时逐题生成
+} = {
+  questionKeys: [],
   startDate: '',
   endDate: '',
   weekdays: [1, 2, 3, 4, 5],
@@ -37,7 +42,7 @@ const defaultData: Omit<SurveyOptionQuotaCreateBookingListReqVO, 'surveyId'> = {
 }
 const formData = ref(cloneDeep(defaultData))
 const formRules: FormRules = {
-  questionKey: [{ required: true, message: '预约题不能为空', trigger: 'change' }],
+  questionKeys: [{ required: true, type: 'array', message: '预约题不能为空', trigger: 'change' }],
   startDate: [{ required: true, message: '日期范围不能为空', trigger: 'change' }],
   weekdays: [{ required: true, type: 'array', message: '请至少选择一天', trigger: 'change' }],
   startTime: [{ validator: validateTime, trigger: 'change' }],
@@ -88,7 +93,14 @@ const daySlots = computed(() => {
   }
   return slots
 })
-const slotCount = computed(() => dayCount.value * daySlots.value.length)
+const slotCount = computed(() => dayCount.value * daySlots.value.length) // 单题的时段数
+const estimateText = computed(() => {
+  const count = formData.value.questionKeys.length
+  const text = `${dayCount.value} 天 × 每天 ${daySlots.value.length} 段`
+  return count > 1
+    ? `${count} 道预约题，每题 ${text} = ${slotCount.value} 个，共 ${count * slotCount.value} 个时段`
+    : `${text}，共 ${slotCount.value} 个时段`
+})
 
 /** 时间转为当天的分钟数 */
 function toMinutes(value: string) {
@@ -116,7 +128,7 @@ function open(questionKey?: string) {
   resetForm()
   const question =
     bookingQuestions.value.find((item) => item.key === questionKey) ?? bookingQuestions.value[0]
-  formData.value.questionKey = question?.key ?? ''
+  formData.value.questionKeys = question ? [question.key] : []
   dialogVisible.value = true
 }
 
@@ -132,21 +144,48 @@ async function submitForm() {
     message.warning('没有编辑权限，不能生成预约时段')
     return
   }
+  const { questionKeys, ...data } = formData.value
+  const total = { created: 0, updated: 0, skipped: 0 }
+  let finishedCount = 0
   formLoading.value = true
   try {
-    // 提交请求
-    const data = await createSurveyBookingQuotaList({
-      ...formData.value,
-      breakMinutes: formData.value.breakMinutes ?? 0,
-      surveyId: setting.value.surveyId
-    })
-    message.success(`新增 ${data.created} 个，更新 ${data.updated} 个，跳过 ${data.skipped} 个`)
+    // 提交请求，逐题生成
+    for (const questionKey of questionKeys) {
+      const result = await createSurveyBookingQuotaList({
+        ...data,
+        questionKey,
+        breakMinutes: data.breakMinutes ?? 0,
+        surveyId: setting.value.surveyId
+      })
+      total.created += result.created
+      total.updated += result.updated
+      total.skipped += result.skipped
+      finishedCount++
+    }
+    const prefix = questionKeys.length > 1 ? `已为 ${questionKeys.length} 道预约题生成：` : ''
+    message.success(`${prefix}${formatTotal(total)}`)
     dialogVisible.value = false
     // 发送操作成功的事件
+    emit('success')
+  } catch (error) {
+    if (finishedCount === 0) {
+      throw error
+    }
+    // 部分题目已生成：刷新列表，只保留未完成的题目以便重试
+    formData.value.questionKeys = questionKeys.slice(finishedCount)
+    const failed = bookingQuestions.value.find((item) => item.key === questionKeys[finishedCount])
+    message.warning(
+      `已为 ${finishedCount} 道预约题生成：${formatTotal(total)}；「${failed?.label ?? ''}」生成失败，未完成的 ${questionKeys.length - finishedCount} 道题可修改后重试`
+    )
     emit('success')
   } finally {
     formLoading.value = false
   }
+}
+
+/** 格式化生成结果的数量 */
+function formatTotal({ created, skipped, updated }: SurveyOptionQuotaCreateBookingListRespVO) {
+  return `新增 ${created} 个，更新 ${updated} 个，跳过 ${skipped} 个`
 }
 
 /** 重置表单 */
@@ -168,8 +207,15 @@ defineExpose({ open })
       :rules="formRules"
       label-width="100px"
     >
-      <ElFormItem label="预约题" prop="questionKey">
-        <ElSelect v-model="formData.questionKey" placeholder="请选择预约题" class="!w-full">
+      <ElFormItem label="预约题" prop="questionKeys">
+        <ElSelect
+          v-model="formData.questionKeys"
+          multiple
+          collapse-tags
+          collapse-tags-tooltip
+          placeholder="请选择预约题"
+          class="!w-full"
+        >
           <ElOption
             v-for="item in bookingQuestions"
             :key="item.key"
@@ -255,9 +301,9 @@ defineExpose({ open })
       <ElFormItem label="预计生成">
         <div class="w-full">
           <span :class="slotCount > MAX_SLOTS_PER_REQUEST ? 'text-[var(--el-color-danger)]' : ''">
-            {{ dayCount }} 天 × 每天 {{ daySlots.length }} 段，共 {{ slotCount }} 个时段
+            {{ estimateText }}
             <template v-if="slotCount > MAX_SLOTS_PER_REQUEST">
-              ，单次最多 {{ MAX_SLOTS_PER_REQUEST }} 个，请缩短日期范围
+              ，每题单次最多 {{ MAX_SLOTS_PER_REQUEST }} 个，请缩短日期范围
             </template>
           </span>
           <div class="text-12px leading-20px text-[var(--el-text-color-secondary)]">

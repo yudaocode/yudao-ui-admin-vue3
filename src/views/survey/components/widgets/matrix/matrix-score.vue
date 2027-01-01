@@ -16,6 +16,8 @@ defineOptions({ name: 'SurveyMatrixScore' })
 const props = defineProps<SurveyWidgetProps>()
 const modelValue = defineModel<any>()
 
+const STAR_WIDTH = 30 // 单颗星的宽度，含间距
+
 const { compact, renderLabel } = useRenderContext()
 
 const rows = computed(() => props.rows ?? props.question.rows ?? [])
@@ -30,6 +32,12 @@ const range = computed(() => {
     step: rule.step ?? 1
   }
 })
+const showTexts = computed(() => !props.readonly && !!(lowText.value || highText.value))
+const textsStyle = computed(() =>
+  props.question.type === SurveyQuestionTypeEnum.MATRIX_RATE
+    ? { width: 'fit-content', minWidth: `${range.value.max * STAR_WIDTH}px` }
+    : undefined
+) // 星星不占满整行，两端文案与首尾的星对齐
 
 /** 获取一行的分值 */
 function getValue(row: SurveyAxis) {
@@ -60,9 +68,12 @@ function handleChange(row: SurveyAxis, value: unknown) {
 
 <template>
   <div class="matrix-score" :class="{ 'is-compact': compact }">
-    <div v-if="!readonly && (lowText || highText)" class="matrix-score__texts">
-      <span>{{ lowText }}</span>
-      <span>{{ highText }}</span>
+    <!-- 宽屏在控件上方统一展示两端文案，窄屏逐行展示 -->
+    <div v-if="showTexts && !compact" class="matrix-score__header">
+      <div class="matrix-score__texts" :style="textsStyle">
+        <span>{{ lowText }}</span>
+        <span>{{ highText }}</span>
+      </div>
     </div>
     <div v-for="row in rows" :key="row.key" class="matrix-score__row">
       <div class="matrix-score__label" :class="{ 'is-error': isInvalid(row) }">
@@ -107,18 +118,37 @@ function handleChange(row: SurveyAxis, value: unknown) {
         :label="renderLabel(row.label)"
         @update:model-value="handleChange(row, $event)"
       />
+      <div v-if="showTexts && compact" class="matrix-score__texts" :style="textsStyle">
+        <span>{{ lowText }}</span>
+        <span>{{ highText }}</span>
+      </div>
     </div>
   </div>
 </template>
 
 <style lang="scss" scoped>
 .matrix-score {
+  &__header {
+    padding-left: 196px;
+  }
+
   &__texts {
     display: flex;
-    padding-left: 196px;
+    max-width: 100%;
     font-size: 12px;
+    line-height: 1.5;
     color: var(--survey-text-secondary);
     justify-content: space-between;
+    gap: 16px;
+
+    span {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    span:last-child {
+      text-align: right;
+    }
   }
 
   &__row {
@@ -149,10 +179,6 @@ function handleChange(row: SurveyAxis, value: unknown) {
   }
 
   &.is-compact {
-    .matrix-score__texts {
-      padding-left: 0;
-    }
-
     .matrix-score__row {
       padding: 12px 0;
       grid-template-columns: minmax(0, 1fr);
