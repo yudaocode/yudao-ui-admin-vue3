@@ -49,6 +49,7 @@ export interface SurveyRenderContext {
   sendSmsCode: ComputedRef<SurveySmsSender | undefined>
   smsCodes: Ref<Record<string, string>> // 已填写的短信验证码，题目 Key → 验证码
   smsSentTimes: Ref<Record<string, number>> // 短信验证码的发送时间，翻页后仍可继续倒计时
+  checkQuestion: (questionKey: string) => void // 立即校验单题并展示错误，用于扫码回填等不经过键盘输入的场景
   getWidget: (type: string) => Component | undefined // 获取题型对应的组件，供子表单渲染子题
   renderHtml: (html?: string) => string // 替换引用后的富文本，答案已转义
   renderLabel: (label?: string) => string // 替换引用后的纯文本
@@ -70,6 +71,7 @@ export interface SurveyRenderContextOptions {
   voteStats?: () => SurveyVoteStats | undefined
   sendSmsCode?: () => SurveySmsSender | undefined
   smsCodes?: Ref<Record<string, string>>
+  checkQuestion?: (questionKey: string) => void
 }
 
 export const SURVEY_RENDER_CONTEXT: InjectionKey<SurveyRenderContext> =
@@ -139,6 +141,7 @@ export function createRenderContext(options: SurveyRenderContextOptions = {}): S
     sendSmsCode: computed(() => options.sendSmsCode?.()),
     smsCodes: options.smsCodes ?? shallowRef({}),
     smsSentTimes: shallowRef({}),
+    checkQuestion: (questionKey) => options.checkQuestion?.(questionKey),
     getWidget: () => undefined,
     renderHtml: (html) => html ?? '',
     renderLabel: (label) => toPlainText(label)

@@ -15,8 +15,8 @@ import {
   getNumberRule,
   getQuestionTypeMeta,
   isChoiceType,
-  isNumberType,
-  SURVEY_MULTI_CHOICE_TYPES
+  isMultiChoice,
+  isNumberType
 } from './question'
 import { getQuestionMap } from './schema'
 
@@ -134,7 +134,7 @@ function getItemRange(question: SurveyQuestion, item: SurveyEvaluationItem): Sco
       return isNumberType(type) ? getNumberRange(question, item) : EMPTY_RANGE
     case SurveyEvaluationModeEnum.OPTION_SUM:
       return isChoiceType(type)
-        ? getKeysRange(item, getKeys(question.options), SURVEY_MULTI_CHOICE_TYPES.includes(type))
+        ? getKeysRange(item, getKeys(question.options), isMultiChoice(question))
         : EMPTY_RANGE
     case SurveyEvaluationModeEnum.MATRIX_ROW: {
       const row = getRowRange(question, item)

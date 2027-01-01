@@ -40,7 +40,12 @@ const INPUT_ATTRS: Record<
   }
 } // 输入框属性：手机键盘类型、自动填充与默认提示
 
-const { mode } = useRenderContext()
+const ScanCodeDialog = defineAsyncComponent(() => import('./controls/scan-code-dialog.vue')) // 点击扫码后才加载
+
+const { checkQuestion, mode } = useRenderContext()
+
+const scanLoaded = ref(false) // 是否已打开过扫码弹窗，打开前不渲染
+const scanVisible = ref(false)
 
 const type = computed(() => props.question.type)
 const isNumber = computed(() => type.value === SurveyQuestionTypeEnum.INPUT_NUMBER)
@@ -67,6 +72,26 @@ const showSmsCode = computed(
     isSmsVerified(props.question) &&
     (mode.value === 'fill' || mode.value === 'preview')
 )
+const scannable = computed(
+  () =>
+    type.value === SurveyQuestionTypeEnum.INPUT_TEXT &&
+    getProp(props.question, 'scanEnabled') === true &&
+    !props.disabled
+)
+
+/** 打开扫码弹窗 */
+function handleScan() {
+  scanLoaded.value = true
+  scanVisible.value = true
+}
+
+/** 回填识别结果并立即校验；子表单的子题在翻页或提交时随整题校验 */
+function handleScanSuccess(value: string) {
+  modelValue.value = value
+  if (!props.child) {
+    checkQuestion(props.question.key)
+  }
+}
 </script>
 
 <template>
@@ -94,7 +119,14 @@ const showSmsCode = computed(
       :aria-labelledby="labelId"
       :aria-invalid="invalid || undefined"
       @update:model-value="modelValue = $event === '' ? undefined : $event"
-    />
+    >
+      <template v-if="scannable" #suffix>
+        <ElButton link title="扫码填写" aria-label="扫码填写" @click="handleScan">
+          <Icon icon="ant-design:scan-outlined" :size="18" />
+        </ElButton>
+      </template>
+    </ElInput>
+    <ScanCodeDialog v-if="scanLoaded" v-model="scanVisible" @success="handleScanSuccess" />
     <!-- 只提示字数，不截断输入，避免粘贴的内容被静默丢弃 -->
     <div
       v-if="maxLength > 0 && !disabled"

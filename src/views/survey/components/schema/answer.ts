@@ -52,15 +52,15 @@ import {
   isAnswerable,
   isChoiceType,
   isFixedMatrixType,
+  isMultiChoice,
+  isSingleChoice,
   isStorableNumber,
   SURVEY_BLANK_TYPES,
   SURVEY_MAX_DYNAMIC_ROWS,
   SURVEY_MAX_UPLOAD_COUNT,
   SURVEY_MEMBER_TYPES,
-  SURVEY_MULTI_CHOICE_TYPES,
   SURVEY_NUMBER_TYPES,
   SURVEY_SCORE_CONFIG_TYPES,
-  SURVEY_SINGLE_CHOICE_TYPES,
   SURVEY_TEXT_TYPES
 } from './question'
 import { getQuestionMap } from './schema'
@@ -78,6 +78,7 @@ export const SURVEY_MAX_TEXT_LENGTH = 10000 // 文本题、填空项可设置的
 export const SURVEY_DEFAULT_REASON_PLACEHOLDER = '请填写具体原因' // 未设置追问提示时的占位文案
 
 const MOBILE_PATTERN = /^1[3-9]\d{9}$/ // 问卷手机号题接受全部 13 至 19 号段，比通用规则宽松
+const COLOR_PATTERN = /^#[0-9A-F]{6}$/
 const BOOKING_DATE_PATTERN = /^\d{8}$/
 const BOOKING_SLOT_PATTERN = /^([01]\d|2[0-3])[0-5]\d-([01]\d|2[0-3])[0-5]\d$/
 
@@ -196,8 +197,7 @@ export function normalizeAnswer(
   }
   const options = optionKeys ?? getKeys(question.options)
   if (isChoiceType(type)) {
-    const multiple = SURVEY_MULTI_CHOICE_TYPES.includes(type)
-    return normalizeChoice(question, multiple, value, options)
+    return normalizeChoice(question, isMultiChoice(question), value, options)
   }
   if (isFixedMatrixType(type)) {
     return normalizeMatrix(question, value, rowKeys ?? getKeys(question.rows))
@@ -208,6 +208,7 @@ export function normalizeAnswer(
     case SurveyQuestionTypeEnum.INPUT_MOBILE:
     case SurveyQuestionTypeEnum.INPUT_EMAIL:
     case SurveyQuestionTypeEnum.INPUT_ID_CARD:
+    case SurveyQuestionTypeEnum.COLOR:
     case SurveyQuestionTypeEnum.DATE:
     case SurveyQuestionTypeEnum.TIME:
     case SurveyQuestionTypeEnum.SIGNATURE:
@@ -254,7 +255,7 @@ export function normalizeAnswer(
   }
 }
 
-/** 归一化文本；手机号、邮箱、身份证按各自规则统一写法 */
+/** 归一化文本；手机号、邮箱、身份证、颜色按各自规则统一写法 */
 export function normalizeAnswerText(type: string | null, value: unknown): string | null {
   if (typeof value !== 'string' || isBlankText(value)) {
     return null
@@ -266,9 +267,23 @@ export function normalizeAnswerText(type: string | null, value: unknown): string
       return trimBlank(value).toLowerCase()
     case SurveyQuestionTypeEnum.INPUT_ID_CARD:
       return removeBlank(value).replace(/x/g, 'X')
+    case SurveyQuestionTypeEnum.COLOR:
+      return normalizeSurveyColor(value)
     default:
       return value
   }
+}
+
+/** 归一化色值：去首尾空白并转为大写，3 位缩写补齐为 6 位；不检查格式 */
+export function normalizeSurveyColor(value: string): string {
+  return trimBlank(value)
+    .toUpperCase()
+    .replace(/^#([0-9A-F])([0-9A-F])([0-9A-F])$/, '#$1$1$2$2$3$3')
+}
+
+/** 是否为 #RRGGBB 格式的大写色值 */
+export function isSurveyColor(value: unknown): value is string {
+  return typeof value === 'string' && COLOR_PATTERN.test(value)
 }
 
 /** 归一化选项的补充内容；设置了格式时，写法与对应的文本题一致 */
@@ -748,6 +763,11 @@ function validateValue(
     case SurveyQuestionTypeEnum.PROPORTION:
       validateProportion(addError, raw, options, location)
       break
+    case SurveyQuestionTypeEnum.COLOR:
+      if (!isSurveyColor(normalizeAnswerText(type, raw))) {
+        addError('FORMAT', INVALID_FORMAT, location)
+      }
+      break
     case SurveyQuestionTypeEnum.DATE:
     case SurveyQuestionTypeEnum.TIME:
       validateDateOrTime(addError, question, raw, location)
@@ -956,7 +976,7 @@ function validateSelection(
     addError('OPTION', INVALID_OPTION, location)
     return false
   }
-  if (SURVEY_SINGLE_CHOICE_TYPES.includes(question.type)) {
+  if (isSingleChoice(question)) {
     if (keys.length > 1) {
       addError('COUNT', '只能选择 1 项', location)
       return false

@@ -25,11 +25,11 @@ import {
   getCellType,
   getConditionValueKeys,
   isChoiceType,
+  isSingleChoice,
   isDynamicOption,
   isFixedMatrixType,
   SURVEY_DATE_TYPES,
   SURVEY_MATRIX_CHOICE_TYPES,
-  SURVEY_SINGLE_CHOICE_TYPES,
   toText
 } from '../../schema'
 
@@ -99,10 +99,9 @@ const DATE_LABELS: Partial<Record<string, string>> = {
 }
 
 const SINGLE_TYPES: string[] = [
-  ...SURVEY_SINGLE_CHOICE_TYPES,
   SurveyQuestionTypeEnum.CASCADER,
   SurveyQuestionTypeEnum.MATRIX_RADIO
-] // 只能选择一项的题型
+] // 选择题以外，只能选择一项的题型
 
 const SINGLE_CELL_TYPES: string[] = [SurveyCellTypeEnum.RADIO, SurveyCellTypeEnum.SELECT] // 只能选择一项的单元格类型
 
@@ -149,7 +148,10 @@ export function getOperatorLabel(op: string, question?: SurveyQuestion, colKey?:
   const col = findByKey(question.cols, colKey)
   const cellType = col ? getCellType(question, col) : ''
   if (isKeyCondition(question, colKey)) {
-    const single = SINGLE_TYPES.includes(question.type) || SINGLE_CELL_TYPES.includes(cellType)
+    const single =
+      isSingleChoice(question) ||
+      SINGLE_TYPES.includes(question.type) ||
+      SINGLE_CELL_TYPES.includes(cellType)
     return (single && SINGLE_LABELS[op]) || CHOICE_LABELS[op] || label
   }
   if (SURVEY_DATE_TYPES.includes(question.type) || cellType === SurveyCellTypeEnum.DATE) {

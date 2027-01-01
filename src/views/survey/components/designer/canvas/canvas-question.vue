@@ -49,10 +49,12 @@ const dynamic = computed(() => isDynamicOption(props.question))
 const inlineOptions = computed(
   () =>
     !dynamic.value &&
+    props.question.type !== SurveyQuestionTypeEnum.IMAGE_HOTSPOT &&
     (isChoiceType(props.question.type) ||
       props.question.type === SurveyQuestionTypeEnum.PROPORTION ||
       props.question.type === SurveyQuestionTypeEnum.SORT)
-)
+) // 图片热点的热区在属性面板中编辑，画布始终展示底图
+const isDescription = computed(() => props.question.type === SurveyQuestionTypeEnum.DESCRIPTION)
 const optionSources = computed(() => {
   const children = props.question.children ?? []
   const sources = dynamic.value ? [getSourceText(props.question)] : []
@@ -184,12 +186,12 @@ watch(dictTypes, (types) => types.forEach((type) => loadDictTypes(type)), { imme
           disabled
         />
       </div>
-      <!-- 第一次点击选中，再次点击才打开编辑 -->
+      <!-- 图文说明第一次点击选中，再次点击才打开编辑；图片轮播在属性面板中编辑 -->
       <div
         v-else
         class="min-h-24px"
-        title="选中后点击编辑"
-        @click="selected && openContentEditor(question)"
+        :title="isDescription ? '选中后点击编辑' : undefined"
+        @click="selected && isDescription && openContentEditor(question)"
       >
         <SurveyQuestionView
           class="pointer-events-none"
@@ -199,7 +201,7 @@ watch(dictTypes, (types) => types.forEach((type) => loadDictTypes(type)), { imme
           disabled
         />
         <span
-          v-if="!toPlainText(question.title) && !question.props?.content"
+          v-if="isDescription && !toPlainText(question.title) && !question.props?.content"
           class="text-[var(--survey-text-secondary)]"
         >
           点击编辑图文内容

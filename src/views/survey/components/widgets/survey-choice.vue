@@ -11,9 +11,9 @@ import {
   asMap,
   getIntProp,
   getProp,
+  isMultiChoice,
   readKey,
   SURVEY_MAX_OTHER_TEXT_LENGTH,
-  SURVEY_MULTI_CHOICE_TYPES,
   SURVEY_VOTE_TYPES,
   toText
 } from '../schema'
@@ -23,6 +23,8 @@ import {
   buildChoiceAnswer,
   formatChoice,
   getChoiceText,
+  getMaxSelect,
+  getSelectLimitTip,
   getValidChoiceKeys,
   toggleChoiceKey
 } from './controls/choice'
@@ -39,16 +41,14 @@ const { compact, renderLabel } = context
 const groupName = useId()
 
 const options = computed(() => props.options ?? props.question.options ?? [])
-const multiple = computed(() => SURVEY_MULTI_CHOICE_TYPES.includes(props.question.type))
+const multiple = computed(() => isMultiChoice(props.question))
 const isImage = computed(
   () =>
     props.question.type === SurveyQuestionTypeEnum.IMAGE_CHECKBOX ||
     props.question.type === SurveyQuestionTypeEnum.IMAGE_RADIO
 )
 const selectedKeys = computed(() => getValidChoiceKeys(options.value, modelValue.value))
-const maxSelect = computed(() =>
-  multiple.value ? Math.max(0, getIntProp(props.question, 'maxSelect', 0)) : 0
-)
+const maxSelect = computed(() => getMaxSelect(props.question))
 const otherPlaceholder = computed(
   () => toText(getProp(props.question, 'otherPlaceholder')) || '请补充说明'
 )
@@ -64,17 +64,7 @@ const listStyle = computed(() =>
     ? { gridTemplateColumns: `repeat(${columns.value}, minmax(0, 1fr))` }
     : undefined
 )
-const limitTip = computed(() => {
-  if (!multiple.value) {
-    return ''
-  }
-  const min = Math.min(getIntProp(props.question, 'minSelect', 0), options.value.length)
-  const texts = [
-    min > 0 ? `至少选 ${min} 项` : '',
-    maxSelect.value > 0 ? `最多选 ${maxSelect.value} 项` : ''
-  ]
-  return texts.filter(Boolean).join('，')
-})
+const limitTip = computed(() => getSelectLimitTip(props.question, options.value.length))
 const answerText = computed(() =>
   formatChoice(props.question.options ?? [], modelValue.value, renderLabel)
 )

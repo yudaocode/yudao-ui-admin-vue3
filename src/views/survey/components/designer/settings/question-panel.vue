@@ -36,9 +36,11 @@ import {
 } from '../utils'
 import AxisList from './axis-list.vue'
 import BlankSentence from './blank-sentence.vue'
+import CarouselImages from './carousel-images.vue'
 import CascaderOptions from './cascader-options.vue'
 import ChildList from './child-list.vue'
 import FormulaEditor from './formula-editor.vue'
+import HotspotField from './hotspot-field.vue'
 import LogicRuleDialog from './logic-rule-dialog.vue'
 import OptionSource from './option-source.vue'
 import PropFields from './prop-fields.vue'
@@ -223,6 +225,9 @@ watch(hasAddress, (value) => value && loadAreas(), { immediate: true })
           {{ toPlainText(question.props?.content) || '点击编辑图文内容' }}
         </button>
       </ElFormItem>
+      <ElFormItem v-else-if="question.type === SurveyQuestionTypeEnum.CAROUSEL" label="图片">
+        <CarouselImages :key="question.key" :question="question" @change="editQuestion" />
+      </ElFormItem>
       <template v-else>
         <ElFormItem>
           <template #label>
@@ -274,6 +279,12 @@ watch(hasAddress, (value) => value && loadAreas(), { immediate: true })
       <ElFormItem v-else-if="SURVEY_DYNAMIC_OPTION_TYPES.includes(question.type)" label="选项">
         <OptionSource :question="question" :apply="editQuestion" />
       </ElFormItem>
+      <HotspotField
+        v-else-if="question.type === SurveyQuestionTypeEnum.IMAGE_HOTSPOT"
+        :key="question.key"
+        :question="question"
+        :apply="editQuestion"
+      />
       <ElFormItem
         v-else-if="hasOptions"
         :label="question.type === SurveyQuestionTypeEnum.MATRIX_SELECT ? '下拉选项' : '选项'"

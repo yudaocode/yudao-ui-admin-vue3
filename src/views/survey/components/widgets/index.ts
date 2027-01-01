@@ -1,5 +1,7 @@
 export type * from './types'
 export { createRenderContext, SURVEY_RENDER_CONTEXT } from './context'
+export { default as SurveyColorSwatch } from './controls/color-swatch.vue'
+export { getHotspotStyle } from './controls/hotspot'
 export { default as SurveyHeader } from './survey-header.vue'
 export { default as SurveyRenderer } from './survey-renderer.vue'
 export { default as SurveyQuestionView } from './survey-question-view.vue'

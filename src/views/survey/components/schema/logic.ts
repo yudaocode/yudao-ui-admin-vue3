@@ -171,6 +171,7 @@ function getOperand(
     case SurveyQuestionTypeEnum.INPUT_MOBILE:
     case SurveyQuestionTypeEnum.INPUT_EMAIL:
     case SurveyQuestionTypeEnum.INPUT_ID_CARD:
+    case SurveyQuestionTypeEnum.COLOR:
       return {
         kind: 'text',
         value: answer

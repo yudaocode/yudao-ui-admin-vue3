@@ -11,7 +11,11 @@ import {
 
 import {
   isDynamicOption,
+  isMultiChoice,
+  SURVEY_CAROUSEL_HEIGHT,
+  SURVEY_CAROUSEL_INTERVAL,
   SURVEY_DENIED_EXTENSIONS,
+  SURVEY_MAX_COLOR_PRESETS,
   SURVEY_MAX_DYNAMIC_ROWS,
   SURVEY_MAX_OTHER_TEXT_LENGTH,
   SURVEY_MAX_PATTERN_LENGTH,
@@ -27,6 +31,7 @@ export interface PropField {
   name: string // 属性名
   label: string // 名称
   control:
+    | 'colors'
     | 'date'
     | 'default'
     | 'extensions'
@@ -345,7 +350,16 @@ const dateFields: PropField[] = [
 ]
 
 export const QUESTION_PROP_FIELDS: Partial<Record<string, PropField[]>> = {
-  [SurveyQuestionTypeEnum.INPUT_TEXT]: [...plainTextFields, notRepeat],
+  [SurveyQuestionTypeEnum.INPUT_TEXT]: [
+    ...plainTextFields,
+    {
+      name: 'scanEnabled',
+      label: '允许扫码/识图填报',
+      control: 'switch',
+      tip: '填写页输入框旁显示扫码按钮，支持摄像头扫码（需 HTTPS）或上传条码/二维码图片识别回填'
+    },
+    notRepeat
+  ],
   [SurveyQuestionTypeEnum.INPUT_TEXTAREA]: plainTextFields,
   [SurveyQuestionTypeEnum.INPUT_MOBILE]: [
     placeholder,
@@ -367,6 +381,15 @@ export const QUESTION_PROP_FIELDS: Partial<Record<string, PropField[]>> = {
     unit,
     defaultAnswer,
     notRepeat
+  ],
+  [SurveyQuestionTypeEnum.COLOR]: [
+    {
+      name: 'presets',
+      label: '预设色板',
+      control: 'colors',
+      tip: `填写者可以直接点选，也可以自行取色；最多 ${SURVEY_MAX_COLOR_PRESETS} 个`
+    },
+    defaultAnswer
   ],
   [SurveyQuestionTypeEnum.RADIO]: [
     ...layoutFields,
@@ -395,6 +418,10 @@ export const QUESTION_PROP_FIELDS: Partial<Record<string, PropField[]>> = {
     shuffleOptions,
     ...otherFields,
     ...voteFields
+  ],
+  [SurveyQuestionTypeEnum.IMAGE_HOTSPOT]: [
+    { name: 'multiple', label: '允许多选', control: 'switch' },
+    ...selectLimitFields.map((field) => ({ ...field, visible: isMultiChoice }))
   ],
   [SurveyQuestionTypeEnum.SELECT_RADIO]: [shuffleOptions, ...otherFields, defaultAnswer],
   [SurveyQuestionTypeEnum.SELECT_CHECKBOX]: [
@@ -551,6 +578,28 @@ export const QUESTION_PROP_FIELDS: Partial<Record<string, PropField[]>> = {
   ],
   [SurveyQuestionTypeEnum.DESCRIPTION]: [
     { name: 'divider', label: '显示分割线', control: 'switch' }
+  ],
+  [SurveyQuestionTypeEnum.CAROUSEL]: [
+    { name: 'autoplay', label: '自动轮播', control: 'switch', defaultValue: true },
+    {
+      name: 'interval',
+      label: '切换间隔（秒）',
+      control: 'number',
+      min: SURVEY_CAROUSEL_INTERVAL.min,
+      max: SURVEY_CAROUSEL_INTERVAL.max,
+      precision: 0,
+      defaultValue: SURVEY_CAROUSEL_INTERVAL.default,
+      visible: (question) => question.props?.autoplay !== false
+    },
+    {
+      name: 'height',
+      label: '高度（像素）',
+      control: 'number',
+      min: SURVEY_CAROUSEL_HEIGHT.min,
+      max: SURVEY_CAROUSEL_HEIGHT.max,
+      precision: 0,
+      defaultValue: SURVEY_CAROUSEL_HEIGHT.default
+    }
   ]
 }
 

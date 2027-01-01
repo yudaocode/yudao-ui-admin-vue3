@@ -106,6 +106,8 @@ const TYPE_NAMES = new Map<string, string>([
 ])
 
 const UNSUPPORTED_TYPES: string[] = [
+  SurveyQuestionTypeEnum.IMAGE_HOTSPOT,
+  SurveyQuestionTypeEnum.CAROUSEL,
   SurveyQuestionTypeEnum.FORMULA,
   SurveyQuestionTypeEnum.MATRIX_AUTO,
   SurveyQuestionTypeEnum.SUBFORM

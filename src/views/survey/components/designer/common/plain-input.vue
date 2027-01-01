@@ -12,6 +12,7 @@ const props = defineProps<{
   modelValue?: string // HTML 文案
   placeholder?: string // 占位提示
   multiline?: boolean // 是否自动换行显示，内容仍为一行
+  maxlength?: number // 最大字数，缺省时不限
 }>()
 
 const emit = defineEmits<{
@@ -103,6 +104,7 @@ defineExpose({ focus, insert })
     :type="multiline ? 'textarea' : 'text'"
     :autosize="multiline"
     :rows="1"
+    :maxlength="maxlength"
     resize="none"
     :placeholder="placeholder"
     :aria-label="placeholder"

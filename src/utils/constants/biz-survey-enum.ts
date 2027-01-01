@@ -71,12 +71,14 @@ export const SurveyQuestionTypeEnum = {
   INPUT_MOBILE: 'input_mobile', // 手机号
   INPUT_EMAIL: 'input_email', // 邮箱
   INPUT_ID_CARD: 'input_id_card', // 身份证
+  COLOR: 'color', // 颜色选择
   MULTI_BLANK: 'multi_blank', // 多项填空
   HORZ_BLANK: 'horz_blank', // 横向填空
   RADIO: 'radio', // 单选
   CHECKBOX: 'checkbox', // 多选
   IMAGE_RADIO: 'image_radio', // 图片单选
   IMAGE_CHECKBOX: 'image_checkbox', // 图片多选
+  IMAGE_HOTSPOT: 'image_hotspot', // 图片热点
   BOOLEAN: 'boolean', // 判断
   SELECT_RADIO: 'select_radio', // 下拉单选
   SELECT_CHECKBOX: 'select_checkbox', // 下拉多选
@@ -111,6 +113,7 @@ export const SurveyQuestionTypeEnum = {
   DEPT_SELECT: 'dept_select', // 部门选择
   RANDOM_NUMBER: 'random_number', // 随机编号
   DESCRIPTION: 'description', // 图文说明
+  CAROUSEL: 'carousel', // 图片轮播
   PAGE_BREAK: 'page_break' // 分页符
 } as const
 

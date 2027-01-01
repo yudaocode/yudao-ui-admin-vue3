@@ -8,6 +8,7 @@ import { downloadFileFromUrl } from '@/utils/download'
 import { getFileNameFromUrl, isImageFile } from '@/utils/file'
 import { isUrl } from '@/utils/validator'
 import { getProp, toText } from '@/views/survey/components/schema'
+import { SurveyColorSwatch } from '@/views/survey/components/widgets'
 import { getAnswerFiles } from '@/views/survey/utils'
 
 defineOptions({ name: 'SurveyDataAnswerCell' })
@@ -139,6 +140,7 @@ async function handleCopy() {
 
   <!-- 文本 -->
   <div v-else-if="text" class="group flex items-center gap-4px" @mouseenter="handleMouseEnter">
+    <SurveyColorSwatch v-if="question.type === SurveyQuestionTypeEnum.COLOR" :color="text" />
     <ElTooltip :disabled="!overflowed" :persistent="false" placement="top">
       <template #content>
         <div class="max-h-300px max-w-480px overflow-y-auto whitespace-pre-wrap break-all">

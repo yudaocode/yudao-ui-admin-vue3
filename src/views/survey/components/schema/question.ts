@@ -9,11 +9,13 @@ import {
   SurveyRandomNumberRuleEnum
 } from '@/utils/constants'
 
-/** 共享组件名，共 16 个 */
+/** 共享组件名，共 18 个 */
 export type SurveyComponentName =
   | 'SurveyInput'
+  | 'SurveyColor'
   | 'SurveyMultiBlank'
   | 'SurveyChoice'
+  | 'SurveyHotspot'
   | 'SurveySelect'
   | 'SurveyRate'
   | 'SurveySort'
@@ -60,6 +62,16 @@ export const SURVEY_MAX_CASCADER_DEPTH = 4 // 级联最大层数
 export const SURVEY_MAX_UPLOAD_COUNT = 9 // 单题最大文件数
 
 export const SURVEY_MAX_OPTION_DESCRIPTION_LENGTH = 200 // 选项说明的最大字数
+
+export const SURVEY_MAX_COLOR_PRESETS = 12 // 颜色选择题预设色板的最大数量
+
+export const SURVEY_MAX_CAROUSEL_IMAGES = 10 // 图片轮播的最大图片数
+
+export const SURVEY_MAX_CAROUSEL_CAPTION_LENGTH = 100 // 轮播图片说明的最大字数
+
+export const SURVEY_CAROUSEL_INTERVAL = { min: 2, max: 30, default: 4 } // 图片轮播的切换间隔，单位秒
+
+export const SURVEY_CAROUSEL_HEIGHT = { min: 120, max: 600, default: 260 } // 图片轮播的高度，单位像素
 
 export const SURVEY_RANDOM_NUMBER_LENGTH = { min: 4, max: 12, default: 6 } // 随机编号中随机部分的位数
 
@@ -133,7 +145,8 @@ export const SURVEY_DEFAULT_VALUE_TYPES: string[] = [
   SurveyQuestionTypeEnum.CHECKBOX,
   SurveyQuestionTypeEnum.SELECT_CHECKBOX,
   SurveyQuestionTypeEnum.DATE,
-  SurveyQuestionTypeEnum.TIME
+  SurveyQuestionTypeEnum.TIME,
+  SurveyQuestionTypeEnum.COLOR
 ] // 可设置默认值的题型，只用于顶层题目
 
 export const SURVEY_MEMBER_TYPES: string[] = [
@@ -179,22 +192,27 @@ export const SURVEY_SUBFORM_CHILD_TYPES: string[] = [
   SurveyQuestionTypeEnum.TIME
 ] // 子表单允许的子题
 
-export const SURVEY_CARRY_SOURCE_TYPES: string[] = [
+export const SURVEY_CONVERTIBLE_CHOICE_TYPES: string[] = [
   SurveyQuestionTypeEnum.RADIO,
   SurveyQuestionTypeEnum.CHECKBOX,
   SurveyQuestionTypeEnum.IMAGE_RADIO,
   SurveyQuestionTypeEnum.IMAGE_CHECKBOX,
   SurveyQuestionTypeEnum.SELECT_RADIO,
   SurveyQuestionTypeEnum.SELECT_CHECKBOX
+] // 选项可以互相沿用的选择题；判断题的选项固定，图片热点的选项带有坐标，均不包含
+
+export const SURVEY_CARRY_SOURCE_TYPES: string[] = [
+  ...SURVEY_CONVERTIBLE_CHOICE_TYPES,
+  SurveyQuestionTypeEnum.IMAGE_HOTSPOT
 ] // show_options 允许的源题
 
 export const SURVEY_CARRY_OPTION_TARGET_TYPES: string[] = [
-  ...SURVEY_CARRY_SOURCE_TYPES,
+  ...SURVEY_CONVERTIBLE_CHOICE_TYPES,
   SurveyQuestionTypeEnum.SORT,
   SurveyQuestionTypeEnum.PROPORTION
 ] // show_options 作用于选项时允许的目标题
 
-export const SURVEY_SHUFFLE_OPTION_TYPES = SURVEY_CARRY_OPTION_TARGET_TYPES // 允许选项随机排序的题型，不含判断与级联
+export const SURVEY_SHUFFLE_OPTION_TYPES = SURVEY_CARRY_OPTION_TARGET_TYPES // 允许选项随机排序的题型，不含判断、图片热点与级联
 
 export const SURVEY_DYNAMIC_OPTION_TYPES: string[] = [
   SurveyQuestionTypeEnum.RADIO,
@@ -375,6 +393,15 @@ export const SURVEY_QUESTION_TYPES: SurveyQuestionTypeMeta[] = [
     pii: true
   }),
   define(
+    SurveyQuestionTypeEnum.COLOR,
+    '颜色选择',
+    'SurveyColor',
+    'text',
+    'ep:brush',
+    { pipeable: true },
+    () => ({ props: { presets: [] } })
+  ),
+  define(
     SurveyQuestionTypeEnum.MULTI_BLANK,
     '多项填空',
     'SurveyMultiBlank',
@@ -441,6 +468,15 @@ export const SURVEY_QUESTION_TYPES: SurveyQuestionTypeMeta[] = [
     'ep:picture-filled',
     { quotable: true, pipeable: true },
     options('图片 1', '图片 2', '图片 3')
+  ),
+  define(
+    SurveyQuestionTypeEnum.IMAGE_HOTSPOT,
+    '图片热点',
+    'SurveyHotspot',
+    'choice',
+    'ep:aim',
+    { quotable: true, pipeable: true },
+    () => ({ options: [], props: { image: '', multiple: false } })
   ),
   define(
     SurveyQuestionTypeEnum.BOOLEAN,
@@ -762,6 +798,23 @@ export const SURVEY_QUESTION_TYPES: SurveyQuestionTypeMeta[] = [
     () => ({ title: '', props: { content: '请输入说明内容', divider: false } })
   ),
   define(
+    SurveyQuestionTypeEnum.CAROUSEL,
+    '图片轮播',
+    'SurveyStatic',
+    'layout',
+    'ep:film',
+    { answerable: false },
+    () => ({
+      title: '',
+      props: {
+        images: [],
+        autoplay: true,
+        interval: SURVEY_CAROUSEL_INTERVAL.default,
+        height: SURVEY_CAROUSEL_HEIGHT.default
+      }
+    })
+  ),
+  define(
     SurveyQuestionTypeEnum.PAGE_BREAK,
     '分页符',
     'SurveyStatic',
@@ -786,7 +839,23 @@ export function isAnswerable(type: string): boolean {
 
 /** 是否为选择类题型，答案形态为 { keys, texts } */
 export function isChoiceType(type: string): boolean {
-  return SURVEY_SINGLE_CHOICE_TYPES.includes(type) || SURVEY_MULTI_CHOICE_TYPES.includes(type)
+  return (
+    SURVEY_SINGLE_CHOICE_TYPES.includes(type) ||
+    SURVEY_MULTI_CHOICE_TYPES.includes(type) ||
+    type === SurveyQuestionTypeEnum.IMAGE_HOTSPOT
+  )
+}
+
+/** 是否为可以多选的选择题；图片热点由 multiple 属性决定 */
+export function isMultiChoice(question: SurveyQuestion): boolean {
+  return question.type === SurveyQuestionTypeEnum.IMAGE_HOTSPOT
+    ? question.props?.multiple === true
+    : SURVEY_MULTI_CHOICE_TYPES.includes(question.type)
+}
+
+/** 是否为只能单选的选择题；图片热点由 multiple 属性决定 */
+export function isSingleChoice(question: SurveyQuestion): boolean {
+  return isChoiceType(question.type) && !isMultiChoice(question)
 }
 
 /** 是否为数值题，含公式 */
@@ -902,6 +971,7 @@ function getValueOperators(
     case SurveyQuestionTypeEnum.INPUT_MOBILE:
     case SurveyQuestionTypeEnum.INPUT_EMAIL:
     case SurveyQuestionTypeEnum.INPUT_ID_CARD:
+    case SurveyQuestionTypeEnum.COLOR:
       return SET_OPERATORS
     case SurveyQuestionTypeEnum.DATE:
     case SurveyQuestionTypeEnum.TIME:

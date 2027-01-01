@@ -9,6 +9,7 @@ import {
   SurveyTextStatViewOptions
 } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
+import { SurveyColorSwatch } from '@/views/survey/components/widgets'
 
 import { useDataContext } from '../use-data-context'
 import { getFilterCols } from '../utils'
@@ -39,6 +40,7 @@ const visibleTexts = computed(() =>
   expanded.value ? texts.value : texts.value.slice(0, COLLAPSED_COUNT)
 )
 
+const isColor = computed(() => props.stat.type === SurveyQuestionTypeEnum.COLOR)
 const words = computed(() => props.stat.words ?? [])
 const isWordCloud = computed(
   () => words.value.length > 0 && viewMode.value === SurveyTextStatViewEnum.WORD_CLOUD
@@ -90,7 +92,7 @@ async function handleColChange() {
       </template>
     </div>
     <template v-if="isWordCloud">
-      <DataStatWords :words="words" />
+      <DataStatWords :words="words" :color="isColor" />
     </template>
     <template v-else>
       <ul v-if="texts.length" class="m-0 list-none p-0">
@@ -99,7 +101,12 @@ async function handleColChange() {
           :key="index"
           class="flex gap-16px border-b border-[var(--el-border-color-lighter)] py-8px text-13px"
         >
-          <span class="min-w-0 flex-1 whitespace-pre-wrap break-words">{{ item.value }}</span>
+          <span v-if="isColor" class="min-w-0 flex flex-1 items-center gap-6px">
+            <SurveyColorSwatch :color="item.value" />{{ item.value }}
+          </span>
+          <span v-else class="min-w-0 flex-1 whitespace-pre-wrap break-words">
+            {{ item.value }}
+          </span>
           <span class="flex-none text-[var(--el-text-color-secondary)]">
             {{ item.answerId ? formatDateTime(item.endTime) : formatDate(item.endTime) }}
           </span>

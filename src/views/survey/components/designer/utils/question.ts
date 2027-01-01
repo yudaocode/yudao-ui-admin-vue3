@@ -22,7 +22,7 @@ import {
   isDynamicOption,
   isFixedMatrixType,
   SURVEY_BLANK_TYPES,
-  SURVEY_CARRY_SOURCE_TYPES,
+  SURVEY_CONVERTIBLE_CHOICE_TYPES,
   SURVEY_DATE_TYPES,
   SURVEY_DYNAMIC_OPTION_TYPES,
   SURVEY_FIXED_MATRIX_TYPES,
@@ -226,19 +226,21 @@ export function cloneQuestion(question: SurveyQuestion): SurveyQuestion {
   return remapQuestions([question]).questions[0]
 }
 
-const CHOICE_TYPES = SURVEY_CARRY_SOURCE_TYPES // 判断题的选项固定，不参与切换
-
 const SAME_SHAPE_GROUPS = [
   SURVEY_TEXT_TYPES,
   SURVEY_NUMBER_TYPES,
-  CHOICE_TYPES,
+  SURVEY_CONVERTIBLE_CHOICE_TYPES,
   SURVEY_BLANK_TYPES,
   SURVEY_MATRIX_NUMBER_TYPES
 ] // 组内答案形状相同，切换后沿用原 Key
 
 const CONVERTIBLE_GROUPS: string[][] = [
   [...SURVEY_TEXT_TYPES, ...SURVEY_NUMBER_TYPES],
-  [...CHOICE_TYPES, SurveyQuestionTypeEnum.SORT, SurveyQuestionTypeEnum.PROPORTION],
+  [
+    ...SURVEY_CONVERTIBLE_CHOICE_TYPES,
+    SurveyQuestionTypeEnum.SORT,
+    SurveyQuestionTypeEnum.PROPORTION
+  ],
   SURVEY_BLANK_TYPES,
   SURVEY_DATE_TYPES,
   SURVEY_FIXED_MATRIX_TYPES
@@ -301,7 +303,7 @@ function cleanOption(option: SurveyOption, type: string): SurveyOption {
   const hasImage =
     type === SurveyQuestionTypeEnum.IMAGE_RADIO || type === SurveyQuestionTypeEnum.IMAGE_CHECKBOX
   return patchObject(option, {
-    other: CHOICE_TYPES.includes(type) ? option.other : undefined,
+    other: SURVEY_CONVERTIBLE_CHOICE_TYPES.includes(type) ? option.other : undefined,
     exclusive: SURVEY_MULTI_CHOICE_TYPES.includes(type) ? option.exclusive : undefined,
     image: hasImage ? option.image : undefined,
     description: SURVEY_OPTION_DESCRIPTION_TYPES.includes(type) ? option.description : undefined

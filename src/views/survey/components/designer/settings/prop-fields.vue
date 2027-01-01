@@ -8,6 +8,7 @@ import type { PropField } from '../utils'
 import { isNumber, roundNumber } from '@/utils'
 import { SurveyDateGranularityEnum, SurveyQuestionTypeEnum } from '@/utils/constants'
 import {
+  asKeys,
   convertSurveyDate,
   getDateFormat,
   getDateGranularity,
@@ -17,6 +18,7 @@ import {
 
 import { useDesigner } from '../composables/use-designer'
 import { FILE_EXTENSIONS, normalizeExtensions, patchObject, QUESTION_PROP_FIELDS } from '../utils'
+import ColorPresets from './color-presets.vue'
 import DefaultValue from './default-value.vue'
 import PatternField from './pattern-field.vue'
 
@@ -85,6 +87,10 @@ function handleChange(name: string, value: unknown, input = false) {
   } else if (name === 'defaultNow' && value === true) {
     // 当前时间与固定的默认值只能二选一
     patch.defaultValue = undefined
+  } else if (name === 'multiple' && value !== true) {
+    // 选择数只用于多选
+    patch.minSelect = undefined
+    patch.maxSelect = undefined
   }
   handlePatch(patch, input)
 }
@@ -167,6 +173,11 @@ function handlePatch(patch: Record<string, unknown>, input = false) {
         :placeholder="field.placeholder"
         :maxlength="field.maxLength"
         @change="handlePatch"
+      />
+      <ColorPresets
+        v-else-if="field.control === 'colors'"
+        :colors="asKeys(getValue(field))"
+        @change="(colors) => handleChange(field.name, colors)"
       />
       <DefaultValue
         v-else-if="field.control === 'default'"

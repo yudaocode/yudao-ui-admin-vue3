@@ -3,6 +3,7 @@
 import type { SurveyQuestionStatRespVO } from '@/api/survey/statistics'
 import type { DistributionChartType } from '@/views/survey/utils'
 
+import { SurveyQuestionTypeEnum } from '@/utils/constants'
 import { getQuestionTypeMeta, SURVEY_MEMBER_TYPES } from '@/views/survey/components/schema'
 import {
   buildQuestionChart,
@@ -129,7 +130,12 @@ const stacked = computed(() => props.stat.card === 'MATRIX' || props.stat.card =
       <template v-if="stat.card === 'LIST'">
         <DataStatTexts v-if="!publicMode" :stat="stat" />
         <template v-else>
-          <DataStatWords v-if="stat.words?.length" class="mb-12px" :words="stat.words" />
+          <DataStatWords
+            v-if="stat.words?.length"
+            class="mb-12px"
+            :words="stat.words"
+            :color="stat.type === SurveyQuestionTypeEnum.COLOR"
+          />
           <p class="m-0 text-13px text-[var(--el-text-color-secondary)]">
             公开报表不展示原始文本明细
           </p>

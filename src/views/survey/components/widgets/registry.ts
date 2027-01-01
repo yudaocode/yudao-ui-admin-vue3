@@ -7,8 +7,10 @@ import { defineAsyncComponent } from 'vue'
 import { getQuestionTypeMeta } from '../schema'
 import SurveyBooking from './survey-booking.vue'
 import SurveyChoice from './survey-choice.vue'
+import SurveyColor from './survey-color.vue'
 import SurveyDateTime from './survey-date-time.vue'
 import SurveyFormula from './survey-formula.vue'
+import SurveyHotspot from './survey-hotspot.vue'
 import SurveyInput from './survey-input.vue'
 import SurveyMatrix from './survey-matrix.vue'
 import SurveyMultiBlank from './survey-multi-blank.vue'
@@ -25,8 +27,10 @@ const SurveyLocation = defineAsyncComponent(() => import('./survey-location.vue'
 
 const WIDGETS: Record<SurveyComponentName, Component> = {
   SurveyInput,
+  SurveyColor,
   SurveyMultiBlank,
   SurveyChoice,
+  SurveyHotspot,
   SurveySelect,
   SurveyRate,
   SurveySort,
@@ -45,8 +49,10 @@ const WIDGETS: Record<SurveyComponentName, Component> = {
 export {
   SurveyBooking,
   SurveyChoice,
+  SurveyColor,
   SurveyDateTime,
   SurveyFormula,
+  SurveyHotspot,
   SurveyInput,
   SurveyLocation,
   SurveyMatrix,

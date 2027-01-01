@@ -160,7 +160,8 @@ const context = createRenderContext({
   loadDeptList: () => props.loadDeptList,
   voteStats: () => props.voteStats,
   sendSmsCode: () => props.sendSmsCode,
-  smsCodes
+  smsCodes,
+  checkQuestion
 })
 provide(SURVEY_RENDER_CONTEXT, context)
 
@@ -243,6 +244,11 @@ async function scrollToQuestion(questionKey: string) {
     element?.querySelector<HTMLElement>('[aria-invalid="true"]') ??
     element?.querySelector<HTMLElement>(selector)
   target?.focus({ preventScroll: true })
+}
+
+/** 立即校验单题，不改变当前位置 */
+function checkQuestion(questionKey: string) {
+  checkedKeys.value = new Set([...checkedKeys.value, questionKey])
 }
 
 /** 校验一组题目，并定位到首个错误 */

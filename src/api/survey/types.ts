@@ -10,6 +10,10 @@ export interface SurveyOption {
   other?: boolean // 是否可填写补充文本
   exclusive?: boolean // 是否与其它选项互斥
   children?: SurveyOption[] // 级联子节点
+  x?: number // 图片热点：热区左边界占底图宽度的百分比，0 到 100
+  y?: number // 图片热点：热区上边界占底图高度的百分比，0 到 100
+  w?: number // 图片热点：热区宽度占底图宽度的百分比
+  h?: number // 图片热点：热区高度占底图高度的百分比
 }
 
 /** 矩阵行、矩阵列、填空项 */

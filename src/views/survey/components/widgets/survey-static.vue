@@ -1,4 +1,4 @@
-<!-- 版式节点：图文说明与分页符 -->
+<!-- 版式节点：图文说明、图片轮播与分页符 -->
 <script lang="ts" setup>
 import type { SurveyWidgetProps } from './types'
 
@@ -6,6 +6,7 @@ import { SurveyQuestionTypeEnum } from '@/utils/constants'
 
 import { getProp, toText } from '../schema'
 import { useRenderContext } from './context'
+import ImageCarousel from './controls/image-carousel.vue'
 import { vSurveyHtml } from './survey-html'
 
 defineOptions({ name: 'SurveyStatic' })
@@ -25,8 +26,15 @@ const divider = computed(() => getProp(props.question, 'divider') === true)
   >
   <div v-else class="survey-static">
     <div v-if="title" v-survey-html="title" class="survey-static__title"></div>
-    <div v-if="content" v-survey-html="content" class="survey-static__content"></div>
-    <hr v-if="divider" class="survey-static__divider" />
+    <ImageCarousel
+      v-if="question.type === SurveyQuestionTypeEnum.CAROUSEL"
+      :question="question"
+      :readonly="readonly"
+    />
+    <template v-else>
+      <div v-if="content" v-survey-html="content" class="survey-static__content"></div>
+      <hr v-if="divider" class="survey-static__divider" />
+    </template>
   </div>
 </template>
 

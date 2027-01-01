@@ -19,9 +19,9 @@ import {
   getDateGranularity,
   getLogicOperators,
   isFixedMatrixType,
+  isMultiChoice,
   isSurveyDate,
   SURVEY_MATRIX_CHOICE_TYPES,
-  SURVEY_MULTI_CHOICE_TYPES,
   toText
 } from '@/views/survey/components/schema'
 
@@ -149,7 +149,7 @@ function isMultipleValue(value: SurveyQuestion | undefined, condition: SurveyLog
   }
   const col = findByKey(value.cols, condition.colKey)
   return (
-    SURVEY_MULTI_CHOICE_TYPES.includes(value.type) ||
+    isMultiChoice(value) ||
     value.type === SurveyQuestionTypeEnum.MATRIX_CHECKBOX ||
     (!!col && getCellType(value, col) === SurveyCellTypeEnum.CHECKBOX)
   )

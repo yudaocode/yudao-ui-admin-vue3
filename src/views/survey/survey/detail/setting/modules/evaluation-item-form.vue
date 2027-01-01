@@ -7,7 +7,7 @@ import type { SurveyQuestionOption } from '@/views/survey/utils'
 
 import { cloneDeep } from '@/utils'
 import { SurveyEvaluationModeEnum } from '@/utils/constants'
-import { getNumberRule, SURVEY_SINGLE_CHOICE_TYPES } from '@/views/survey/components/schema'
+import { getNumberRule, isSingleChoice } from '@/views/survey/components/schema'
 
 import { EVALUATION_MODES, getEvaluationModes, getScoreTargets } from './evaluation-item'
 
@@ -38,9 +38,7 @@ const modes = computed(() => {
   return EVALUATION_MODES.filter((item) => values.includes(item.value))
 })
 const targets = computed(() => (question.value ? getScoreTargets(question.value) : []))
-const single = computed(
-  () => !!question.value && SURVEY_SINGLE_CHOICE_TYPES.includes(question.value.type)
-)
+const single = computed(() => !!question.value && isSingleChoice(question.value))
 const unbounded = computed(
   () =>
     formData.value.mode === SurveyEvaluationModeEnum.NUMBER_VALUE &&

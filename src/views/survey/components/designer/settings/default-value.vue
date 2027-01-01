@@ -11,7 +11,7 @@ import {
   getDateGranularity,
   getNumberRule,
   isChoiceType,
-  SURVEY_MULTI_CHOICE_TYPES,
+  isMultiChoice,
   SURVEY_NUMBER_TYPES,
   toText
 } from '@/views/survey/components/schema'
@@ -27,7 +27,7 @@ const emit = defineEmits<{ change: [value: unknown, input?: boolean] }>()
 const type = computed(() => props.question.type)
 const value = computed(() => props.question.props?.defaultValue)
 const isChoice = computed(() => isChoiceType(type.value))
-const multiple = computed(() => SURVEY_MULTI_CHOICE_TYPES.includes(type.value))
+const multiple = computed(() => isMultiChoice(props.question))
 const keys = computed(() => asKeys(Array.isArray(value.value) ? value.value : [value.value]))
 const granularity = computed(() => getDateGranularity(props.question))
 const numberStep = computed(() => getNumberRule(props.question).step ?? 1)
@@ -86,6 +86,14 @@ function handleOption(selected?: string | string[]) {
     placeholder="不设置"
     class="!w-full"
     @update:model-value="(time) => emit('change', time)"
+  />
+  <ElColorPicker
+    v-else-if="type === SurveyQuestionTypeEnum.COLOR"
+    :model-value="toText(value)"
+    :predefine="asKeys(question.props?.presets)"
+    color-format="hex"
+    aria-label="默认颜色"
+    @change="(color) => emit('change', color?.toUpperCase())"
   />
   <ElInput
     v-else

@@ -1,6 +1,23 @@
-import type { SurveyChoiceAnswer, SurveyOption } from '@/api/survey/types'
+import type { SurveyChoiceAnswer, SurveyOption, SurveyQuestion } from '@/api/survey/types'
 
-import { asKeys, asMap, findByKey, readKey, toText } from '../../schema'
+import { asKeys, asMap, findByKey, getIntProp, isMultiChoice, readKey, toText } from '../../schema'
+
+/** 获取多选的最多选择数，0 表示不限；单选始终为 0 */
+export function getMaxSelect(question: SurveyQuestion): number {
+  return isMultiChoice(question) ? Math.max(0, getIntProp(question, 'maxSelect', 0)) : 0
+}
+
+/** 获取多选的选择数提示，不限时为空；选项被联动隐藏后，最少选择数不超过剩余的选项数 */
+export function getSelectLimitTip(question: SurveyQuestion, optionCount: number): string {
+  if (!isMultiChoice(question)) {
+    return ''
+  }
+  const min = Math.min(getIntProp(question, 'minSelect', 0), optionCount)
+  const max = getMaxSelect(question)
+  return [min > 0 ? `至少选 ${min} 项` : '', max > 0 ? `最多选 ${max} 项` : '']
+    .filter(Boolean)
+    .join('，')
+}
 
 /** 读取选中的选项 Key */
 export function getChoiceKeys(value: unknown): string[] {
