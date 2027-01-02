@@ -409,7 +409,8 @@ export const SurveyQuotaFullStrategyEnum = {
 /** 问卷填报对象类型 */
 export const SurveyRespondentTypeEnum = {
   INTERNAL: 1, // 内部员工
-  EXTERNAL: 2 // 外部白名单
+  EXTERNAL: 2, // 外部白名单
+  WECHAT: 3 // 微信用户，由微信授权自动登记，不在名单中展示
 } as const
 
 /** 问卷填报对象来源 */

@@ -258,7 +258,7 @@ async function loadForm() {
   gateLoading.value = true
   gateError.value = ''
   try {
-    const data = await requestByToken(getSurveyShareForm)
+    const data = await requestByToken((shareToken) => getSurveyShareForm(shareToken, getDeviceId()))
     if (session.value !== currentSession) {
       return
     }

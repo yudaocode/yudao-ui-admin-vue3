@@ -84,6 +84,7 @@ export interface SurveyUpdateReqVO {
   groupId: number | null // 分组编号，空表示未分组
   anonymous: boolean // 是否匿名
   tags: string[] // 标签
+  draftRevision?: number // 编辑所基于的草稿修订号，修改标题、说明或匿名时，与最新修订号不一致则拒绝保存
 }
 
 /** 问卷移动分组 Request VO */
@@ -101,7 +102,7 @@ export interface SurveyDraftRespVO {
   status: number // 状态，参见 SurveyStatusEnum 枚举
   anonymous: boolean // 是否匿名
   version: number | null // 线上版本号，空表示未发布
-  draftRevision?: number // 草稿修订号
+  draftRevision: number // 草稿修订号
   content: SurveySchema // 草稿内容
   updateTime: Date // 最近修改时间
   hasUnpublishedChange: boolean // 是否有未发布的修改
@@ -114,7 +115,7 @@ export interface SurveyDraftSaveReqVO {
   title: string // 问卷标题
   description: string // 问卷说明
   content: SurveySchema // 草稿内容
-  draftRevision?: number // 编辑所基于的草稿修订号，与最新修订号不一致时拒绝保存
+  draftRevision: number // 编辑所基于的草稿修订号，与最新修订号不一致时拒绝保存
 }
 
 /** 问卷发布体检 Response VO */

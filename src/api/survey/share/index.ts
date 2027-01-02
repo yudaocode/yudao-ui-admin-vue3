@@ -130,10 +130,11 @@ export const getSurveyShareWechatJsapiSignature = async (code: string, url: stri
   })
 }
 
-/** 查询公开填报表单 */
-export const getSurveyShareForm = async (shareToken: string) => {
+/** 查询公开填报表单；设备标识用于匿名填写时确认首次打开的时间 */
+export const getSurveyShareForm = async (shareToken: string, deviceId?: string) => {
   return await shareRequest.get<SurveyFormRespVO>({
     url: '/survey/share/get-form',
+    params: { deviceId },
     headers: buildShareHeaders(shareToken)
   })
 }

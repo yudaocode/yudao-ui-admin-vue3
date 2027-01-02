@@ -4,7 +4,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 
 import { getSurveySetting, updateSurveyReportShareSetting } from '@/api/survey/survey'
 import { useClipboard } from '@/hooks/web/useClipboard'
-import { getSurveyReportUrl } from '@/views/survey/utils'
+import { getPasswordError, getSurveyReportUrl, MIN_PASSWORD_LENGTH } from '@/views/survey/utils'
 
 import { useDataContext } from '../use-data-context'
 
@@ -18,13 +18,24 @@ const { survey, surveyId } = useDataContext()
 const dialogVisible = ref(false)
 const formLoading = ref(false)
 const sharing = ref(false) // 已保存的开启状态，保存前不展示链接
+const savedPassword = ref('') // 已保存的访问密码
 const defaultData = {
   enabled: false,
   password: ''
 }
 const formData = ref({ ...defaultData })
 const formRules: FormRules = {
-  password: [{ whitespace: true, message: '访问密码不能全为空格', trigger: 'blur' }]
+  password: [
+    { whitespace: true, message: '访问密码不能全为空格', trigger: 'blur' },
+    {
+      validator: (_rule, value, callback) => {
+        // 没有修改时沿用原密码，不限制历史密码的长度
+        const error = value === savedPassword.value ? '' : getPasswordError(value)
+        callback(error ? new Error(error) : undefined)
+      },
+      trigger: 'blur'
+    }
+  ]
 }
 const formRef = ref<FormInstance>()
 
@@ -38,7 +49,8 @@ async function open() {
   try {
     const { reportShare } = await getSurveySetting(surveyId.value)
     sharing.value = !!reportShare?.enabled
-    formData.value = { enabled: sharing.value, password: reportShare?.password ?? '' }
+    savedPassword.value = reportShare?.password ?? ''
+    formData.value = { enabled: sharing.value, password: savedPassword.value }
   } catch {
     dialogVisible.value = false
   } finally {
@@ -49,6 +61,7 @@ async function open() {
 /** 重置表单 */
 function resetForm() {
   sharing.value = false
+  savedPassword.value = ''
   formData.value = { ...defaultData }
   formRef.value?.resetFields()
 }
@@ -65,6 +78,7 @@ async function submitForm() {
   try {
     await updateSurveyReportShareSetting({ surveyId: surveyId.value, ...formData.value })
     sharing.value = formData.value.enabled
+    savedPassword.value = formData.value.password
     message.success('保存成功')
   } finally {
     formLoading.value = false
@@ -110,7 +124,7 @@ defineExpose({ open })
           show-password
           autocomplete="new-password"
           maxlength="32"
-          placeholder="留空表示免密访问"
+          :placeholder="`至少 ${MIN_PASSWORD_LENGTH} 位，留空表示免密访问`"
         />
       </ElFormItem>
     </ElForm>

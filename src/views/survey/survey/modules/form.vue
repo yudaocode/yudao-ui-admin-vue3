@@ -64,7 +64,8 @@ async function open(id: number) {
       description: data.description,
       groupId: data.groupId,
       anonymous: data.anonymous,
-      tags: data.tags
+      tags: data.tags,
+      draftRevision: data.draftRevision
     }
   } catch (error) {
     dialogVisible.value = false

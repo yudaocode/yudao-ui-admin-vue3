@@ -22,6 +22,7 @@ import { isEmail, isUrl } from '@/utils/validator'
 import { isRichText, SurveyRichTextDialog, toRichText } from '@/views/survey/components/designer'
 import { DEFAULT_SUBMIT_CONFIRM_MESSAGE } from '@/views/survey/components/form'
 import { vSurveyHtml } from '@/views/survey/components/widgets'
+import { getPasswordError, MIN_PASSWORD_LENGTH } from '@/views/survey/utils'
 
 import SurveySettingPanel from '../../modules/setting-panel.vue'
 import { useSettingContext, useSettingForm } from '../../use-setting-context'
@@ -221,10 +222,11 @@ function validateMaxAnswerCount(
   callback(valid ? undefined : new Error('回收上限须为正整数，0 或留空表示不限'))
 }
 
-/** 校验访问密码：首次使用密码访问时必填 */
+/** 校验访问密码：首次使用密码访问时必填，留空表示不修改 */
 function validatePassword(_rule: unknown, value: string, callback: (error?: Error) => void) {
   const missing = !value && !setting.value.collect.hasPassword
-  callback(missing ? new Error('请设置访问密码') : undefined)
+  const error = missing ? '请设置访问密码' : getPasswordError(value)
+  callback(error ? new Error(error) : undefined)
 }
 
 /** 校验跳转地址 */
@@ -349,7 +351,11 @@ async function handleSave() {
           show-password
           autocomplete="new-password"
           maxlength="32"
-          :placeholder="setting.collect.hasPassword ? '已设置，留空表示不修改' : '请输入访问密码'"
+          :placeholder="
+            setting.collect.hasPassword
+              ? '已设置，留空表示不修改'
+              : `请输入访问密码，至少 ${MIN_PASSWORD_LENGTH} 位`
+          "
           class="!w-320px"
         />
       </ElFormItem>

@@ -20,6 +20,11 @@ export function getLocalDraftKey(userId: number | string, surveyId: number): str
   return `survey-designer:${userId}:${surveyId}`
 }
 
+/** 获取冲突备份的存储键；与自动备份分开，继续编辑或保存时不会被覆盖 */
+export function getConflictDraftKey(userId: number | string, surveyId: number): string {
+  return `${getLocalDraftKey(userId, surveyId)}:conflict`
+}
+
 /** 序列化备份 */
 export function stringifyLocalDraft(document: DraftContent, time: number): string {
   return JSON.stringify({ document, time })

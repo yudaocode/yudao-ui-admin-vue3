@@ -3,6 +3,7 @@ import type { SurveyAnswers, SurveyFormRespVO, SurveySchema } from '@/api/survey
 import { useDebounceFn, useEventListener } from '@vueuse/core'
 import { ElMessageBox } from 'element-plus'
 
+import { isNumber } from '@/utils'
 import { SurveyDraftSourceEnum } from '@/utils/constants'
 import {
   createDefaultAnswers,
@@ -44,6 +45,16 @@ export function useFill() {
   /** 获取累计作答秒数 */
   function getDuration(): number {
     return baseDuration + Math.max(0, Math.round((Date.now() - startedAt) / 1000))
+  }
+
+  /** 按服务端确认的已用时校准计时，避免与服务端的限时、最短时长校验不一致；服务端没有返回时沿用本机计时 */
+  function syncDuration({ answerTimeLimit, elapsedDuration }: SurveyFormRespVO) {
+    if (!isNumber(elapsedDuration)) {
+      return
+    }
+    // 答题限时从首次打开开始计算，离开页面的时间也计入；最短时长只计实际作答的时间
+    baseDuration = answerTimeLimit ? elapsedDuration : Math.min(getDuration(), elapsedDuration)
+    startedAt = Date.now()
   }
 
   /** 立即保存草稿到本机；答题限时的问卷还没作答时，只保存用时，避免刷新页面后重新计时 */
@@ -119,6 +130,7 @@ export function useFill() {
     form.value = { ...data, schema }
     answers.value = {}
     restore(data, schema)
+    syncDuration(data)
     if (!restored.value) {
       answers.value = createDefaultAnswers(schema)
     }
@@ -142,6 +154,7 @@ export function useFill() {
       dirty.value || restored.value
         ? restoreAnswers(schema, answers.value)
         : createDefaultAnswers(schema)
+    syncDuration(data)
     saveDraft()
   }
 

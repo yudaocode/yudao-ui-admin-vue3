@@ -1,5 +1,9 @@
+/**
+ * 问卷的共享领域类型：题目、选项、逻辑、测评、答案与填报表单
+ *
+ * 由问卷、模板、答卷、公开填写等多个 API 文件与页面共同使用，因此单独成文件；只有一个接口使用的 VO，写在对应的 API 文件
+ */
 import type { SurveyQuestionStatRespVO } from '@/api/survey/statistics'
-// TODO @AI：我们的项目规范，types 适合么？
 
 /** 选项 */
 export interface SurveyOption {
@@ -239,6 +243,7 @@ export interface SurveyFormRespVO {
   draftAnswers?: SurveyAnswers | null // 预填答案，没有时为空
   draftSource?: string | null // 预填答案的来源，参见 SurveyDraftSourceEnum 枚举
   draftDuration?: number | null // 云端暂存时已累计的作答用时，单位秒
+  elapsedDuration?: number | null // 服务端确认的已用时，从首次打开表单开始计算，单位秒；没有设置答题限时与最短答题时长，或无法识别填写人时为空
   voteStats?: Record<
     string,
     {

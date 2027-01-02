@@ -2,7 +2,9 @@
 <script lang="ts" setup>
 import type { DesignerPanel } from './composables/use-designer'
 
+import { useClipboard } from '@/hooks/web/useClipboard'
 import { SurveyCheckTargetEnum, SurveyTemplateTypeEnum } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
 import { SurveyTemplateFromSurveyForm } from '@/views/survey/template/components'
 
 import Canvas from './canvas/canvas.vue'
@@ -72,13 +74,14 @@ provide(RICH_TEXT_KEY, (request) => richTextRef.value?.open(request))
 
 const { dirty, history, labels, logicRules, panel, questionMap, selectedKey, selectedQuestion } =
   designer
+const { copy } = useClipboard()
 const draft = useDraft(
   props.surveyId,
   designer,
   (title) => emit('saved', title),
   () => emit('reloaded')
 )
-const { conflicted, loadFailed, loading, savedTime, status, titleError } = draft
+const { conflictBackup, conflicted, loadFailed, loading, savedTime, status, titleError } = draft
 
 const sidebar = ref<'group' | 'outline' | 'palette'>('palette')
 const mobile = ref(false)
@@ -116,12 +119,43 @@ async function handleSave() {
 async function handleReload() {
   if (dirty.value) {
     try {
-      await message.confirm('重新加载会放弃当前未保存的修改，确定继续吗？')
+      await message.confirm('重新加载后，当前未保存的修改会备份在这台电脑上，确定继续吗？')
     } catch {
       return
     }
   }
   await draft.reload()
+}
+
+/** 恢复冲突备份 */
+async function handleRestoreConflictBackup() {
+  try {
+    await message.confirm(
+      '恢复会用备份替换当前打开的内容，并覆盖其他人的修改，恢复后可以撤销。确定恢复吗？'
+    )
+  } catch {
+    return
+  }
+  draft.restoreConflictBackup()
+}
+
+/** 复制冲突备份的 JSON */
+async function handleCopyConflictBackup() {
+  if (await copy(JSON.stringify(conflictBackup.value?.document, null, 2))) {
+    message.success('复制成功')
+  } else {
+    message.error('复制失败，请重试')
+  }
+}
+
+/** 删除冲突备份 */
+async function handleRemoveConflictBackup() {
+  try {
+    await message.confirm('删除后不能找回，确定删除这份备份吗？')
+  } catch {
+    return
+  }
+  draft.removeConflictBackup()
 }
 
 /** 存为模板、主题或题组；服务端从草稿复制，因此先保存 */
@@ -230,8 +264,17 @@ defineExpose({
       <!-- 草稿冲突 -->
       <ElAlert v-if="conflicted" type="warning" show-icon :closable="false" class="flex-none">
         <template #title>
-          问卷草稿已被其他协作者或窗口修改，已暂停自动保存。请先复制需要保留的改动，再重新加载。
+          问卷草稿已被其他协作者或窗口修改，已暂停自动保存。重新加载后，未保存的修改会备份在这台电脑上。
           <ElButton link type="primary" @click="handleReload">重新加载最新草稿</ElButton>
+        </template>
+      </ElAlert>
+      <!-- 冲突备份 -->
+      <ElAlert v-else-if="conflictBackup" type="info" show-icon :closable="false" class="flex-none">
+        <template #title>
+          这台电脑上有 {{ formatDateTime(conflictBackup.time) }} 因草稿冲突没有保存的内容。
+          <ElButton link type="primary" @click="handleRestoreConflictBackup">恢复本地备份</ElButton>
+          <ElButton link type="primary" @click="handleCopyConflictBackup">复制备份 JSON</ElButton>
+          <ElButton link type="danger" @click="handleRemoveConflictBackup">删除备份</ElButton>
         </template>
       </ElAlert>
       <div class="min-h-0 flex flex-1">

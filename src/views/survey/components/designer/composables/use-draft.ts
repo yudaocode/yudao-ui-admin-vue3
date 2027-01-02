@@ -14,6 +14,7 @@ import { parseSchema } from '@/views/survey/components/schema'
 import { isDraftConflict } from '@/views/survey/utils'
 
 import {
+  getConflictDraftKey,
   getLocalDraftKey,
   isEditRevoked,
   isSameContent,
@@ -51,7 +52,9 @@ export function useDraft(
   onReloaded: () => void
 ) {
   const message = useMessage()
-  const storageKey = getLocalDraftKey(useUserStore().getUser.id, surveyId)
+  const { id: userId } = useUserStore().getUser
+  const storageKey = getLocalDraftKey(userId, surveyId)
+  const conflictStorageKey = getConflictDraftKey(userId, surveyId)
   const onRevoked = inject(DRAFT_REVOKED_KEY, undefined)
 
   const loading = ref(true)
@@ -60,6 +63,7 @@ export function useDraft(
   const failed = ref(false)
   const savedTime = ref<Date | number>() // 最近保存时间
   const recovery = shallowRef<DraftRecovery>()
+  const conflictBackup = shallowRef<DraftRecovery>() // 因草稿冲突没有保存的内容，恢复或删除前一直保留
   const revoked = ref(false) // 编辑权限已被取消，不再保存
   const draftRevision = ref<number>() // 编辑内容所基于的草稿修订号
   const conflicted = ref(false) // 草稿已被其他协作者或窗口修改，载入最新草稿前不再保存
@@ -104,7 +108,7 @@ export function useDraft(
   /** 以服务端草稿为准，清空撤销记录 */
   function applyDraft(data: SurveyDraftRespVO) {
     savedTime.value = data.updateTime
-    draftRevision.value = data.draftRevision ?? undefined
+    draftRevision.value = data.draftRevision
     failed.value = false
     conflicted.value = false
     designer.load(toDocument(data))
@@ -120,18 +124,8 @@ export function useDraft(
         return
       }
       applyDraft(data)
-      const backup = parseLocalDraft(readStorage())
-      if (!backup) {
-        return
-      }
-      if (isSameContent(backup.document, designer.document.value)) {
-        removeBackup()
-        return
-      }
-      recovery.value = {
-        document: { ...backup.document, schema: parseSchema(backup.document.schema) },
-        time: backup.time
-      }
+      conflictBackup.value = readBackup(conflictStorageKey)
+      recovery.value = readBackup(storageKey)
     } catch {
       loadFailed.value = true
     } finally {
@@ -149,9 +143,9 @@ export function useDraft(
       title: sent.title,
       description: sent.description,
       content: sent.schema,
-      draftRevision: draftRevision.value
+      draftRevision: draftRevision.value! // 草稿加载完成后才能编辑与保存
     })
-    draftRevision.value = revision ?? undefined
+    draftRevision.value = revision
     designer.savedDocument.value = sent // 卸载后也要更新，据此判断本地备份能否删除
     if (disposed) {
       return
@@ -261,7 +255,7 @@ export function useDraft(
 
   // ========== 冲突 ==========
 
-  /** 放弃未保存的修改，载入最新草稿并恢复自动保存；加载失败时保留当前内容与冲突状态 */
+  /** 载入最新草稿并恢复自动保存，未保存的修改另存为冲突备份；加载失败时保留当前内容与冲突状态 */
   async function reload() {
     loading.value = true
     try {
@@ -269,6 +263,7 @@ export function useDraft(
       if (disposed) {
         return
       }
+      keepConflictBackup(toDocument(data))
       applyDraft(data)
       // 等待用户选择是否恢复时保留备份
       if (!recovery.value) {
@@ -286,7 +281,7 @@ export function useDraft(
   async function confirmConflict() {
     try {
       await ElMessageBox.confirm(
-        '问卷草稿已被其他协作者或窗口修改，已暂停自动保存以免覆盖对方内容。加载最新版本会放弃当前未保存的修改；如需保留，请留在当前页，复制后再加载。',
+        '问卷草稿已被其他协作者或窗口修改，已暂停自动保存以免覆盖对方内容。加载最新版本后，当前未保存的修改会备份在这台电脑上，可以恢复或复制。',
         '草稿冲突',
         {
           confirmButtonText: '加载最新版本',
@@ -314,14 +309,73 @@ export function useDraft(
     await conflictTask
   }
 
+  /** 载入最新草稿前，另存当前未保存的内容；只保留最近一次冲突，与最新草稿一致时不需要保留 */
+  function keepConflictBackup(latest: DesignerDocument) {
+    designer.history.commit()
+    const document = designer.document.value
+    if (!designer.dirty.value || isSameContent(document, latest)) {
+      return
+    }
+    const time = Date.now()
+    conflictBackup.value = { document, time }
+    try {
+      localStorage.setItem(conflictStorageKey, stringifyLocalDraft(document, time))
+    } catch {
+      message.warning('浏览器无法保存冲突备份，关闭页面后会丢失，请尽快恢复或复制')
+    }
+  }
+
+  /** 恢复冲突时的本地内容；作为一步修改，可以撤销回最新草稿 */
+  function restoreConflictBackup() {
+    const value = conflictBackup.value?.document
+    if (!value) {
+      return
+    }
+    designer.apply(value)
+    // 改由自动备份保留，再删除冲突备份
+    writeBackup()
+    removeConflictBackup()
+  }
+
+  /** 删除冲突备份 */
+  function removeConflictBackup() {
+    conflictBackup.value = undefined
+    removeStorage(conflictStorageKey)
+  }
+
   // ========== 本地备份 ==========
 
-  /** 读取本地备份；浏览器禁用存储时视为没有 */
-  function readStorage(): string | null {
+  /** 读取本地备份；没有备份，或内容与当前草稿一致时返回空 */
+  function readBackup(key: string): DraftRecovery | undefined {
+    const backup = parseLocalDraft(readStorage(key))
+    if (!backup) {
+      return undefined
+    }
+    if (isSameContent(backup.document, designer.document.value)) {
+      removeStorage(key)
+      return undefined
+    }
+    return {
+      document: { ...backup.document, schema: parseSchema(backup.document.schema) },
+      time: backup.time
+    }
+  }
+
+  /** 读取浏览器存储；浏览器禁用存储时视为没有 */
+  function readStorage(key: string): string | null {
     try {
-      return localStorage.getItem(storageKey)
+      return localStorage.getItem(key)
     } catch {
       return null
+    }
+  }
+
+  /** 删除浏览器存储 */
+  function removeStorage(key: string) {
+    try {
+      localStorage.removeItem(key)
+    } catch {
+      // 浏览器禁用存储时没有可删除的备份
     }
   }
 
@@ -348,11 +402,7 @@ export function useDraft(
   /** 删除本地备份 */
   function removeBackup() {
     clearTimeout(backupTimer)
-    try {
-      localStorage.removeItem(storageKey)
-    } catch {
-      // 浏览器禁用存储时没有可删除的备份
-    }
+    removeStorage(storageKey)
   }
 
   /** 恢复本地内容；作为一步修改，可以撤销回服务端的草稿 */
@@ -410,12 +460,15 @@ export function useDraft(
     savedTime,
     titleError,
     recovery,
+    conflictBackup,
     draftRevision,
     conflicted,
     load,
     save,
     reload,
     handleConflict,
+    restoreConflictBackup,
+    removeConflictBackup,
     restoreBackup,
     discardBackup,
     discard

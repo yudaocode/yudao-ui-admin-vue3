@@ -7,6 +7,7 @@ import type { SurveyQuestion } from '@/api/survey/types'
 
 import { SurveyQuestionTypeEnum, SurveyShareQueryFieldPermissionEnum } from '@/utils/constants'
 import { getQuestionTypeMeta, isSmsVerified } from '@/views/survey/components/schema'
+import { getPasswordError, MIN_PASSWORD_LENGTH } from '@/views/survey/utils'
 
 import { useSettingContext } from '../../use-setting-context'
 
@@ -50,6 +51,15 @@ const formRules: FormRules = {
   endTime: [{ validator: validateEndTime, trigger: 'change' }],
   conditionKeys: [
     { required: true, type: 'array', message: '请至少选择一道条件题', trigger: 'change' }
+  ],
+  password: [
+    {
+      validator: (_rule, value, callback) => {
+        const error = clearPassword.value ? '' : getPasswordError(value)
+        callback(error ? new Error(error) : undefined)
+      },
+      trigger: 'blur'
+    }
   ],
   allowUpdate: [{ validator: validateAllowUpdate, trigger: 'change' }],
   fields: [{ validator: validateFields, trigger: 'change' }]
@@ -260,17 +270,28 @@ defineExpose({ open })
           建议使用手机号、工号等不易被猜到的题目，避免他人查到答卷。条件题不能设为可修改
         </div>
       </ElFormItem>
-      <ElFormItem label="查询密码">
+      <ElFormItem label="查询密码" prop="password">
         <ElInput
           v-model="formData.password"
           show-password
           autocomplete="new-password"
           maxlength="32"
           :disabled="clearPassword"
-          :placeholder="hasPassword ? '已设置，留空表示不修改' : '留空表示不需要密码'"
+          :placeholder="
+            hasPassword
+              ? '已设置，留空表示不修改'
+              : `至少 ${MIN_PASSWORD_LENGTH} 位，留空表示不需要密码`
+          "
           class="!w-320px"
         />
-        <ElCheckbox v-if="hasPassword" v-model="clearPassword" class="ml-12px">取消密码</ElCheckbox>
+        <ElCheckbox
+          v-if="hasPassword"
+          v-model="clearPassword"
+          class="ml-12px"
+          @change="formRef?.clearValidate('password')"
+        >
+          取消密码
+        </ElCheckbox>
       </ElFormItem>
       <ElFormItem label="有效期" prop="endTime">
         <ElDatePicker
