@@ -6,7 +6,7 @@ import type { SurveyAreaNode, SurveySheetOption, SurveyWidgetProps } from './typ
 
 import { SurveyQuestionTypeEnum } from '@/utils/constants'
 import { defaultProps } from '@/utils/tree'
-import { useSurveyText } from '@/views/survey/utils/fill-i18n'
+import { useSurveyText } from '@/views/survey/utils'
 
 import {
   asKeys,

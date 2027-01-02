@@ -79,6 +79,8 @@ export const jaJP: Record<SurveyTextKey, string> = {
   thanksTitle: 'ご協力ありがとうございました',
   submitSuccess: '送信しました',
   submitDuplicated: '回答はすでに送信されています',
+  submitThanks: '送信が完了しました。ご協力ありがとうございました',
+  submitScreenedOut: 'ご協力ありがとうございました。今回の調査の対象条件に該当しませんでした',
   redirectCountdown: '{seconds} 秒後に移動します',
   redirectNow: '移動する',
   redirectCancel: '自動移動をキャンセル',

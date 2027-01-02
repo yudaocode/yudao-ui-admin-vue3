@@ -46,5 +46,11 @@ export function useSurveyLocale(getSurvey: () => LocalizedSurvey | undefined) {
     return survey.schema.i18n ? locale.value : undefined
   })
 
-  return { locale, locales, localized, requestedLocale, t }
+  return {
+    locale,
+    locales,
+    localized,
+    requestedLocale,
+    t
+  }
 }

@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { SurveyWidgetProps } from './types'
 
-import { useSurveyText } from '@/views/survey/utils/fill-i18n'
+import { useSurveyText } from '@/views/survey/utils'
 
 import { toText } from '../schema'
 import { useRenderContext } from './context'

@@ -55,7 +55,11 @@ const ERROR_PATTERNS = (Object.keys(zhCN) as SurveyTextKey[])
       names.push(name)
       return '(.+)'
     })
-    return { key, names, regex: new RegExp(`^${source}$`) }
+    return {
+      key,
+      names,
+      regex: new RegExp(`^${source}$`)
+    }
   })
 
 /** 匹配内置文案的语言：中文区分简繁，没有内置文案的语言使用英文；为空时使用简体中文 */

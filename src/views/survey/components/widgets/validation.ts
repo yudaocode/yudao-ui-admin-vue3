@@ -5,7 +5,7 @@ import type { SurveyRenderContext } from './context'
 
 import { isInexactNumber, isPlainObject } from '@/utils'
 import { SurveyQuestionTypeEnum } from '@/utils/constants'
-import { translateSurveyError } from '@/views/survey/utils/fill-i18n'
+import { translateSurveyError } from '@/views/survey/utils'
 
 import {
   asList,

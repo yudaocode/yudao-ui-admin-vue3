@@ -4,7 +4,7 @@ import type { SurveyOption } from '@/api/survey/types'
 
 import type { SurveyWidgetProps } from './types'
 
-import { useSurveyText } from '@/views/survey/utils/fill-i18n'
+import { useSurveyText } from '@/views/survey/utils'
 
 import { asMap, getProp, isMultiChoice, toText } from '../schema'
 import { getSlotTip, isSlotUnavailable, useRenderContext } from './context'
@@ -61,7 +61,12 @@ function isDisabled(option: SurveyOption): boolean {
 function getAreaText(option: SurveyOption): string {
   const tip = getSlotTip(context, props.question, option.key)
   const text = renderLabel(option.label)
-  return tip ? t('textWithTip', { text, tip }) : text
+  return tip
+    ? t('textWithTip', {
+        text,
+        tip
+      })
+    : text
 }
 
 /** 选中或取消热区 */

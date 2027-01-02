@@ -1,7 +1,7 @@
 <!-- 答题卡：按题号导航，展示各题的作答状态；空间足够时固定在问卷右侧，否则吸附在问卷顶部 -->
 <script lang="ts" setup>
 import type { SurveyAnswerSheetItem } from './types'
-import { useSurveyText } from '@/views/survey/utils/fill-i18n'
+import { useSurveyText } from '@/views/survey/utils'
 
 defineOptions({ name: 'SurveyAnswerSheet' })
 

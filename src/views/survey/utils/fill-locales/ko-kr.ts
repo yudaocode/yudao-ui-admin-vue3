@@ -79,6 +79,8 @@ export const koKR: Record<SurveyTextKey, string> = {
   thanksTitle: '참여해 주셔서 감사합니다',
   submitSuccess: '제출되었습니다',
   submitDuplicated: '이미 제출된 응답입니다',
+  submitThanks: '제출이 완료되었습니다. 참여해 주셔서 감사합니다',
+  submitScreenedOut: '참여해 주셔서 감사합니다. 이번 조사의 대상 조건에 해당하지 않습니다',
   redirectCountdown: '{seconds}초 후 이동합니다',
   redirectNow: '이동',
   redirectCancel: '자동 이동 취소',

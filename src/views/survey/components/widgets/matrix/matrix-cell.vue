@@ -3,7 +3,7 @@
 import type { SurveyAxis, SurveyQuestion } from '@/api/survey/types'
 
 import { SurveyCellTypeEnum } from '@/utils/constants'
-import { useSurveyText } from '@/views/survey/utils/fill-i18n'
+import { useSurveyText } from '@/views/survey/utils'
 
 import {
   asKeys,

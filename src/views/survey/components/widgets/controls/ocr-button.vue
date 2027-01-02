@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { SurveyQuestion } from '@/api/survey/types'
 
-import { useSurveyText } from '@/views/survey/utils'
+import { openFilePicker, useSurveyText } from '@/views/survey/utils'
 
 import { getOcrConfig, isAcceptedFile } from '../../schema'
 import { useRenderContext } from '../context'
@@ -90,7 +90,7 @@ async function handleSelect(event: Event) {
         plain
         :disabled="isPreview"
         :loading="recognizing"
-        @click="inputRef?.click()"
+        @click="openFilePicker(inputRef)"
       >
         <Icon v-if="!recognizing" icon="ep:camera" class="mr-5px" />
         {{ recognizing ? t('ocrRecognizing') : label }}

@@ -1,8 +1,8 @@
 <!-- 恢复草稿或回填上次答卷后的提示 -->
 <script lang="ts" setup>
-import type { SurveyTextKey } from '@/views/survey/utils/fill-i18n'
+import type { SurveyTextKey } from '@/views/survey/utils'
 
-import { useSurveyText } from '@/views/survey/utils/fill-i18n'
+import { useSurveyText } from '@/views/survey/utils'
 
 import { confirmByText } from './confirm'
 

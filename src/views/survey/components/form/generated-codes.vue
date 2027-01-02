@@ -4,7 +4,7 @@ import type { SurveySubmitRespVO } from '@/api/survey/types'
 
 import { useClipboard } from '@/hooks/web/useClipboard'
 import { toPlainText } from '@/utils'
-import { useSurveyText } from '@/views/survey/utils/fill-i18n'
+import { useSurveyText } from '@/views/survey/utils'
 
 defineOptions({ name: 'SurveyGeneratedCodes' })
 

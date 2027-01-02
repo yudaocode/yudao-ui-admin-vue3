@@ -8,7 +8,7 @@ import { toPlainText } from '@/utils'
 import { SurveyResultTypeEnum, SurveySubmitOutcomeEnum } from '@/utils/constants'
 import { isUrl } from '@/utils/validator'
 import { vSurveyHtml } from '@/views/survey/components/widgets'
-import { useSurveyText } from '@/views/survey/utils/fill-i18n'
+import { useSurveyText } from '@/views/survey/utils'
 
 import CheckInVoucher from './check-in-voucher.vue'
 import EvaluationResult from './evaluation-result.vue'
@@ -56,7 +56,13 @@ const description = computed(() => {
   if (isDuplicated.value) {
     return t('submitDuplicated')
   }
-  return richMessage.value ? '' : toPlainText(props.result.message)
+  if (richMessage.value) {
+    return ''
+  }
+  const isScreenedOut = props.result.outcome === SurveySubmitOutcomeEnum.SCREENED_OUT
+  return (
+    toPlainText(props.result.message) || t(isScreenedOut ? 'submitScreenedOut' : 'submitThanks')
+  )
 })
 const imageUrl = computed(() => {
   const url = props.result.resultImageUrl ?? ''

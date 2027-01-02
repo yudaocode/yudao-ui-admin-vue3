@@ -4,7 +4,7 @@ import type { SurveyWidgetProps } from './types'
 
 import { SurveyRandomNumberRuleEnum } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
-import { useSurveyText } from '@/views/survey/utils/fill-i18n'
+import { useSurveyText } from '@/views/survey/utils'
 
 import { getIntProp, getProp, SURVEY_RANDOM_NUMBER_LENGTH, toText } from '../schema'
 

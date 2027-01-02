@@ -6,7 +6,7 @@ import type { SurveyWidgetProps } from './types'
 
 import { addNumber, parseNumber, toNumberText } from '@/utils'
 import { SurveyQuestionTypeEnum } from '@/utils/constants'
-import { useSurveyText } from '@/views/survey/utils/fill-i18n'
+import { useSurveyText } from '@/views/survey/utils'
 
 import { asKeys, asMap, findByKey, isEmptyValue, readKey, toText } from '../schema'
 import { useRenderContext } from './context'

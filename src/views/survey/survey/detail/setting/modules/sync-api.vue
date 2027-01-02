@@ -43,6 +43,21 @@ const SYNC_FIELDS = [
     description: '状态：1 有效，2 作废'
   },
   {
+    name: 'auditStatus',
+    example: '2',
+    description: '审核状态：0 无需审核，1 待审核，2 通过，3 不通过'
+  },
+  {
+    name: 'checkInCode',
+    example: 'K7M2P9QX',
+    description: '签到核销码，没有开启签到核销或匿名问卷时为空'
+  },
+  {
+    name: 'checkInTime',
+    example: '1767240000000',
+    description: '核销时间，毫秒时间戳；未核销或匿名问卷时为空'
+  },
+  {
     name: 'endTime',
     example: '1767240000000',
     description: '提交时间，毫秒时间戳'

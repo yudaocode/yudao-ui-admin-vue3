@@ -1,7 +1,7 @@
 <!-- 测评结果：总分、等级、评语、各维度得分与逐题得分明细 -->
 <script lang="ts" setup>
 import type { SurveyScoreResultVO } from '@/api/survey/types'
-import { useSurveyText } from '@/views/survey/utils/fill-i18n'
+import { useSurveyText } from '@/views/survey/utils'
 
 defineOptions({ name: 'SurveyEvaluationResult' })
 

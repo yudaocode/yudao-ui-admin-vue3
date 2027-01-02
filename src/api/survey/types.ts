@@ -9,6 +9,7 @@ import type { SurveyQuestionStatRespVO } from '@/api/survey/statistics'
 export interface SurveyOption {
   key: string // 全卷唯一，仅「从源题同步」时共用
   label: string // 选项文案，支持 Piping
+  readonly sourceLabel?: string // 翻译前的选项文案，只在切换语言后由前端附加，不保存
   description?: string // 补充说明，纯文本，最多 200 字
   image?: string // 图片地址
   other?: boolean // 是否可填写补充文本
@@ -374,7 +375,7 @@ export interface SurveyScoreResultVO {
 export interface SurveySubmitRespVO {
   outcome: number // 提交结果，参见 SurveySubmitOutcomeEnum 枚举
   resultType: number | null // 结果页类型，参见 SurveyResultTypeEnum 枚举；重复提交时为空
-  message: string | null // 结果提示，可能为富文本，重复提交时为空
+  message: string | null // 自定义的结果提示，可能为富文本；没有设置、甄别淘汰或重复提交时为空，展示当前语言的默认文案
   resultImageUrl?: string | null // 结果页配图地址，没有配图时为空
   redirectUrl?: string // 跳转地址
   votes?: SurveyQuestionStatRespVO[] // 投票结果

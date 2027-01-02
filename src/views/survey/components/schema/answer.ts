@@ -401,7 +401,10 @@ function normalizeCascader(question: SurveyQuestion, value: unknown) {
     return null
   }
   const labels = dynamic ? normalizeLabels(readKey(asMap(value), 'labels'), paths) : {}
-  return { paths, ...(emptyToNull(labels) && { labels }) }
+  return {
+    paths,
+    ...(emptyToNull(labels) && { labels })
+  }
 }
 
 /** 归一化省市区 */

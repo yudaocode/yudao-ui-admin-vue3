@@ -82,6 +82,8 @@ export const enUS: Record<SurveyTextKey, string> = {
   thanksTitle: 'Thank you for taking part',
   submitSuccess: 'Submitted',
   submitDuplicated: 'Your answers have already been submitted',
+  submitThanks: 'Your answers have been submitted. Thank you for taking part',
+  submitScreenedOut: 'Thank you for your interest. You do not meet the criteria for this survey',
   redirectCountdown: 'Redirecting in {seconds} s',
   redirectNow: 'Continue',
   redirectCancel: 'Stay on this page',

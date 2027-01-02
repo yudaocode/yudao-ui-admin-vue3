@@ -4,7 +4,7 @@ import type { SurveyWidgetProps } from './types'
 
 import dayjs from 'dayjs'
 
-import { useSurveyText } from '@/views/survey/utils/fill-i18n'
+import { useSurveyText } from '@/views/survey/utils'
 
 import {
   asMap,

@@ -49,7 +49,10 @@ function mergeOptionList(options: SurveyOption[], history: SurveyOption[]): Surv
       return option
     }
     changed = true
-    return { ...option, children }
+    return {
+      ...option,
+      children
+    }
   })
   return changed ? [...result, ...added] : options
 }

@@ -16,7 +16,7 @@ import {
   uploadPortalAnswerFile
 } from '@/api/survey/portal/answer'
 import { getAreaTree } from '@/api/system/area'
-import { getErrorCode } from '@/config/axios/error'
+import { getErrorCode, getErrorMessage } from '@/config/axios/error'
 import { useUserStore } from '@/store/modules/user'
 import { parseId } from '@/utils'
 import { SurveyShareErrorCodeEnum } from '@/utils/constants'
@@ -98,7 +98,7 @@ function handleUpload(questionKey: string, file: File) {
 
 /** 识别图片 */
 function handleRecognizeOcr(questionKey: string, file: File) {
-  return recognizeSurveyPortalOcr(id!, questionKey, file)
+  return recognizeSurveyPortalOcr(id!, questionKey, file, form.value?.version)
 }
 
 /** 搜索外部选项，并入当前问卷 */
@@ -132,12 +132,22 @@ async function reloadForm(text: string) {
   message.warning(text)
 }
 
-/** 提交失败可能是名额变化或问卷已更新：版本未变时只刷新名额，否则重新获取表单 */
-async function refreshForm(error: unknown) {
-  if (getErrorCode(error) === SurveyShareErrorCodeEnum.ANSWER_RANDOM_DRAW_INVALID) {
-    await reloadForm(t('drawUpdated'))
-    return
+/** 处理提交失败；已填内容始终保留 */
+async function handleSubmitError(error: unknown) {
+  const isDrawInvalid = getErrorCode(error) === SurveyShareErrorCodeEnum.ANSWER_RANDOM_DRAW_INVALID
+  if (!isDrawInvalid) {
+    message.error(getErrorMessage(error, t('submitFailed')))
   }
+  try {
+    await (isDrawInvalid ? reloadForm(t('drawUpdated')) : refreshForm())
+  } catch (refreshError) {
+    // 失败原因已由请求层提示
+    console.warn('表单刷新失败', refreshError)
+  }
+}
+
+/** 提交失败可能是名额变化或问卷已更新：版本未变时只刷新名额，否则重新获取表单 */
+async function refreshForm() {
   const data = await getPortalAnswerQuota(id!)
   if (data.version === form.value?.version) {
     updateQuotas(data)
@@ -176,8 +186,7 @@ async function submit(data: SurveyAnswers, autoSubmit = false) {
     })
     fill.finish()
   } catch (error) {
-    // 失败原因已由请求层提示
-    await refreshForm(error)
+    await handleSubmitError(error)
   } finally {
     submitting.value = false
   }

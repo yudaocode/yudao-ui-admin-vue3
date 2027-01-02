@@ -1,6 +1,6 @@
 <!-- 滑块加数字输入：未拖动时不产生答案，输入框可直接填写端点值 -->
 <script lang="ts" setup>
-import { useSurveyText } from '@/views/survey/utils/fill-i18n'
+import { useSurveyText } from '@/views/survey/utils'
 
 import NumberField from './number-field.vue'
 

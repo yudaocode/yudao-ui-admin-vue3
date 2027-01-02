@@ -3,6 +3,7 @@
 import type { SurveyAnswerDetailRespVO } from '@/api/survey/answer'
 import type { SurveyEvaluationLevel } from '@/api/survey/types'
 
+import echarts from '@/plugins/echarts'
 import { isNumber } from '@/utils'
 import { formatDate, formatDateTime } from '@/utils/date'
 import { parseSchema } from '@/views/survey/components/schema'
@@ -10,9 +11,9 @@ import {
   buildDimensionOption,
   formatAnswerDuration,
   formatScoreRate,
-  formatStatNumber
+  formatStatNumber,
+  renderChartImage
 } from '@/views/survey/utils'
-import { renderChartImage } from '@/views/survey/utils/chart-image'
 
 defineOptions({ name: 'SurveyEvaluationReport' })
 const props = defineProps<{
@@ -53,6 +54,7 @@ const chartImage = computed(() => {
     return ''
   }
   return renderChartImage(
+    echarts,
     buildDimensionOption(
       items.map((item) => item.name),
       [{ name: '得分率', values: items.map((item) => item.rate) }]

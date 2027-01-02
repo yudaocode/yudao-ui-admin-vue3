@@ -83,7 +83,7 @@ export interface SurveyPortalAnswerDetailRespVO {
   endTime: Date // 提交时间
   auditStatus: number // 审核状态，参见 SurveyAnswerAuditStatusEnum 枚举
   reviewRemark: string | null // 审核意见，没有审核结论时为空
-  checkInCode: string | null // 签到核销码，没有开启签到核销，或答卷不是有效状态时为空
+  checkInCode: string | null // 签到核销码，没有开启签到核销、答卷不是有效状态，或待审核、审核不通过时为空
   checkInTime: Date | null // 核销时间，未核销时为空
 }
 
@@ -147,10 +147,14 @@ export const uploadPortalAnswerFile = async (
 export const recognizeSurveyPortalOcr = async (
   surveyId: number,
   questionKey: string,
-  file: File
+  file: File,
+  version?: number
 ) => {
   const data = new FormData()
   data.append('surveyId', String(surveyId))
+  if (version !== undefined) {
+    data.append('version', String(version))
+  }
   data.append('questionKey', questionKey)
   data.append('file', file)
   return await request.post<SurveyOcrRecognizeRespVO>({
@@ -166,9 +170,13 @@ export const sendPortalAnswerSmsCode = async (data: SurveyPortalSmsCodeSendReqVO
   return await request.post<boolean>({ url: '/survey/portal/answer/send-sms-code', data })
 }
 
-/** 提交内部答卷 */
+/** 提交内部答卷；失败原因由页面展示 */
 export const submitPortalAnswer = async (data: SurveyPortalSubmitReqVO) => {
-  return await request.post<SurveySubmitRespVO>({ url: '/survey/portal/answer/submit', data })
+  return await request.post<SurveySubmitRespVO>({
+    url: '/survey/portal/answer/submit',
+    data,
+    silent: true
+  })
 }
 
 /** 云端暂存内部问卷草稿 */

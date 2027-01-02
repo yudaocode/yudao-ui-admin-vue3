@@ -4,7 +4,7 @@ import type { SurveyFileAnswer } from '@/api/survey/types'
 
 import type { SurveyWidgetProps } from './types'
 
-import { useSurveyText } from '@/views/survey/utils/fill-i18n'
+import { openFilePicker, useSurveyText } from '@/views/survey/utils'
 
 import {
   asKeys,
@@ -189,7 +189,7 @@ function handleRemove(index: number) {
         class="survey-upload__button"
         :disabled="disabled || !!uploadingName"
         :aria-invalid="invalid || undefined"
-        @click="inputRef?.click()"
+        @click="openFilePicker(inputRef)"
       >
         <Icon icon="ep:upload" />
         <span v-if="uploadingName">{{ t('uploadingFile', { name: uploadingName }) }}</span>

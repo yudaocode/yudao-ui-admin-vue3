@@ -75,6 +75,21 @@ const auditable = computed(
   () =>
     props.canUpdate && props.auditVisible && detail.value?.status === SurveyAnswerStatusEnum.VALID
 )
+const checkInable = computed(
+  () =>
+    props.canUpdate &&
+    props.checkInVisible &&
+    detail.value?.status === SurveyAnswerStatusEnum.VALID &&
+    !detail.value.anonymous &&
+    !detail.value.checkInTime &&
+    (detail.value.auditStatus === SurveyAnswerAuditStatusEnum.NONE ||
+      detail.value.auditStatus === SurveyAnswerAuditStatusEnum.APPROVED)
+) // 待审核、审核不通过的答卷不能核销
+const chartFileName = computed(() =>
+  detail.value?.anonymous
+    ? `${survey.value.title}-测评`
+    : `${survey.value.title}-测评-${detail.value?.id}`
+) // 匿名答卷不带编号，避免泄露提交先后
 const dimensionOption = computed(() => {
   const dimensions = evaluation.value?.dimensions ?? []
   return buildDimensionOption(
@@ -268,11 +283,7 @@ defineExpose({ close, open, refresh })
             <ElTag v-if="evaluation.levelName">{{ evaluation.levelName }}</ElTag>
           </div>
           <template v-if="evaluation.dimensions.length">
-            <DataStatChart
-              :option="dimensionOption"
-              :height="300"
-              :file-name="`${survey.title}-测评-${detail.id}`"
-            />
+            <DataStatChart :option="dimensionOption" :height="300" :file-name="chartFileName" />
             <ElTable :data="evaluation.dimensions">
               <ElTableColumn label="维度" prop="name" min-width="140" />
               <ElTableColumn label="得分" width="100">
@@ -324,7 +335,7 @@ defineExpose({ close, open, refresh })
           通过
         </ElButton>
         <ElButton
-          v-if="detail.auditStatus !== SurveyAnswerAuditStatusEnum.REJECTED"
+          v-if="detail.auditStatus !== SurveyAnswerAuditStatusEnum.REJECTED && !detail.checkInTime"
           type="warning"
           plain
           @click="emit('audit', [detail], SurveyAnswerAuditStatusEnum.REJECTED)"
@@ -332,18 +343,7 @@ defineExpose({ close, open, refresh })
           不通过
         </ElButton>
       </template>
-      <ElButton
-        v-if="
-          canUpdate &&
-          checkInVisible &&
-          !detail.anonymous &&
-          !detail.checkInTime &&
-          detail.status === SurveyAnswerStatusEnum.VALID
-        "
-        @click="emit('checkIn', detail)"
-      >
-        核销
-      </ElButton>
+      <ElButton v-if="checkInable" @click="emit('checkIn', detail)">核销</ElButton>
       <ElButton
         v-if="canUpdate && detail.status === SurveyAnswerStatusEnum.VALID"
         @click="emit('edit', detail.id)"

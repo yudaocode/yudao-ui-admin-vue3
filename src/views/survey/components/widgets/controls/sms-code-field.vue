@@ -4,7 +4,7 @@ import type { SurveyQuestion } from '@/api/survey/types'
 
 import { useIntervalFn } from '@vueuse/core'
 
-import { useSurveyText } from '@/views/survey/utils/fill-i18n'
+import { useSurveyText } from '@/views/survey/utils'
 
 import { isSurveyMobile, normalizeAnswerText, readKey } from '../../schema'
 import { useRenderContext } from '../context'

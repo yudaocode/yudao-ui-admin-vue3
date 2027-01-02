@@ -1087,7 +1087,10 @@ export function applySetValueRules(
     }
   }
   if (ruleMap.size === 0) {
-    return { answers, matchedRuleIds: nextRuleIds }
+    return {
+      answers,
+      matchedRuleIds: nextRuleIds
+    }
   }
   // 条件题都在目标题之前，按题序处理目标题，前面写入的答案即可参与后面规则的判断
   const questionMap = getQuestionMap(schema)
@@ -1127,7 +1130,10 @@ export function applySetValueRules(
     }
     visibleAnswers = getVisibleAnswers(schema, current)
   }
-  return { answers: current, matchedRuleIds: nextRuleIds }
+  return {
+    answers: current,
+    matchedRuleIds: nextRuleIds
+  }
 }
 
 /** 获取全部可见题归一化后的答案 */

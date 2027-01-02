@@ -73,6 +73,8 @@ export const zhCN = {
   thanksTitle: '感谢你的参与',
   submitSuccess: '提交成功',
   submitDuplicated: '答卷已提交，无需重复提交',
+  submitThanks: '提交成功，感谢您的参与',
+  submitScreenedOut: '感谢参与，您不符合本次调查的条件',
   redirectCountdown: '{seconds} 秒后自动跳转',
   redirectNow: '继续前往',
   redirectCancel: '取消自动跳转',

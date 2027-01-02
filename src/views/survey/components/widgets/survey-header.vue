@@ -3,7 +3,7 @@
 import type { SurveySchema } from '@/api/survey/types'
 
 import { SurveyLogoPositionEnum } from '@/utils/constants'
-import { useSurveyText } from '@/views/survey/utils/fill-i18n'
+import { useSurveyText } from '@/views/survey/utils'
 
 import { isSafeSurveyUrl } from '../schema'
 import { vSurveyHtml } from './survey-html'

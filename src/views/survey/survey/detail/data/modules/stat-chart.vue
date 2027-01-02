@@ -3,8 +3,9 @@
 import type { EChartsOption } from 'echarts'
 
 import { Echart } from '@/components/echart'
+import echarts from '@/plugins/echarts'
 import { dataUrlToBlob, downloadFileFromBlobPart } from '@/utils/download'
-import { renderChartImage } from '@/views/survey/utils/chart-image'
+import { renderChartImage } from '@/views/survey/utils'
 
 defineOptions({ name: 'SurveyDataStatChart' })
 const props = withDefaults(
@@ -18,7 +19,7 @@ const props = withDefaults(
 
 /** 导出图片，按浅色主题重新绘制，不受当前明暗与图例选中影响 */
 function handleExport() {
-  const image = renderChartImage(props.option, 960, props.height)
+  const image = renderChartImage(echarts, props.option, 960, props.height)
   downloadFileFromBlobPart({
     fileName: `${props.fileName.replace(/[\\/:*?"<>|]/g, '_').slice(0, 80)}.png`,
     source: dataUrlToBlob(image)

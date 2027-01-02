@@ -3,8 +3,8 @@
 import type { EChartsOption } from 'echarts'
 
 import { Echart } from '@/components/echart'
-import { renderChartImage } from '@/views/survey/utils/chart-image'
-import { useSurveyText } from '@/views/survey/utils/fill-i18n'
+import echarts from '@/plugins/echarts'
+import { renderChartImage, useSurveyText } from '@/views/survey/utils'
 
 defineOptions({ name: 'SurveyEvaluationRadar' })
 
@@ -32,7 +32,7 @@ const options = computed<EChartsOption>(() => ({
   ]
 }))
 // 提前生成打印用的静态图，打印时不等待画布重绘
-const printImage = computed(() => renderChartImage(options.value, 560, 300))
+const printImage = computed(() => renderChartImage(echarts, options.value, 560, 300))
 </script>
 
 <template>

@@ -2,8 +2,7 @@
 <script lang="ts" setup>
 import { useIntervalFn } from '@vueuse/core'
 
-import { formatCountdown } from '@/views/survey/utils'
-import { useSurveyText } from '@/views/survey/utils/fill-i18n'
+import { formatCountdown, useSurveyText } from '@/views/survey/utils'
 
 defineOptions({ name: 'SurveyCountdownBar' })
 

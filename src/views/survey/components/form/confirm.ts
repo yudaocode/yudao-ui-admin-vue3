@@ -1,4 +1,4 @@
-import type { SurveyTranslator } from '@/views/survey/utils/fill-i18n'
+import type { SurveyTranslator } from '@/views/survey/utils'
 
 import { ElMessageBox } from 'element-plus'
 

@@ -5,7 +5,7 @@ import type { DatePickerType } from 'element-plus'
 import dayjs from 'dayjs'
 
 import { SurveyDateGranularityEnum } from '@/utils/constants'
-import { useSurveyText } from '@/views/survey/utils/fill-i18n'
+import { useSurveyText } from '@/views/survey/utils'
 
 import { compareSurveyDate, getDateFormat, padSurveyTime, toText } from '../../schema'
 import { useRenderContext } from '../context'

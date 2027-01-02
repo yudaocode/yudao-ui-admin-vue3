@@ -5,7 +5,7 @@ import type { SurveyAxis } from '@/api/survey/types'
 import type { SurveyWidgetProps } from '../types'
 
 import { SurveyQuestionTypeEnum } from '@/utils/constants'
-import { useSurveyText } from '@/views/survey/utils/fill-i18n'
+import { useSurveyText } from '@/views/survey/utils'
 
 import { asKeys, asMap, buildSlotItemKey, findByKey, readKey, toText } from '../../schema'
 import { getSlotTip, isSlotUnavailable, useRenderContext } from '../context'

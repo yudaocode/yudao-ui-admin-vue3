@@ -1,5 +1,5 @@
 import type { SurveyChoiceAnswer, SurveyOption, SurveyQuestion } from '@/api/survey/types'
-import type { SurveyTranslator } from '@/views/survey/utils/fill-i18n'
+import type { SurveyTranslator } from '@/views/survey/utils'
 
 import { asKeys, asMap, findByKey, getIntProp, isMultiChoice, readKey, toText } from '../../schema'
 

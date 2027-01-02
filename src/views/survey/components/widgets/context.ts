@@ -2,8 +2,7 @@ import type { Component, ComputedRef, InjectionKey, Ref } from 'vue'
 
 import type { SurveyDeptSimpleRespVO, SurveyUserSimpleRespVO } from '@/api/survey/portal/answer'
 import type { SurveyQuestion } from '@/api/survey/types'
-import type { SurveyTranslator } from '@/views/survey/utils/fill-i18n'
-import type { SurveyOcrFillItem } from '@/views/survey/utils'
+import type { SurveyOcrFillItem, SurveyTranslator } from '@/views/survey/utils'
 import type { SurveySlot } from '../schema'
 import type {
   SurveyAreaLoader,
@@ -19,12 +18,8 @@ import type {
 } from './types'
 
 import { toPlainText } from '@/utils'
-import {
-  SurveyOptionQuotaTypeEnum,
-  SurveyQuestionTypeEnum,
-  SurveyQuotaFullStrategyEnum
-} from '@/utils/constants'
-import { useSurveyText } from '@/views/survey/utils/fill-i18n'
+import { SurveyOptionQuotaTypeEnum, SurveyQuestionTypeEnum } from '@/utils/constants'
+import { useSurveyText } from '@/views/survey/utils'
 
 import { getQuotaFullText, getSlotKey, splitCrossKey } from '../schema'
 
@@ -140,11 +135,7 @@ function getCrossFullSlotKeys(
 ): Set<string> {
   const result = new Set<string>()
   for (const quota of quotas) {
-    if (
-      quota.type !== SurveyOptionQuotaTypeEnum.CROSS ||
-      !quota.full ||
-      quota.fullStrategy !== SurveyQuotaFullStrategyEnum.DISABLE_OPTION
-    ) {
+    if (quota.type !== SurveyOptionQuotaTypeEnum.CROSS || !quota.full) {
       continue
     }
     const questionKeys = splitCrossKey(quota.questionKey)

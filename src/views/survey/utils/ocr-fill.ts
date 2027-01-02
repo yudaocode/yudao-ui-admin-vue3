@@ -57,10 +57,14 @@ function extractNumber(text: string): string | undefined {
   return text.replace(/(\d)[,，](?=\d{3})/g, '$1').match(/-?\d+(?:\.\d+)?/)?.[0]
 }
 
-/** 查找选项的 Key：先匹配名称，再匹配 Key；没有匹配时返回空串 */
+/** 查找选项的 Key：证照内容多为问卷的原文，依次匹配原文、当前语言的文案和 Key；没有匹配时返回空串 */
 function findOptionKey({ options = [] }: SurveyQuestion, text: string): string {
+  const target = toPlainText(text).trim()
+  const isMatched = (label: string) => toPlainText(label).trim() === target
   const option =
-    options.find((item) => toPlainText(item.label).trim() === text) ?? findByKey(options, text)
+    options.find((item) => isMatched(item.sourceLabel ?? item.label)) ??
+    options.find((item) => isMatched(item.label)) ??
+    findByKey(options, target)
   return option?.key ?? ''
 }
 

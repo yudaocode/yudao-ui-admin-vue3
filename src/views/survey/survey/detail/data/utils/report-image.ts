@@ -3,15 +3,16 @@ import type {
   SurveyStatisticsEvaluationRespVO
 } from '@/api/survey/statistics'
 
+import echarts from '@/plugins/echarts'
 import { isNumber } from '@/utils'
 import {
   buildDimensionOption,
   buildHistogramOption,
   buildQuestionChart,
   buildQuestionTable,
-  buildTrendOption
+  buildTrendOption,
+  renderChartImage
 } from '@/views/survey/utils'
-import { renderChartImage } from '@/views/survey/utils/chart-image'
 
 const CHART_WIDTH = 680 // 图片宽度，单位像素
 const MAX_CHART_HEIGHT = 860 // 单图不超过一页
@@ -38,10 +39,10 @@ function getEvaluationImage(data: SurveyStatisticsEvaluationRespVO): string {
       dimensions.map((item) => item.name),
       [{ name: '平均得分率', values: dimensions.map((item) => item.avgRate) }]
     )
-    return renderChartImage(option, CHART_WIDTH, 300)
+    return renderChartImage(echarts, option, CHART_WIDTH, 300)
   }
   return data.histograms.length > 0
-    ? renderChartImage(buildHistogramOption(data.histograms), CHART_WIDTH, 260)
+    ? renderChartImage(echarts, buildHistogramOption(data.histograms), CHART_WIDTH, 260)
     : ''
 }
 
@@ -52,7 +53,7 @@ function getQuestionImage(stat: SurveyQuestionStatRespVO, hideEmpty: boolean): s
   }
   const chart = buildQuestionChart(stat, { hideEmpty })
   return chart
-    ? renderChartImage(chart.option, CHART_WIDTH, Math.min(chart.height, MAX_CHART_HEIGHT))
+    ? renderChartImage(echarts, chart.option, CHART_WIDTH, Math.min(chart.height, MAX_CHART_HEIGHT))
     : ''
 }
 
@@ -69,7 +70,7 @@ export function buildReportImages(data: ReportImageData): Record<string, string>
       data.trend.map((item) => item.name),
       data.trend.map((item) => item.count)
     )
-    images[TREND_KEY] = renderChartImage(option, CHART_WIDTH, 240)
+    images[TREND_KEY] = renderChartImage(echarts, option, CHART_WIDTH, 240)
   }
   // 2. 测评汇总
   const evaluationImage = getEvaluationImage(data.evaluation)

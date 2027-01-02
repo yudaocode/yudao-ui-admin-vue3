@@ -6,7 +6,7 @@ import type { SurveyWidgetProps } from './types'
 
 import { formatRatioAsPercent } from '@/utils'
 import { SurveyQuestionTypeEnum } from '@/utils/constants'
-import { useSurveyText } from '@/views/survey/utils/fill-i18n'
+import { useSurveyText } from '@/views/survey/utils'
 
 import {
   asMap,

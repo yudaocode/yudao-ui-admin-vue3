@@ -4,7 +4,7 @@ import type { SurveySheetOption } from '../types'
 
 import { watchDebounced } from '@vueuse/core'
 
-import { useSurveyText } from '@/views/survey/utils/fill-i18n'
+import { useSurveyText } from '@/views/survey/utils'
 
 import { useRenderContext } from '../context'
 

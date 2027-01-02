@@ -492,7 +492,7 @@ function handleUpload(questionKey: string, file: File) {
 /** 识别图片 */
 function handleRecognizeOcr(questionKey: string, file: File) {
   return requestFile((shareToken) =>
-    recognizeSurveyShareOcr(code.value, questionKey, file, shareToken)
+    recognizeSurveyShareOcr(code.value, questionKey, file, shareToken, form.value?.version)
   )
 }
 

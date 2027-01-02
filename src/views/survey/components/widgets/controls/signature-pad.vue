@@ -1,7 +1,7 @@
 <!-- 手写签名板，导出白底 PNG -->
 <script lang="ts" setup>
 import { useEventListener } from '@vueuse/core'
-import { useSurveyText } from '@/views/survey/utils/fill-i18n'
+import { useSurveyText } from '@/views/survey/utils'
 
 defineOptions({ name: 'SurveySignaturePad' })
 

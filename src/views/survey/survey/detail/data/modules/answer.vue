@@ -358,9 +358,15 @@ function handleAudit(rows: SurveyAnswerRespVO[], auditStatus?: number) {
   auditFormRef.value?.open(rows, auditStatus)
 }
 
-/** 是否可以核销 */
+/** 是否可以核销；待审核、审核不通过的答卷不能核销 */
 function isCheckInable(row: SurveyAnswerRespVO) {
-  return row.status === SurveyAnswerStatusEnum.VALID && !row.anonymous && !row.checkInTime
+  return (
+    row.status === SurveyAnswerStatusEnum.VALID &&
+    !row.anonymous &&
+    !row.checkInTime &&
+    (row.auditStatus === SurveyAnswerAuditStatusEnum.NONE ||
+      row.auditStatus === SurveyAnswerAuditStatusEnum.APPROVED)
+  )
 }
 
 /** 核销单份答卷 */
@@ -850,7 +856,7 @@ onMounted(async () => {
                 通过
               </ElButton>
               <ElButton
-                v-if="row.auditStatus !== SurveyAnswerAuditStatusEnum.REJECTED"
+                v-if="row.auditStatus !== SurveyAnswerAuditStatusEnum.REJECTED && !row.checkInTime"
                 link
                 type="warning"
                 @click="handleAudit([row], SurveyAnswerAuditStatusEnum.REJECTED)"

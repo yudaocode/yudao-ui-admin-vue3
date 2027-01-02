@@ -199,10 +199,14 @@ export const recognizeSurveyShareOcr = async (
   code: string,
   questionKey: string,
   file: File,
-  shareToken: string
+  shareToken: string,
+  version?: number
 ) => {
   const data = new FormData()
   data.append('code', code)
+  if (version !== undefined) {
+    data.append('version', String(version))
+  }
   data.append('questionKey', questionKey)
   data.append('file', file)
   return await shareRequest.post<SurveyOcrRecognizeRespVO>({
@@ -234,7 +238,7 @@ export const submitSurveyShare = async (shareToken: string, data: SurveyShareSub
   })
 }
 
-/** 云端暂存公开答卷草稿，仅外部白名单支持 */
+/** 云端暂存公开答卷草稿，外部白名单或微信授权后支持 */
 export const saveSurveyShareDraft = async (shareToken: string, data: SurveyShareDraftSaveReqVO) => {
   return await shareRequest.post<boolean>({
     url: '/survey/share/save-draft',

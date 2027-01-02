@@ -6,7 +6,7 @@ import type { SurveyAnswerError } from '../schema'
 import type { SurveyWidgetProps } from './types'
 
 import { SurveyQuestionTypeEnum } from '@/utils/constants'
-import { useSurveyText } from '@/views/survey/utils/fill-i18n'
+import { useSurveyText } from '@/views/survey/utils'
 
 import { readKey } from '../schema'
 import { useRenderContext } from './context'

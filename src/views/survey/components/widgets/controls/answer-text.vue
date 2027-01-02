@@ -1,6 +1,6 @@
 <!-- 只读回看时的答案文本，未作答时给出提示 -->
 <script lang="ts" setup>
-import { useSurveyText } from '@/views/survey/utils/fill-i18n'
+import { useSurveyText } from '@/views/survey/utils'
 
 defineOptions({ name: 'SurveyAnswerText' })
 

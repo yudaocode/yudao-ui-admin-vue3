@@ -1,12 +1,12 @@
 <!-- 文本输入：单行、多行、数字、手机号、邮箱、身份证 -->
 <script lang="ts" setup>
-import type { SurveyTextKey } from '@/views/survey/utils/fill-i18n'
+import type { SurveyTextKey } from '@/views/survey/utils'
 
 import type { SurveyWidgetProps } from './types'
 
 import { getCodePointLength } from '@/utils'
 import { SurveyQuestionTypeEnum } from '@/utils/constants'
-import { useSurveyText } from '@/views/survey/utils/fill-i18n'
+import { useSurveyText } from '@/views/survey/utils'
 
 import { getIntProp, getNumberProp, getProp, isSmsVerified, toText } from '../schema'
 import { useRenderContext } from './context'

@@ -3,7 +3,7 @@
 import type { SurveyQuestion } from '@/api/survey/types'
 
 import { toPlainText } from '@/utils'
-import { useSurveyText } from '@/views/survey/utils/fill-i18n'
+import { useSurveyText } from '@/views/survey/utils'
 
 import {
   getCarouselImages,

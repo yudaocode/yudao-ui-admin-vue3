@@ -77,7 +77,7 @@ function pickText<T extends string | undefined>(translation: string | undefined,
   return translation?.trim() ? (translation as T) : text
 }
 
-/** 翻译选项，含下级选项 */
+/** 翻译选项，含下级选项；保留原文，供识图回填按原文匹配选项 */
 function translateOptions(
   options: SurveyOption[] | undefined,
   texts: Record<string, string> | undefined
@@ -88,6 +88,7 @@ function translateOptions(
   return options.map((option) => ({
     ...option,
     label: pickText(texts[option.key], option.label),
+    sourceLabel: option.sourceLabel ?? option.label,
     ...(option.children ? { children: translateOptions(option.children, texts) } : {})
   }))
 }
@@ -182,7 +183,11 @@ export function applySurveyLocale(
   const { title, description } = meta
   const translation = schema.i18n?.translations?.[resolveSurveyLocale(schema.i18n, locale)]
   if (!translation) {
-    return { title, description, schema }
+    return {
+      title,
+      description,
+      schema
+    }
   }
   const { questions } = translation
   const submitButtonText = pickText(translation.submitButtonText, schema.style.submitButtonText)

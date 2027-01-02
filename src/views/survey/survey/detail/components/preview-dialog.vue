@@ -35,7 +35,11 @@ const loading = ref(false)
 const device = ref<string>(SurveyPreviewDeviceEnum.PC)
 const options = shallowRef<SurveyPreviewOptions>()
 const { locale, locales, localized, requestedLocale } = useSurveyLocale(
-  () => options.value && { ...options.value, description: options.value.description ?? '' }
+  () =>
+    options.value && {
+      ...options.value,
+      description: options.value.description ?? ''
+    }
 )
 const answers = ref<SurveyAnswers>({})
 const drawnQuestionKeys = ref<string[]>() // 本次预览抽中的题目，重新作答时重新抽取

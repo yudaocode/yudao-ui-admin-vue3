@@ -5,6 +5,7 @@ import type { QuestionStatView, QuestionTable } from '@/views/survey/utils'
 
 import type { StatisticPrintData } from '../types'
 
+import echarts from '@/plugins/echarts'
 import { isNumber } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 import { getQuestionTypeMeta, SURVEY_MEMBER_TYPES } from '@/views/survey/components/schema'
@@ -18,9 +19,9 @@ import {
   formatRate,
   formatScoreRate,
   formatStatNumber,
-  getQuestionMetrics
+  getQuestionMetrics,
+  renderChartImage
 } from '@/views/survey/utils'
-import { renderChartImage } from '@/views/survey/utils/chart-image'
 
 /** 题目的一组图表与表格，级联题每级一组 */
 interface QuestionSection {
@@ -65,6 +66,7 @@ const trendImage = computed(() => {
     return ''
   }
   return renderChartImage(
+    echarts,
     buildTrendOption(
       trend.map((item) => item.name),
       trend.map((item) => item.count)
@@ -98,10 +100,11 @@ const evaluation = computed(() => {
     levels: data.levels,
     dimensions,
     histogram: data.histograms?.length
-      ? renderChartImage(buildHistogramOption(data.histograms), CHART_WIDTH, 260)
+      ? renderChartImage(echarts, buildHistogramOption(data.histograms), CHART_WIDTH, 260)
       : '',
     radar: chartDimensions.length
       ? renderChartImage(
+          echarts,
           buildDimensionOption(
             chartDimensions.map((item) => item.name),
             [{ name: '平均得分率', values: chartDimensions.map((item) => item.avgRate) }]
@@ -141,7 +144,7 @@ function getSections(stat: SurveyQuestionStatRespVO): QuestionSection[] {
 function getChartImage(stat: SurveyQuestionStatRespVO, view: QuestionStatView) {
   const chart = buildQuestionChart(stat, view)
   return chart
-    ? renderChartImage(chart.option, CHART_WIDTH, Math.min(chart.height, MAX_CHART_HEIGHT))
+    ? renderChartImage(echarts, chart.option, CHART_WIDTH, Math.min(chart.height, MAX_CHART_HEIGHT))
     : ''
 }
 

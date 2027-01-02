@@ -1,7 +1,7 @@
 <!-- 切屏监测：离开页面时通知累计次数，返回时提醒，达到上限后通知页面自动提交；只在填写时渲染 -->
 <script lang="ts" setup>
 import { useEventListener } from '@vueuse/core'
-import { useSurveyText } from '@/views/survey/utils/fill-i18n'
+import { consumeSwitchScreenExemption, useSurveyText } from '@/views/survey/utils'
 
 defineOptions({ name: 'SurveySwitchScreenBar' })
 
@@ -26,6 +26,7 @@ const limitText = computed(() =>
 
 let notified = false // 本次达到上限是否已通知，避免提交失败后重复提交
 let unloading = false // 是否正在刷新或关闭页面，此时不计入切屏
+let exempted = false // 本次离开是否为拍照或选择文件，不计入切屏
 
 /** 达到上限时通知一次 */
 function checkExceeded() {
@@ -55,7 +56,12 @@ useEventListener(document, 'visibilitychange', () => {
     return
   }
   if (document.hidden) {
-    emit('leave')
+    exempted = consumeSwitchScreenExemption()
+    if (!exempted) {
+      emit('leave')
+    }
+  } else if (exempted) {
+    exempted = false
   } else {
     handleReturn()
   }

@@ -3,7 +3,7 @@
 import { Qrcode } from '@/components/qrcode'
 import { useClipboard } from '@/hooks/web/useClipboard'
 import { formatDateTime } from '@/utils/date'
-import { useSurveyText } from '@/views/survey/utils/fill-i18n'
+import { useSurveyText } from '@/views/survey/utils'
 
 defineOptions({ name: 'SurveyCheckInVoucher' })
 

@@ -75,6 +75,8 @@ export const zhTW: Record<SurveyTextKey, string> = {
   thanksTitle: '感謝你的參與',
   submitSuccess: '提交成功',
   submitDuplicated: '答卷已提交，無需重複提交',
+  submitThanks: '提交成功，感謝您的參與',
+  submitScreenedOut: '感謝參與，您不符合本次調查的條件',
   redirectCountdown: '{seconds} 秒後自動跳轉',
   redirectNow: '繼續前往',
   redirectCancel: '取消自動跳轉',

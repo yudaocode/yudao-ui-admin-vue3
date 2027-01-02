@@ -3,7 +3,7 @@
 import type { SurveyQuestionStatRespVO } from '@/api/survey/statistics'
 
 import { toPlainText } from '@/utils'
-import { useSurveyText } from '@/views/survey/utils/fill-i18n'
+import { useSurveyText } from '@/views/survey/utils'
 
 defineOptions({ name: 'SurveyVoteResult' })
 

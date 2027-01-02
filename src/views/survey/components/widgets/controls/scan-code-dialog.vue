@@ -1,9 +1,9 @@
 <!-- 扫码识别：识别条码、二维码图片，或用摄像头扫描；识别库在首次使用时才加载 -->
 <script lang="ts" setup>
-import type { SurveyTextKey } from '@/views/survey/utils/fill-i18n'
+import type { SurveyTextKey } from '@/views/survey/utils'
 
 import { trimBlank } from '@/utils'
-import { useSurveyText } from '@/views/survey/utils/fill-i18n'
+import { openFilePicker, useSurveyText } from '@/views/survey/utils'
 
 defineOptions({ name: 'SurveyScanCodeDialog' })
 
@@ -227,7 +227,7 @@ onBeforeUnmount(stopScan)
         type="button"
         class="w-full flex flex-col cursor-pointer items-center gap-8px border border-[var(--el-border-color)] rounded-6px border-dashed bg-transparent px-16px py-40px text-[var(--el-text-color-regular)] hover:border-[var(--el-color-primary)]"
         :disabled="imageLoading"
-        @click="imageInputRef?.click()"
+        @click="openFilePicker(imageInputRef)"
       >
         <Icon icon="ep:picture" :size="32" />
         <span class="text-14px">{{ t('scanImageSelect') }}</span>

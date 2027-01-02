@@ -5,7 +5,7 @@ import type { SurveyAxis } from '@/api/survey/types'
 import type { SurveyWidgetProps } from './types'
 
 import { SurveyCellTypeEnum, SurveyQuestionTypeEnum } from '@/utils/constants'
-import { useSurveyText } from '@/views/survey/utils/fill-i18n'
+import { useSurveyText } from '@/views/survey/utils'
 
 import { asMap, getBlankLabel, getProp, isEmptyValue, readKey, toText } from '../schema'
 import NumberField from './controls/number-field.vue'
