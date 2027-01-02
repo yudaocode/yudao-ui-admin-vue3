@@ -7,7 +7,13 @@ import { isCancel } from 'axios'
 
 import { cancelSurveyAnswer, getSurveyAnswer } from '@/api/survey/answer'
 import { getAreaTree } from '@/api/system/area'
-import { DICT_TYPE, SurveyAnswerStatusEnum, SurveyPaginationModeEnum } from '@/utils/constants'
+import {
+  DICT_TYPE,
+  SurveyAnswerAuditStatusEnum,
+  SurveyAnswerAuditStatusOptions,
+  SurveyAnswerStatusEnum,
+  SurveyPaginationModeEnum
+} from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
 import { parseSchema } from '@/views/survey/components/schema'
 import { SurveyRenderer } from '@/views/survey/components/widgets'
@@ -22,12 +28,17 @@ import { useDataContext } from '../use-data-context'
 import DataStatChart from './stat-chart.vue'
 
 defineOptions({ name: 'SurveyDataAnswerDetail' })
-defineProps<{
+const props = defineProps<{
+  auditVisible: boolean // 是否展示审核操作
   canDelete: boolean
   canUpdate: boolean
+  checkInVisible: boolean // 是否展示核销信息与操作
   printing: boolean // 是否正在准备打印
+  switchScreenVisible: boolean // 是否展示切屏次数
 }>()
 const emit = defineEmits<{
+  audit: [rows: SurveyAnswerRespVO[], auditStatus: number]
+  checkIn: [row: SurveyAnswerRespVO]
   delete: [row: SurveyAnswerRespVO]
   edit: [id: number]
   print: [template: AnswerPrintTemplate, ids: number[]]
@@ -53,6 +64,15 @@ const schema = computed(() => {
   }
 })
 const evaluation = computed(() => detail.value?.evaluation)
+const audit = computed(() =>
+  detail.value && detail.value.auditStatus !== SurveyAnswerAuditStatusEnum.NONE
+    ? SurveyAnswerAuditStatusOptions.find((item) => item.value === detail.value?.auditStatus)
+    : undefined
+) // 审核状态，无需审核时不展示
+const auditable = computed(
+  () =>
+    props.canUpdate && props.auditVisible && detail.value?.status === SurveyAnswerStatusEnum.VALID
+)
 const dimensionOption = computed(() => {
   const dimensions = evaluation.value?.dimensions ?? []
   return buildDimensionOption(
@@ -60,6 +80,14 @@ const dimensionOption = computed(() => {
     [{ name: '得分率', values: dimensions.map((item) => item.rate) }]
   )
 })
+
+/** 是否已有审核结论 */
+function isAudited(auditStatus: number) {
+  return (
+    auditStatus === SurveyAnswerAuditStatusEnum.APPROVED ||
+    auditStatus === SurveyAnswerAuditStatusEnum.REJECTED
+  )
+}
 
 /** 抽屉是否仍在展示指定答卷 */
 function isShowing(id: number) {
@@ -190,7 +218,26 @@ defineExpose({ close, open, refresh })
               {{ detail.extValue }}
             </ElDescriptionsItem>
           </template>
-          <ElDescriptionsItem v-if="detail.reviewRemark" label="处理备注" :span="2">
+          <ElDescriptionsItem v-if="switchScreenVisible" label="切屏次数" :span="2">
+            <ElTag v-if="detail.switchScreenCount > 0" type="warning">
+              {{ detail.switchScreenCount }} 次
+            </ElTag>
+            <template v-else>0 次</template>
+          </ElDescriptionsItem>
+          <template v-if="checkInVisible && !detail.anonymous">
+            <ElDescriptionsItem label="核销码">{{ detail.checkInCode }}</ElDescriptionsItem>
+            <ElDescriptionsItem label="核销时间">
+              {{ detail.checkInTime ? formatDateTime(detail.checkInTime) : '未核销' }}
+            </ElDescriptionsItem>
+          </template>
+          <ElDescriptionsItem v-if="audit" label="审核状态" :span="2">
+            <ElTag :type="audit.tagType">{{ audit.label }}</ElTag>
+          </ElDescriptionsItem>
+          <ElDescriptionsItem
+            v-if="detail.reviewRemark"
+            :label="isAudited(detail.auditStatus) ? '审核意见' : '处理备注'"
+            :span="2"
+          >
             {{ detail.reviewRemark }}
           </ElDescriptionsItem>
         </ElDescriptions>
@@ -253,6 +300,36 @@ defineExpose({ close, open, refresh })
           </ElDropdownMenu>
         </template>
       </ElDropdown>
+      <template v-if="auditable">
+        <ElButton
+          v-if="detail.auditStatus !== SurveyAnswerAuditStatusEnum.APPROVED"
+          type="success"
+          plain
+          @click="emit('audit', [detail], SurveyAnswerAuditStatusEnum.APPROVED)"
+        >
+          通过
+        </ElButton>
+        <ElButton
+          v-if="detail.auditStatus !== SurveyAnswerAuditStatusEnum.REJECTED"
+          type="warning"
+          plain
+          @click="emit('audit', [detail], SurveyAnswerAuditStatusEnum.REJECTED)"
+        >
+          不通过
+        </ElButton>
+      </template>
+      <ElButton
+        v-if="
+          canUpdate &&
+          checkInVisible &&
+          !detail.anonymous &&
+          !detail.checkInTime &&
+          detail.status === SurveyAnswerStatusEnum.VALID
+        "
+        @click="emit('checkIn', detail)"
+      >
+        核销
+      </ElButton>
       <ElButton
         v-if="canUpdate && detail.status === SurveyAnswerStatusEnum.VALID"
         @click="emit('edit', detail.id)"

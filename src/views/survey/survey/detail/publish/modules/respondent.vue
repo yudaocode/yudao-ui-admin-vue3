@@ -284,6 +284,13 @@ onMounted(getList)
         </ElTableColumn>
         <ElTableColumn
           v-if="submitVisible"
+          label="首次访问时间"
+          prop="visitedTime"
+          width="170"
+          :formatter="dateTimeColumnFormatter"
+        />
+        <ElTableColumn
+          v-if="submitVisible"
           label="最后提交"
           prop="lastSubmitTime"
           width="170"

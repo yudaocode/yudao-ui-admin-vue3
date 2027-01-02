@@ -6,13 +6,17 @@ import type { SurveyQuestion } from '@/api/survey/types'
 import type { AnswerPrintTemplate } from '@/views/survey/components/print'
 
 import {
+  checkInSurveyAnswer,
   deleteSurveyAnswer,
   getSurveyAnswerListByIds,
   getSurveyAnswerPage
 } from '@/api/survey/answer'
+import { getErrorMessage } from '@/config/axios/error'
 import { TableColumnSetting } from '@/components/table'
 import {
   DICT_TYPE,
+  SurveyAnswerAuditStatusEnum,
+  SurveyAnswerAuditStatusOptions,
   SurveyAnswerFilterLogicEnum,
   SurveyAnswerStatusEnum,
   SurveyQuestionTypeEnum
@@ -38,7 +42,9 @@ import {
   isQuestionFilterSupported,
   toAnswerFilter
 } from '../utils'
+import DataAnswerAuditForm from './answer-audit-form.vue'
 import DataAnswerCell from './answer-cell.vue'
+import DataAnswerCheckInDialog from './answer-check-in-dialog.vue'
 import DataAnswerDetail from './answer-detail.vue'
 import DataAnswerExport from './answer-export.vue'
 import DataAnswerFilter from './answer-filter.vue'
@@ -49,23 +55,40 @@ import DataAnswerStatusForm from './answer-status-form.vue'
 
 defineOptions({ name: 'SurveyDataAnswer' })
 
+/** 固定列 */
+interface FixedColumn {
+  prop: string // 列标识
+  label: string // 列名
+  visible?: boolean // 是否默认展示，默认展示
+  feature?: 'audit' | 'checkIn' | 'switchScreen' // 所属功能，没有开启且没有相关数据时隐藏
+  exportKeys?: string[] // 对应的导出列，与 prop 相同时省略
+}
+
 const DEFAULT_QUESTION_COLUMNS = 8 // 默认展示的题目列数
 const MAX_BATCH = 500 // 单次最多处理的答卷数
 const MAX_PRINT = 100 // 单次最多打印的答卷数
-const FIXED_COLUMNS = [
+const CHECK_IN_OPTIONS = [
+  { label: '未核销', value: false },
+  { label: '已核销', value: true }
+]
+const FIXED_COLUMNS: FixedColumn[] = [
   { prop: '$endTime', label: '提交时间' },
   { prop: '$user', label: '提交人' },
   { prop: '$dept', label: '部门' },
   { prop: '$channel', label: '渠道' },
   { prop: '$status', label: '状态' },
+  { prop: '$auditStatus', label: '审核状态', feature: 'audit' },
   { prop: '$duration', label: '用时' },
+  { prop: '$switchScreenCount', label: '切屏次数', feature: 'switchScreen' },
+  { prop: '$checkInCode', label: '核销码', feature: 'checkIn' },
+  { prop: '$checkInTime', label: '核销时间', feature: 'checkIn' },
   { prop: '$score', label: '测评得分', exportKeys: ['$totalScore', '$levelName'] },
   { prop: '$ipRegion', label: 'IP 归属地', visible: false },
   { prop: '$os', label: '操作系统', visible: false },
   { prop: '$browser', label: '浏览器', visible: false },
   { prop: '$version', label: '版本', visible: false },
   { prop: '$remark', label: '处理备注', visible: false, exportKeys: ['$reviewRemark'] }
-] // exportKeys 为对应的导出列，与 prop 相同时省略
+]
 
 /** 题目列的单元格 */
 interface AnswerCell {
@@ -76,6 +99,7 @@ interface AnswerCell {
 
 const message = useMessage()
 const {
+  collectSetting,
   columns,
   getChannelName,
   getSchema,
@@ -101,6 +125,9 @@ const queryParams = reactive({
   pageNo: 1,
   pageSize: 20,
   status: preset.value?.status,
+  auditStatus: undefined as number | undefined,
+  checkedIn: undefined as boolean | undefined,
+  checkInCode: undefined as string | undefined,
   channelCode: preset.value?.channelCode,
   endTime: [] as string[]
 })
@@ -117,6 +144,9 @@ const statusFormRef = ref<InstanceType<typeof DataAnswerStatusForm>>()
 const formRef = ref<InstanceType<typeof DataAnswerForm>>()
 const importRef = ref<InstanceType<typeof DataAnswerImport>>()
 const printRef = ref<InstanceType<typeof SurveyPrint>>()
+const auditFormRef = ref<InstanceType<typeof DataAnswerAuditForm>>()
+const checkInDialogRef = ref<InstanceType<typeof DataAnswerCheckInDialog>>()
+const existing = reactive({ audit: false, checkIn: false, switchScreen: false }) // 查询过的答卷是否包含各功能的数据，关闭设置后仍可查看
 
 const questionFilterDisabled = computed(() => !isQuestionFilterSupported(queryParams.status))
 const canUpdate = computed(
@@ -135,12 +165,26 @@ const questionColumns = computed(() => {
     visible: !column.removed && ++visibleCount <= DEFAULT_QUESTION_COLUMNS
   }))
 })
-const settingColumns = computed(() => [...FIXED_COLUMNS, ...questionColumns.value])
+const features = computed(() => ({
+  audit: !!collectSetting.value?.auditEnabled || existing.audit,
+  checkIn: !!collectSetting.value?.checkInEnabled || existing.checkIn,
+  switchScreen: !!collectSetting.value?.switchScreenMonitorEnabled || existing.switchScreen
+})) // 各功能的筛选、列与操作是否展示
+const fixedColumns = computed(() =>
+  FIXED_COLUMNS.filter(({ feature }) => !feature || features.value[feature])
+)
+const actionWidth = computed(
+  () =>
+    190 +
+    (canUpdate.value && features.value.audit ? 110 : 0) +
+    (canUpdate.value && features.value.checkIn ? 45 : 0)
+) // 操作列宽度
+const settingColumns = computed(() => [...fixedColumns.value, ...questionColumns.value])
 const visibleExportColumns = computed(() => [
   '$id',
-  ...FIXED_COLUMNS.filter(({ prop }) => isVisible(prop)).flatMap(
-    ({ exportKeys, prop }) => exportKeys ?? [prop]
-  ),
+  ...fixedColumns.value
+    .filter(({ prop }) => isVisible(prop))
+    .flatMap(({ exportKeys, prop }) => exportKeys ?? [prop]),
   ...questionColumns.value.filter(({ key, prop }) => isVisible(prop, key)).map(({ key }) => key)
 ]) // 当前表格可见列对应的导出列；编号列固定展示
 const answerCells = computed(() => {
@@ -176,11 +220,17 @@ function isVisible(prop: string, questionKey?: string) {
   return !!columnRef.value?.isVisible(prop) || (!!questionKey && questionKey === focusKey.value)
 }
 
+/** 获取审核状态选项 */
+function getAuditOption(auditStatus: number) {
+  return SurveyAnswerAuditStatusOptions.find((item) => item.value === auditStatus)
+}
+
 /** 按表单内容构建查询参数 */
 function buildParams(filters?: string): SurveyAnswerPageReqVO {
   return {
     ...queryParams,
     surveyId: surveyId.value,
+    checkInCode: queryParams.checkInCode?.trim() || undefined,
     endTime: queryParams.endTime?.length ? [...queryParams.endTime] : undefined,
     filters,
     filterLogic: filters ? filterLogic.value : undefined
@@ -202,6 +252,7 @@ async function getList() {
   try {
     const data = await getSurveyAnswerPage(params)
     await loadSchemas(data.list.map((item) => item.version))
+    updateExisting(data.list)
     list.value = data.list
     total.value = data.total
     appliedParams.value = params
@@ -210,6 +261,13 @@ async function getList() {
   } finally {
     loading.value = false
   }
+}
+
+/** 更新答卷包含的功能数据；只增加不移除，避免筛选后列与条件消失 */
+function updateExisting(rows: SurveyAnswerRespVO[]) {
+  existing.audit ||= rows.some((item) => item.auditStatus !== SurveyAnswerAuditStatusEnum.NONE)
+  existing.checkIn ||= rows.some((item) => !!item.checkInCode || !!item.checkInTime)
+  existing.switchScreen ||= rows.some((item) => item.switchScreenCount > 0)
 }
 
 /** 翻页，沿用已生效的条件，不带入表单里还没有查询的修改 */
@@ -247,6 +305,9 @@ function handleQuery() {
 function resetQuery() {
   Object.assign(queryParams, {
     status: undefined,
+    auditStatus: undefined,
+    checkedIn: undefined,
+    checkInCode: undefined,
     channelCode: undefined,
     endTime: []
   })
@@ -280,6 +341,40 @@ function handleStatus(status: number, rows: SurveyAnswerRespVO[]) {
     return
   }
   statusFormRef.value?.open(status, rows)
+}
+
+/** 审核；没有指定审核结果时，在弹窗中选择 */
+function handleAudit(rows: SurveyAnswerRespVO[], auditStatus?: number) {
+  if (rows.length > MAX_BATCH) {
+    message.warning(`单次最多处理 ${MAX_BATCH} 份答卷`)
+    return
+  }
+  auditFormRef.value?.open(rows, auditStatus)
+}
+
+/** 是否可以核销 */
+function isCheckInable(row: SurveyAnswerRespVO) {
+  return row.status === SurveyAnswerStatusEnum.VALID && !row.anonymous && !row.checkInTime
+}
+
+/** 核销单份答卷 */
+async function handleCheckIn(row: SurveyAnswerRespVO) {
+  try {
+    await message.confirm(`确定核销答卷 ${row.checkInCode ?? row.id} 吗？核销后不能撤销`)
+  } catch {
+    return
+  }
+  actionLoading.value = true
+  try {
+    await checkInSurveyAnswer({ surveyId: surveyId.value, answerId: row.id })
+    message.success('核销成功')
+  } catch (error) {
+    message.error(getErrorMessage(error, '核销失败，请稍后重试'))
+  } finally {
+    actionLoading.value = false
+  }
+  // 核销失败可能是已被他人核销，同样刷新
+  await handleChanged()
 }
 
 /** 删除，移入回收站 */
@@ -379,6 +474,48 @@ onMounted(async () => {
           />
         </ElSelect>
       </ElFormItem>
+      <ElFormItem v-if="features.audit" label="审核状态">
+        <ElSelect
+          v-model="queryParams.auditStatus"
+          clearable
+          placeholder="全部审核状态"
+          class="!w-140px"
+        >
+          <ElOption
+            v-for="item in SurveyAnswerAuditStatusOptions"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          />
+        </ElSelect>
+      </ElFormItem>
+      <template v-if="features.checkIn">
+        <ElFormItem label="核销状态">
+          <ElSelect
+            v-model="queryParams.checkedIn"
+            clearable
+            placeholder="全部核销状态"
+            class="!w-140px"
+          >
+            <ElOption
+              v-for="item in CHECK_IN_OPTIONS"
+              :key="item.label"
+              :label="item.label"
+              :value="item.value"
+            />
+          </ElSelect>
+        </ElFormItem>
+        <ElFormItem label="核销码">
+          <ElInput
+            v-model="queryParams.checkInCode"
+            clearable
+            maxlength="32"
+            placeholder="请输入核销码"
+            class="!w-160px"
+            @keyup.enter="handleQuery"
+          />
+        </ElFormItem>
+      </template>
       <ElFormItem label="渠道">
         <ElSelect
           v-model="queryParams.channelCode"
@@ -446,6 +583,17 @@ onMounted(async () => {
           @click="handleStatus(SurveyAnswerStatusEnum.VALID, recoverable)"
         >
           批量恢复
+        </ElButton>
+        <ElButton
+          v-if="features.audit"
+          class="!ml-0"
+          :disabled="invalidatable.length === 0"
+          @click="handleAudit(invalidatable)"
+        >
+          批量审核
+        </ElButton>
+        <ElButton v-if="features.checkIn" class="!ml-0" @click="checkInDialogRef?.open()">
+          <Icon icon="ep:full-screen" class="mr-5px" />扫码核销
         </ElButton>
       </template>
       <ElDropdown
@@ -543,8 +691,50 @@ onMounted(async () => {
             <DictTag :type="DICT_TYPE.SURVEY_ANSWER_STATUS" :value="row.status" />
           </template>
         </ElTableColumn>
+        <ElTableColumn
+          v-if="features.audit && isVisible('$auditStatus')"
+          label="审核状态"
+          width="100"
+        >
+          <template #default="{ row }">
+            <ElTag
+              v-if="row.auditStatus !== SurveyAnswerAuditStatusEnum.NONE"
+              :type="getAuditOption(row.auditStatus)?.tagType"
+            >
+              {{ getAuditOption(row.auditStatus)?.label }}
+            </ElTag>
+          </template>
+        </ElTableColumn>
         <ElTableColumn v-if="isVisible('$duration')" label="用时" width="120">
           <template #default="{ row }">{{ formatAnswerDuration(row.duration) }}</template>
+        </ElTableColumn>
+        <ElTableColumn
+          v-if="features.switchScreen && isVisible('$switchScreenCount')"
+          label="切屏次数"
+          width="90"
+        >
+          <template #default="{ row }">
+            <ElTag v-if="row.switchScreenCount > 0" type="warning">{{
+              row.switchScreenCount
+            }}</ElTag>
+            <template v-else>0</template>
+          </template>
+        </ElTableColumn>
+        <ElTableColumn
+          v-if="features.checkIn && isVisible('$checkInCode')"
+          label="核销码"
+          prop="checkInCode"
+          width="130"
+        />
+        <ElTableColumn
+          v-if="features.checkIn && isVisible('$checkInTime')"
+          label="核销时间"
+          width="170"
+        >
+          <template #default="{ row }">
+            <template v-if="row.checkInTime">{{ formatDateTime(row.checkInTime) }}</template>
+            <ElTag v-else-if="row.checkInCode" type="info">未核销</ElTag>
+          </template>
         </ElTableColumn>
         <ElTableColumn
           v-if="isVisible('$score')"
@@ -593,7 +783,7 @@ onMounted(async () => {
             </template>
           </ElTableColumn>
         </template>
-        <ElTableColumn label="操作" width="190" fixed="right">
+        <ElTableColumn label="操作" :width="actionWidth" fixed="right">
           <template #default="{ row }">
             <ElButton link type="primary" @click="detailRef?.open(row.id)">详情</ElButton>
             <ElButton
@@ -603,6 +793,35 @@ onMounted(async () => {
               @click="handleForm(row.id)"
             >
               编辑
+            </ElButton>
+            <template
+              v-if="canUpdate && features.audit && row.status === SurveyAnswerStatusEnum.VALID"
+            >
+              <ElButton
+                v-if="row.auditStatus !== SurveyAnswerAuditStatusEnum.APPROVED"
+                link
+                type="success"
+                @click="handleAudit([row], SurveyAnswerAuditStatusEnum.APPROVED)"
+              >
+                通过
+              </ElButton>
+              <ElButton
+                v-if="row.auditStatus !== SurveyAnswerAuditStatusEnum.REJECTED"
+                link
+                type="warning"
+                @click="handleAudit([row], SurveyAnswerAuditStatusEnum.REJECTED)"
+              >
+                不通过
+              </ElButton>
+            </template>
+            <ElButton
+              v-if="canUpdate && features.checkIn && isCheckInable(row)"
+              link
+              type="primary"
+              :disabled="actionLoading"
+              @click="handleCheckIn(row)"
+            >
+              核销
             </ElButton>
             <ElButton
               v-if="canUpdate && row.status === SurveyAnswerStatusEnum.VALID"
@@ -643,15 +862,22 @@ onMounted(async () => {
     <!-- 弹窗与抽屉 -->
     <DataAnswerDetail
       ref="detailRef"
+      :audit-visible="features.audit"
       :can-delete="canDelete"
       :can-update="canUpdate"
+      :check-in-visible="features.checkIn"
       :printing="actionLoading"
+      :switch-screen-visible="features.switchScreen"
+      @audit="handleAudit"
+      @check-in="handleCheckIn"
       @delete="handleDelete"
       @edit="handleForm"
       @print="handlePrint"
       @status="handleStatus"
     />
     <DataAnswerStatusForm ref="statusFormRef" @success="handleChanged" />
+    <DataAnswerAuditForm ref="auditFormRef" @success="handleChanged" />
+    <DataAnswerCheckInDialog ref="checkInDialogRef" @success="handleChanged" />
     <DataAnswerForm ref="formRef" @success="handleChanged" />
     <DataAnswerImport ref="importRef" @success="handleChanged" />
     <SurveyPrint ref="printRef" />

@@ -1,4 +1,4 @@
-<!-- 提交结果页：感谢、编号、跳转、投票、测评、甄别与重复提交 -->
+<!-- 提交结果页：感谢、核销凭证、编号、跳转、投票、测评、甄别与重复提交 -->
 <script lang="ts" setup>
 import type { SurveySubmitRespVO } from '@/api/survey/types'
 
@@ -9,6 +9,7 @@ import { SurveyResultTypeEnum, SurveySubmitOutcomeEnum } from '@/utils/constants
 import { isUrl } from '@/utils/validator'
 import { vSurveyHtml } from '@/views/survey/components/widgets'
 
+import CheckInVoucher from './check-in-voucher.vue'
 import EvaluationResult from './evaluation-result.vue'
 import GeneratedCodes from './generated-codes.vue'
 import Panel from './panel.vue'
@@ -86,9 +87,10 @@ const { isActive, pause, resume } = useIntervalFn(
   { immediate: false }
 )
 
-/** 有跳转地址时开始倒计时；生成了编号时不自动跳转，避免来不及保存编号 */
+/** 有跳转地址时开始倒计时；生成了编号或核销码时不自动跳转，避免来不及保存 */
 onMounted(() => {
-  if (redirectUrl.value && !props.result.generatedCodes?.length) {
+  const { checkInCode, generatedCodes } = props.result
+  if (redirectUrl.value && !generatedCodes?.length && !checkInCode) {
     resume()
   }
 })
@@ -100,6 +102,7 @@ onMounted(() => {
       <img v-if="imageUrl" :src="imageUrl" alt="" class="submit-result__image" />
     </template>
     <div v-if="richMessage" v-survey-html="richMessage" class="submit-result__message"></div>
+    <CheckInVoucher v-if="result.checkInCode" class="mt-24px" :code="result.checkInCode" />
     <GeneratedCodes v-if="result.generatedCodes?.length" :codes="result.generatedCodes" />
     <template v-if="!isDuplicated">
       <EvaluationResult v-if="result.evaluation" :evaluation="result.evaluation" :color="color" />

@@ -18,7 +18,8 @@ export interface SurveyPortalSubmitReqVO {
   answers: SurveyAnswers // 答案
   ext?: string // 外部透传参数
   duration: number // 作答用时，单位秒
-  autoSubmit?: boolean // 是否为答题限时结束后的自动提交
+  autoSubmit?: boolean // 是否为答题限时结束，或切屏达到上限后的自动提交
+  switchScreenCount?: number // 作答期间切屏次数，没有开启切屏监测时为 0
   smsCodes?: Record<string, string> // 短信验证码，题目 Key → 验证码
 }
 
@@ -50,6 +51,7 @@ export interface SurveyPortalDraftSaveReqVO {
   version: number // 打开表单时的版本号
   answers: SurveyAnswers // 答案，允许未填完
   duration: number // 作答用时，单位秒
+  switchScreenCount?: number // 作答期间切屏次数，没有开启切屏监测时为 0
 }
 
 /** 我的答卷 Response VO */
@@ -66,6 +68,10 @@ export interface SurveyPortalAnswerDetailRespVO {
   answers: SurveyAnswers // 答案
   evaluation: SurveyScoreResultVO | null // 测评结果
   endTime: Date // 提交时间
+  auditStatus: number // 审核状态，参见 SurveyAnswerAuditStatusEnum 枚举
+  reviewRemark: string | null // 审核意见，没有审核结论时为空
+  checkInCode: string | null // 签到核销码，没有开启签到核销，或答卷不是有效状态时为空
+  checkInTime: Date | null // 核销时间，未核销时为空
 }
 
 /** 查询内部填报表单 */

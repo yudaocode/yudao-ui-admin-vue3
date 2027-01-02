@@ -11,6 +11,9 @@ import request from '@/config/axios'
 export interface SurveyAnswerPageReqVO extends PageParam {
   surveyId: number // 问卷编号
   status?: number // 状态，参见 SurveyAnswerStatusEnum 枚举
+  auditStatus?: number // 审核状态，参见 SurveyAnswerAuditStatusEnum 枚举
+  checkedIn?: boolean // 是否已核销
+  checkInCode?: string // 核销码
   channelCode?: string // 渠道码
   endTime?: string[] // 提交时间
   filters?: string // 题目筛选，SurveyAnswerFilterVO 数组的 JSON 字符串，最多 5 项
@@ -57,6 +60,7 @@ export interface SurveyAnswerRespVO {
   version: number // 版本号
   channelCode: string | null // 渠道码，匿名答卷为空
   status: number // 状态，参见 SurveyAnswerStatusEnum 枚举
+  auditStatus: number // 审核状态，参见 SurveyAnswerAuditStatusEnum 枚举
   reviewRemark: string | null // 审核备注
   answers: SurveyAnswers // 答案
   totalScore: number | null // 测评总分
@@ -68,6 +72,9 @@ export interface SurveyAnswerRespVO {
   startTime: Date | null // 开始作答时间，匿名答卷为空
   endTime: Date // 提交时间，匿名答卷只精确到日期
   duration: number | null // 作答用时，单位秒
+  switchScreenCount: number // 作答期间切屏次数
+  checkInCode: string | null // 签到核销码，没有开启签到核销时为空
+  checkInTime: Date | null // 核销时间，未核销时为空
   userIp: string | null // 提交 IP，匿名答卷为空
   ipRegion: string | null // IP 归属地，匿名答卷为空
   userAgent: string | null // 浏览器标识
@@ -115,6 +122,29 @@ export interface SurveyAnswerUpdateStatusReqVO {
   remark: string // 备注，作废时必填，恢复时可为空串
 }
 
+/** 答卷审核 Request VO */
+export interface SurveyAnswerAuditReqVO {
+  ids: number[] // 答卷编号数组，最多 100 份
+  auditStatus: number // 审核状态：2 通过，3 不通过
+  remark?: string // 审核意见
+}
+
+/** 答卷核销 Request VO；核销码与答卷编号二选一 */
+export interface SurveyAnswerCheckInReqVO {
+  surveyId: number // 问卷编号
+  checkInCode?: string // 核销码
+  answerId?: number // 答卷编号
+}
+
+/** 答卷核销 Response VO */
+export interface SurveyAnswerCheckInRespVO {
+  answerId: number // 答卷编号
+  userName: string | null // 提交人，没有识别到提交人时为空
+  checkInCode: string | null // 核销码，开启签到核销之前提交的答卷为空
+  checkInTime: Date // 核销时间
+  repeated: boolean // 是否重复核销
+}
+
 /** 后台补录答卷 Request VO */
 export interface SurveyAnswerCreateReqVO {
   surveyId: number // 问卷编号
@@ -155,7 +185,7 @@ export interface SurveyAnswerRecycleRespVO extends SurveyAnswerRespVO {
   deleteTime: Date // 删除时间
 }
 
-/** 回收站答卷批量处理 Response VO */
+/** 答卷批量审核、回收站答卷批量处理 Response VO */
 export interface SurveyAnswerBatchRespVO {
   success: number // 成功数
   failures: {
@@ -251,6 +281,20 @@ export const importSurveyAnswer = async (surveyId: number, file: File) => {
     data,
     headersType: 'multipart/form-data',
     timeout: 600000
+  })
+}
+
+/** 审核答卷 */
+export const auditSurveyAnswer = async (data: SurveyAnswerAuditReqVO) => {
+  return await request.put<SurveyAnswerBatchRespVO>({ url: '/survey/answer/audit', data })
+}
+
+/** 核销答卷；失败原因由页面展示 */
+export const checkInSurveyAnswer = async (data: SurveyAnswerCheckInReqVO) => {
+  return await request.post<SurveyAnswerCheckInRespVO>({
+    url: '/survey/answer/check-in',
+    data,
+    silent: true
   })
 }
 

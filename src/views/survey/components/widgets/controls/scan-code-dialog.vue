@@ -4,6 +4,13 @@ import { trimBlank } from '@/utils'
 
 defineOptions({ name: 'SurveyScanCodeDialog' })
 
+withDefaults(
+  defineProps<{
+    title?: string // 弹窗标题
+  }>(),
+  { title: '扫码填写' }
+)
+
 const emit = defineEmits<{ success: [text: string] }>()
 
 const dialogVisible = defineModel<boolean>({ default: false })
@@ -197,7 +204,7 @@ onBeforeUnmount(stopScan)
 <template>
   <Dialog
     v-model="dialogVisible"
-    title="扫码填写"
+    :title="title"
     width="min(480px, calc(100vw - 32px))"
     :fullscreen="false"
     append-to-body
@@ -257,7 +264,7 @@ onBeforeUnmount(stopScan)
           playsinline
         ></video>
         <p class="mb-0 mt-8px text-center text-13px text-[var(--el-text-color-secondary)]">
-          将条码或二维码放入画面中，识别成功后自动填写
+          将条码或二维码放入画面中，识别成功后自动处理
         </p>
       </div>
     </template>

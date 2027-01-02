@@ -35,6 +35,7 @@ import {
   SurveyPanel,
   SurveyRestoredTip,
   SurveySubmitResult,
+  SurveySwitchScreenBar,
   omitReservedParams,
   useFill
 } from '@/views/survey/components/form'
@@ -130,7 +131,7 @@ const rendererRef = ref<InstanceType<typeof SurveyRenderer>>()
 const captchaRef = ref<InstanceType<typeof Captcha>>()
 
 let pendingAnswers: SurveyAnswers = {} // 等待滑块验证后提交的答案
-let pendingAutoSubmit = false // 等待滑块验证的是否为答题限时结束后的自动提交
+let pendingAutoSubmit = false // 等待滑块验证的是否为答题限时结束，或切屏达到上限后的自动提交
 let ticket = '' // 链接自带的专属凭证，无效时清空
 let wechatToken = '' // 微信授权签发的访问凭证，换取填写凭证时提交
 let wechatCallback: undefined | { code: string; state: string } // 微信授权的回调参数，只使用一次
@@ -144,6 +145,7 @@ const {
   smsCodes,
   restored,
   restoredSource,
+  switchScreenCount,
   start,
   replaceForm,
   updateQuotas,
@@ -509,16 +511,16 @@ async function handleSubmit(data: SurveyAnswers) {
   }
 }
 
-/** 答题时间到，自动提交已填内容，不要求答完，也不等待二次确认 */
-function handleTimeout() {
+/** 答题时间到，或切屏达到上限时，自动提交已填内容；不要求答完，也不等待二次确认 */
+function handleAutoSubmit(reason: string) {
   fill.closeSubmitConfirm()
   pendingAnswers = rendererRef.value?.getAnswers() ?? answers.value
   pendingAutoSubmit = true
   if (info.value?.captcha) {
-    message.warning('答题时间已到，请完成滑块验证后自动提交')
+    message.warning(`${reason}，请完成滑块验证后自动提交`)
     captchaRef.value?.show()
   } else {
-    message.warning('答题时间已到，正在自动提交')
+    message.warning(`${reason}，正在自动提交`)
     submit()
   }
 }
@@ -752,7 +754,15 @@ onMounted(initialize)
         :limit="form.answerTimeLimit"
         :get-duration="fill.getDuration"
         :busy="submitting || savingDraft"
-        @timeout="handleTimeout"
+        @timeout="handleAutoSubmit('答题时间已到')"
+      />
+      <SurveySwitchScreenBar
+        v-if="form.switchScreenMonitorEnabled"
+        :count="switchScreenCount"
+        :limit="form.maxSwitchScreenCount"
+        :busy="submitting || savingDraft"
+        @exceed="handleAutoSubmit('切屏已达上限')"
+        @leave="fill.increaseSwitchScreenCount()"
       />
       <SurveyRestoredTip
         v-if="restored"

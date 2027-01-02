@@ -38,6 +38,7 @@ export function useFill() {
   const restoredSource = ref<'' | 'cloud' | 'last_answer' | 'local'>('') // 已填内容的恢复来源，空表示没有恢复
   const restored = computed(() => restoredSource.value !== '')
   const dirty = ref(false) // 是否有未提交的填写内容
+  const switchScreenCount = ref(0) // 已累计的切屏次数，只在开启切屏监测时累加
 
   let draftKey = ''
   let prefillQuery: UrlPrefillQuery = {} // 链接参数，用于预填新答卷
@@ -62,9 +63,12 @@ export function useFill() {
     startedAt = Date.now()
   }
 
-  /** 立即保存草稿到本机；答题限时的问卷还没作答时，只保存用时，避免刷新页面后重新计时 */
+  /** 立即保存草稿到本机；还没作答时，只保存答题限时的用时与切屏次数，避免刷新页面后重新累计 */
   function saveDraft() {
-    if (!form.value || finished || (!dirty.value && !form.value.answerTimeLimit)) {
+    if (!form.value || finished) {
+      return
+    }
+    if (!dirty.value && !form.value.answerTimeLimit && switchScreenCount.value === 0) {
       return
     }
     writeDraft(draftKey, {
@@ -72,6 +76,7 @@ export function useFill() {
       version: form.value.version,
       answers: dirty.value ? removeSensitiveAnswers(form.value.schema, answers.value) : {},
       duration: getDuration(),
+      switchScreenCount: switchScreenCount.value,
       savedAt: Date.now()
     })
   }
@@ -83,6 +88,7 @@ export function useFill() {
     clientAnswerId = createClientAnswerId()
     baseDuration = 0
     startedAt = Date.now()
+    switchScreenCount.value = 0
     smsCodes.value = {}
     restoredSource.value = ''
     dirty.value = false
@@ -95,6 +101,23 @@ export function useFill() {
       ...createDefaultAnswers(schema),
       ...createUrlPrefillAnswers(schema, prefillQuery)
     }
+  }
+
+  /** 恢复已累计的切屏次数，取本机与云端草稿中较大的，避免刷新页面或换设备后清零 */
+  function restoreSwitchScreenCount(data: SurveyFormRespVO) {
+    if (data.switchScreenMonitorEnabled) {
+      switchScreenCount.value = Math.max(
+        switchScreenCount.value,
+        readDraft(draftKey)?.switchScreenCount ?? 0,
+        data.draftSwitchScreenCount ?? 0
+      )
+    }
+  }
+
+  /** 累加切屏次数，并立即保存 */
+  function increaseSwitchScreenCount() {
+    switchScreenCount.value++
+    saveDraft()
   }
 
   /** 恢复已填内容：依次取云端草稿、本机草稿、上次提交的答卷 */
@@ -149,6 +172,7 @@ export function useFill() {
     resetSession()
     form.value = { ...data, schema }
     answers.value = {}
+    restoreSwitchScreenCount(data)
     restore(data, schema)
     syncDuration(data)
     if (!restored.value) {
@@ -176,6 +200,7 @@ export function useFill() {
         ? restoreAnswers(schema, answers.value)
         : createInitialAnswers(schema)
     syncDuration(data)
+    restoreSwitchScreenCount(data)
     saveDraft()
   }
 
@@ -192,12 +217,14 @@ export function useFill() {
     dirty.value = true
   }
 
-  /** 放弃草稿，重新填写；答题限时的问卷继续累计用时，不能借此重新计时 */
+  /** 放弃草稿，重新填写；答题限时的用时与切屏次数继续累计，不能借此清零 */
   function restart() {
     const duration = form.value?.answerTimeLimit ? getDuration() : 0
+    const count = switchScreenCount.value
     removeDraft(draftKey)
     resetSession()
     baseDuration = duration
+    switchScreenCount.value = count
     answers.value = form.value ? createInitialAnswers(form.value.schema) : {}
   }
 
@@ -206,7 +233,8 @@ export function useFill() {
     return {
       version: form.value!.version,
       answers: data,
-      duration: getDuration()
+      duration: getDuration(),
+      switchScreenCount: switchScreenCount.value
     }
   }
 
@@ -218,7 +246,7 @@ export function useFill() {
     return entries.length > 0 ? Object.fromEntries(entries) : undefined
   }
 
-  /** 组装提交内容；autoSubmit 表示答题限时结束后的自动提交 */
+  /** 组装提交内容；autoSubmit 表示答题限时结束，或切屏达到上限后的自动提交 */
   function getSubmitData(data: SurveyAnswers, autoSubmit = false) {
     return {
       clientAnswerId,
@@ -239,7 +267,7 @@ export function useFill() {
     return false
   }
 
-  /** 手动提交前的二次确认，没有开启时直接通过；答题限时结束后的自动提交不调用 */
+  /** 手动提交前的二次确认，没有开启时直接通过；自动提交不调用 */
   async function confirmSubmit(): Promise<boolean> {
     if (!form.value?.submitConfirmEnabled) {
       return true
@@ -297,6 +325,7 @@ export function useFill() {
     restored,
     restoredSource,
     dirty,
+    switchScreenCount,
     start,
     replaceForm,
     updateQuotas,
@@ -304,6 +333,7 @@ export function useFill() {
     restart,
     clear,
     saveDraft,
+    increaseSwitchScreenCount,
     getDuration,
     getDraftData,
     getSubmitData,

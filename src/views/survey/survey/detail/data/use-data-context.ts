@@ -1,6 +1,6 @@
 import type { ComputedRef, InjectionKey, Ref } from 'vue'
 
-import type { SurveyRespVO } from '@/api/survey/survey'
+import type { SurveyRespVO, SurveySettingCollectVO } from '@/api/survey/survey'
 import type { SurveyAnswerColumnRespVO } from '@/api/survey/answer'
 import type { SurveyDeptSimpleRespVO, SurveyUserSimpleRespVO } from '@/api/survey/portal/answer'
 import type { SurveyQuestion, SurveySchema } from '@/api/survey/types'
@@ -15,7 +15,7 @@ import {
   getPortalAnswerUserSimpleList
 } from '@/api/survey/portal/answer'
 import { getSurveyStatisticsOverview } from '@/api/survey/statistics'
-import { getSurveyVersion } from '@/api/survey/survey'
+import { getSurveySetting, getSurveyVersion } from '@/api/survey/survey'
 import { getAreaTree } from '@/api/system/area'
 import { toPlainText } from '@/utils'
 import { parseSchema } from '@/views/survey/components/schema'
@@ -36,6 +36,7 @@ interface DataContext {
   surveyId: ComputedRef<number> // 问卷编号
   survey: ComputedRef<SurveyRespVO> // 问卷
   overview: Ref<SurveyStatisticsOverviewRespVO | undefined> // 概览
+  collectSetting: Ref<SurveySettingCollectVO | undefined> // 收集设置，决定审核、核销与切屏次数是否展示
   anonymous: ComputedRef<boolean> // 答卷是否按匿名处理，决定小时、渠道、设备与部门维度是否可用
   evaluationEnabled: ComputedRef<boolean> // 是否有版本启用了测评
   columns: Ref<SurveyAnswerColumnRespVO[]> // 答卷题目列
@@ -66,6 +67,7 @@ export function useDataProvider(
   const loading = ref(true) // 首次加载完成前不渲染视图
   const failed = ref(false)
   const overview = ref<SurveyStatisticsOverviewRespVO>()
+  const collectSetting = shallowRef<SurveySettingCollectVO>()
   const columns = shallowRef<SurveyAnswerColumnRespVO[]>([])
   const exportColumns = shallowRef<SurveyAnswerColumnRespVO[]>([])
   const schemas = shallowReactive(new Map<number, SurveySchema>()) // 版本号 → 内容
@@ -130,15 +132,17 @@ export function useDataProvider(
     }
   }
 
-  /** 加载题目列与概览 */
+  /** 加载题目列、收集设置与概览 */
   async function load() {
     loading.value = true
     failed.value = false
     try {
-      const [columnList] = await Promise.all([
+      const [columnList, setting] = await Promise.all([
         getSurveyAnswerColumnList(props.surveyId),
+        getSurveySetting(props.surveyId),
         loadOverview()
       ])
+      collectSetting.value = setting.collect
       // 没有题型的列不是题目，只用于导出
       columns.value = columnList.filter((item) => !!item.type)
       exportColumns.value = columnList.filter((item) => !item.type)
@@ -180,6 +184,7 @@ export function useDataProvider(
     surveyId: computed(() => props.surveyId),
     survey: computed(() => props.survey),
     overview,
+    collectSetting,
     anonymous,
     evaluationEnabled,
     columns,

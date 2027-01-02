@@ -21,6 +21,7 @@ import {
   SurveyPageShell,
   SurveyRestoredTip,
   SurveySubmitResult,
+  SurveySwitchScreenBar,
   useFill
 } from '@/views/survey/components/form'
 import { SurveyRenderer } from '@/views/survey/components/widgets'
@@ -49,6 +50,7 @@ const {
   dirty,
   restored,
   restoredSource,
+  switchScreenCount,
   start,
   replaceForm,
   updateQuotas,
@@ -111,10 +113,10 @@ async function handleSubmit(data: SurveyAnswers) {
   await submit(data)
 }
 
-/** 答题时间到，自动提交已填内容，不要求答完，也不等待二次确认 */
-async function handleTimeout() {
+/** 答题时间到，或切屏达到上限时，自动提交已填内容；不要求答完，也不等待二次确认 */
+async function handleAutoSubmit(reason: string) {
   fill.closeSubmitConfirm()
-  message.warning('答题时间已到，正在自动提交')
+  message.warning(`${reason}，正在自动提交`)
   await submit(rendererRef.value?.getAnswers() ?? answers.value, true)
 }
 
@@ -194,7 +196,15 @@ onMounted(loadForm)
         :limit="form.answerTimeLimit"
         :get-duration="fill.getDuration"
         :busy="submitting || savingDraft"
-        @timeout="handleTimeout"
+        @timeout="handleAutoSubmit('答题时间已到')"
+      />
+      <SurveySwitchScreenBar
+        v-if="form.switchScreenMonitorEnabled"
+        :count="switchScreenCount"
+        :limit="form.maxSwitchScreenCount"
+        :busy="submitting || savingDraft"
+        @exceed="handleAutoSubmit('切屏已达上限')"
+        @leave="fill.increaseSwitchScreenCount()"
       />
       <SurveyRestoredTip
         v-if="restored"

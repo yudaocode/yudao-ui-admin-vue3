@@ -423,11 +423,13 @@ export const SurveyRespondentSourceEnum = {
 export const SurveyRespondentFillStatusEnum = {
   UNFILLED: 0, // 未填写
   DRAFT: 1, // 暂存中
-  FILLED: 2 // 已填写
+  FILLED: 2, // 已填写
+  VISITED: 3 // 已访问，打开过表单但没有暂存与提交
 } as const
 
 export const SurveyRespondentFillStatusOptions = [
   { label: '未填写', value: SurveyRespondentFillStatusEnum.UNFILLED, tagType: 'info' },
+  { label: '已访问', value: SurveyRespondentFillStatusEnum.VISITED, tagType: 'primary' },
   { label: '暂存中', value: SurveyRespondentFillStatusEnum.DRAFT, tagType: 'warning' },
   { label: '已填写', value: SurveyRespondentFillStatusEnum.FILLED, tagType: 'success' }
 ] as const // 问卷填报对象填写状态选项
@@ -438,6 +440,21 @@ export const SurveyAnswerStatusEnum = {
   INVALID: 2, // 作废
   SCREENED: 3 // 甄别淘汰
 } as const
+
+/** 答卷审核状态 */
+export const SurveyAnswerAuditStatusEnum = {
+  NONE: 0, // 无需审核
+  PENDING: 1, // 待审核
+  APPROVED: 2, // 通过
+  REJECTED: 3 // 不通过
+} as const
+
+export const SurveyAnswerAuditStatusOptions = [
+  { label: '无需审核', value: SurveyAnswerAuditStatusEnum.NONE, tagType: 'info' },
+  { label: '待审核', value: SurveyAnswerAuditStatusEnum.PENDING, tagType: 'warning' },
+  { label: '通过', value: SurveyAnswerAuditStatusEnum.APPROVED, tagType: 'success' },
+  { label: '不通过', value: SurveyAnswerAuditStatusEnum.REJECTED, tagType: 'danger' }
+] as const // 答卷审核状态选项
 
 /** 答卷题目筛选的条件关系 */
 export const SurveyAnswerFilterLogicEnum = {

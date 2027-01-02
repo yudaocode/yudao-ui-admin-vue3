@@ -40,6 +40,7 @@ import {
   MAX_MIN_ANSWER_DURATION,
   MAX_NOTIFY_EMAIL_COUNT,
   MAX_RESULT_MESSAGE_LENGTH,
+  MAX_SWITCH_SCREEN_COUNT,
   MAX_WECHAT_SHARE_DESC_LENGTH,
   MAX_WECHAT_SHARE_TITLE_LENGTH
 } from './collect-form'
@@ -182,6 +183,10 @@ function buildForm(data: SurveySettingRespVO) {
       notifyEmails: collect.notifyEmails ?? [],
       tempSaveEnabled: Boolean(collect.tempSaveEnabled),
       fillLastAnswer: Boolean(collect.fillLastAnswer) && !data.anonymous,
+      auditEnabled: Boolean(collect.auditEnabled),
+      checkInEnabled: Boolean(collect.checkInEnabled) && !data.anonymous,
+      switchScreenMonitorEnabled: Boolean(collect.switchScreenMonitorEnabled),
+      maxSwitchScreenCount: collect.maxSwitchScreenCount ?? null,
       allowedWeekdays: collect.allowedWeekdays ?? [], // 空表示每天，多选框组需要数组
       wechatOnly: collect.wechatOnly ?? false,
       wechatAuthEnabled: collect.wechatAuthEnabled ?? false,
@@ -470,6 +475,40 @@ async function handleSave() {
         />
         <span class="ml-8px">秒</span>
       </ElFormItem>
+      <ElFormItem prop="collect.switchScreenMonitorEnabled">
+        <template #label>
+          <Tooltip
+            title="切屏监测"
+            message="填写者离开答题页面时累计切屏次数，返回后提醒；手机上拍照、选择文件也可能被计为切屏"
+          />
+        </template>
+        <ElSwitch
+          v-model="formData.collect.switchScreenMonitorEnabled"
+          @change="formData.collect.maxSwitchScreenCount = null"
+        />
+      </ElFormItem>
+      <ElFormItem
+        v-if="formData.collect.switchScreenMonitorEnabled"
+        prop="collect.maxSwitchScreenCount"
+      >
+        <template #label>
+          <Tooltip
+            title="切屏上限"
+            :message="`可填 1 至 ${MAX_SWITCH_SCREEN_COUNT}，达到后自动提交已作答内容；留空表示只记录与提醒，不自动交卷`"
+          />
+        </template>
+        <ElInputNumber
+          v-model="formData.collect.maxSwitchScreenCount"
+          :min="1"
+          :max="MAX_SWITCH_SCREEN_COUNT"
+          :precision="0"
+          :value-on-clear="null"
+          controls-position="right"
+          placeholder="不自动交卷"
+          class="!w-160px"
+        />
+        <span class="ml-8px">次</span>
+      </ElFormItem>
       <ElFormItem label="回收上限" prop="maxAnswerCount">
         <ElInputNumber
           v-model="formData.maxAnswerCount"
@@ -738,7 +777,7 @@ async function handleSave() {
         <template #label>
           <Tooltip
             title="提交前二次确认"
-            message="填写者点击提交按钮后，先弹出确认框；答题限时结束后的自动提交不需要确认"
+            message="填写者点击提交按钮后，先弹出确认框；答题限时结束或切屏达到上限后的自动提交不需要确认"
           />
         </template>
         <ElSwitch v-model="formData.collect.submitConfirmEnabled" />
@@ -823,6 +862,28 @@ async function handleSave() {
           directory="survey-design"
           :disabled="readonly"
         />
+      </ElFormItem>
+
+      <!-- 审核与核销 -->
+      <div class="mb-16px mt-26px text-14px font-600">审核与核销</div>
+      <ElFormItem prop="collect.auditEnabled">
+        <template #label>
+          <Tooltip
+            title="答卷审核"
+            message="开启后，新提交的有效答卷为「待审核」，在「数据」中审核；审核结果不影响统计、名额与回收数量"
+          />
+        </template>
+        <ElSwitch v-model="formData.collect.auditEnabled" />
+      </ElFormItem>
+      <ElFormItem prop="collect.checkInEnabled">
+        <template #label>
+          <Tooltip
+            title="签到核销码"
+            message="开启后，新提交的有效答卷生成核销码与二维码，现场出示后在「数据」中扫码核销"
+          />
+        </template>
+        <ElSwitch v-model="formData.collect.checkInEnabled" :disabled="anonymous" />
+        <span v-if="anonymous" class="setting-tip ml-10px">匿名问卷不支持签到核销</span>
       </ElFormItem>
 
       <!-- 通知 -->

@@ -233,6 +233,10 @@ export interface SurveySettingCollectVO {
   fillLastAnswer: boolean // 再次填写时，是否自动回填上次提交的答卷
   answerTimeLimit?: number | null // 答题限时，单位分钟，空表示不限时
   minAnswerDuration?: number | null // 最短答题时长，单位秒，空表示不限
+  auditEnabled: boolean // 是否开启答卷审核
+  checkInEnabled: boolean // 是否开启签到核销码，匿名问卷不支持
+  switchScreenMonitorEnabled: boolean // 是否开启切屏监测
+  maxSwitchScreenCount?: number | null // 切屏上限，达到后自动交卷；空表示只记录与提醒
   allowedWeekdays?: number[] | null // 每周可填的星期，1 至 7 对应周一至周日，空表示每天可填
   dailyStartTime?: string | null // 每日可填的开始时间，HH:mm 格式，空表示全天可填
   dailyEndTime?: string | null // 每日可填的结束时间，HH:mm 格式，空表示全天可填

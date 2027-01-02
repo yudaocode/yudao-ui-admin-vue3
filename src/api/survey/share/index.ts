@@ -70,7 +70,8 @@ export interface SurveyShareSubmitReqVO {
   answers: SurveyAnswers // 答案
   ext?: string // 外部透传参数
   duration: number // 作答用时，单位秒
-  autoSubmit?: boolean // 是否为答题限时结束后的自动提交
+  autoSubmit?: boolean // 是否为答题限时结束，或切屏达到上限后的自动提交
+  switchScreenCount?: number // 作答期间切屏次数，没有开启切屏监测时为 0
   captchaVerification?: string // 滑块验证凭证
   deviceId?: string // 设备标识，浏览器没有携带设备 Cookie 时使用
   smsCodes?: Record<string, string> // 短信验证码，题目 Key → 验证码
@@ -87,6 +88,7 @@ export interface SurveyShareDraftSaveReqVO {
   version: number // 打开表单时的版本号
   answers: SurveyAnswers // 答案，允许未填完
   duration: number // 作答用时，单位秒
+  switchScreenCount?: number // 作答期间切屏次数，没有开启切屏监测时为 0
 }
 
 /** 查询公开问卷 */

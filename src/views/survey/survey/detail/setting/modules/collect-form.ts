@@ -10,6 +10,7 @@ import {
 export const MAX_LIMIT_COUNT = 1000 // 每人次数、IP 次数、设备次数、微信号次数与滑块验证触发次数的上限
 export const MAX_ANSWER_TIME_LIMIT = 1440 // 答题限时的上限，单位分钟
 export const MAX_MIN_ANSWER_DURATION = 3600 // 最短答题时长的上限，单位秒
+export const MAX_SWITCH_SCREEN_COUNT = 99 // 切屏上限的最大值
 export const MAX_RESULT_MESSAGE_LENGTH = 5000 // 提交成功提示的最大长度，含排版标签
 export const MAX_NOTIFY_EMAIL_COUNT = 20 // 额外通知邮箱的数量上限
 export const MAX_WECHAT_SHARE_TITLE_LENGTH = 100 // 微信分享标题的最大长度

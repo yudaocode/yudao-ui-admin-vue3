@@ -236,6 +236,8 @@ export interface SurveyFormRespVO {
   maxUploadMb: number // 单文件上传上限，单位 MB
   answerTimeLimit?: number | null // 答题限时，单位分钟，空表示不限时
   minAnswerDuration?: number | null // 最短答题时长，单位秒，空表示不限
+  switchScreenMonitorEnabled?: boolean // 是否开启切屏监测
+  maxSwitchScreenCount?: number | null // 切屏上限，达到后自动交卷；空表示只记录与提醒
   submitConfirmEnabled?: boolean // 是否开启提交前二次确认
   submitConfirmMessage?: string | null // 提交前确认提示语，纯文本，空表示使用默认提示语
   wechatOnly?: boolean | null // 是否仅允许在微信内填写
@@ -247,6 +249,7 @@ export interface SurveyFormRespVO {
   draftAnswers?: SurveyAnswers | null // 预填答案，没有时为空
   draftSource?: string | null // 预填答案的来源，参见 SurveyDraftSourceEnum 枚举
   draftDuration?: number | null // 云端暂存时已累计的作答用时，单位秒
+  draftSwitchScreenCount?: number | null // 云端暂存时已累计的切屏次数，没有草稿时为空
   elapsedDuration?: number | null // 服务端确认的已用时，从首次打开表单开始计算，单位秒；没有设置答题限时与最短答题时长，或无法识别填写人时为空
   voteStats?: Record<
     string,
@@ -319,4 +322,5 @@ export interface SurveySubmitRespVO {
     title: string // 纯文本题干
     code: string // 生成的编号
   }[] // 提交后生成的编号，没有可展示的编号时为空
+  checkInCode?: string | null // 签到核销码，没有开启签到核销时为空
 }

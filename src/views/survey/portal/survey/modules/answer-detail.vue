@@ -8,8 +8,15 @@ import type { SurveyPortalRespVO } from '@/api/survey/portal/survey'
 
 import { getPortalAnswer, getPortalAnswerList } from '@/api/survey/portal/answer'
 import { getAreaTree } from '@/api/system/area'
-import { DICT_TYPE, SurveyAnswerStatusEnum, SurveyPaginationModeEnum } from '@/utils/constants'
+import {
+  DICT_TYPE,
+  SurveyAnswerAuditStatusEnum,
+  SurveyAnswerAuditStatusOptions,
+  SurveyAnswerStatusEnum,
+  SurveyPaginationModeEnum
+} from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { SurveyCheckInVoucher } from '@/views/survey/components/form'
 import { parseSchema } from '@/views/survey/components/schema'
 import { SurveyRenderer } from '@/views/survey/components/widgets'
 
@@ -25,6 +32,11 @@ const detail = ref<SurveyPortalAnswerDetailRespVO>()
 const current = computed(() =>
   answers.value.find((item) => item.clientAnswerId === clientAnswerId.value)
 )
+const audit = computed(() =>
+  detail.value && detail.value.auditStatus !== SurveyAnswerAuditStatusEnum.NONE
+    ? SurveyAnswerAuditStatusOptions.find((item) => item.value === detail.value?.auditStatus)
+    : undefined
+) // 审核状态，无需审核时不展示
 const schema = computed(() => {
   if (!detail.value) {
     return undefined
@@ -115,12 +127,24 @@ defineExpose({ open })
             :type="DICT_TYPE.SURVEY_ANSWER_STATUS"
             :value="current.status"
           />
+          <span v-if="audit" class="flex items-center gap-6px">
+            审核状态 <ElTag :type="audit.tagType">{{ audit.label }}</ElTag>
+          </span>
           <template v-if="detail?.evaluation">
             <span>得分 {{ detail.evaluation.total }}</span>
             <span v-if="detail.evaluation.levelName"> 等级 {{ detail.evaluation.levelName }} </span>
           </template>
         </div>
+        <div v-if="detail?.reviewRemark" class="mb-12px whitespace-pre-wrap break-words text-13px">
+          审核意见：{{ detail.reviewRemark }}
+        </div>
         <div v-if="detail && schema" class="h-[60vh] overflow-auto">
+          <SurveyCheckInVoucher
+            v-if="detail.checkInCode"
+            class="mb-16px"
+            :code="detail.checkInCode"
+            :check-in-time="detail.checkInTime"
+          />
           <SurveyRenderer
             :key="clientAnswerId"
             :model-value="detail.answers"

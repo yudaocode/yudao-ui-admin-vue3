@@ -14,12 +14,15 @@ import { getSurveyShareQueryAnswer, getSurveyShareQueryAnswerList } from '@/api/
 import { getErrorCode, getErrorMessage } from '@/config/axios/error'
 import { toPlainText } from '@/utils'
 import {
+  SurveyAnswerAuditStatusEnum,
+  SurveyAnswerAuditStatusOptions,
   SurveyPaginationModeEnum,
   SurveyQuestionTypeEnum,
   SurveyShareErrorCodeEnum,
   SurveyShareQueryFieldPermissionEnum
 } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { SurveyCheckInVoucher } from '@/views/survey/components/form'
 import { getDateFormat, parseSchema } from '@/views/survey/components/schema'
 import { SurveyRenderer } from '@/views/survey/components/widgets'
 
@@ -59,6 +62,11 @@ const current = computed(() => {
   const answer = answerList.value.find((item) => item.answerId === answerId.value)
   return answer && { ...answer, schema: buildAnswerSchema(answer.schema) }
 })
+const currentAudit = computed(() =>
+  current.value && current.value.auditStatus !== SurveyAnswerAuditStatusEnum.NONE
+    ? SurveyAnswerAuditStatusOptions.find((item) => item.value === current.value?.auditStatus)
+    : undefined
+) // 当前答卷的审核状态，无需审核时不展示
 const notFoundText = computed(() =>
   passwordRequired.value
     ? '没有找到符合条件的答卷，请检查查询条件和密码'
@@ -334,6 +342,17 @@ onMounted(async () => {
           >
             修改
           </ElButton>
+        </div>
+        <div v-if="currentAudit" class="mt-12px px-24px text-14px">
+          <span class="text-[var(--survey-text-secondary)]">审核状态：</span>
+          <ElTag :type="currentAudit.tagType">{{ currentAudit.label }}</ElTag>
+          <div v-if="current.reviewRemark" class="mt-8px whitespace-pre-wrap break-words">
+            <span class="text-[var(--survey-text-secondary)]">审核意见：</span>
+            {{ current.reviewRemark }}
+          </div>
+        </div>
+        <div v-if="current.checkInCode" class="mt-16px px-24px">
+          <SurveyCheckInVoucher :code="current.checkInCode" :check-in-time="current.checkInTime" />
         </div>
         <SurveyRenderer
           :key="answerId"

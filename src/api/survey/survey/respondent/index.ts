@@ -21,6 +21,7 @@ export interface SurveyRespondentRespVO {
   extEmail: string | null // 外部邮箱
   fillStatus?: number | null // 填写状态，参见 SurveyRespondentFillStatusEnum 枚举；匿名问卷为空
   submitCount?: number | null // 已提交次数，匿名问卷为空
+  visitedTime?: Date | null // 首次访问表单时间，匿名问卷为空
   lastSubmitTime?: Date | null // 最后提交时间，匿名问卷为空
 }
 

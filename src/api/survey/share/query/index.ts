@@ -47,6 +47,10 @@ export interface SurveyShareQueryAnswerRespVO {
   answerId: number // 答卷编号，查询详情与修改时传回
   answers: SurveyAnswers // 答案，只含可见题目
   endTime: Date // 提交时间
+  auditStatus: number // 审核状态，参见 SurveyAnswerAuditStatusEnum 枚举
+  reviewRemark: string | null // 审核意见，没有审核结论时为空
+  checkInCode: string | null // 签到核销码，没有开启签到核销时为空
+  checkInTime: Date | null // 核销时间，未核销时为空
   schema: SurveySchema // 答卷所属版本的问卷内容，只含可见题目
 }
 

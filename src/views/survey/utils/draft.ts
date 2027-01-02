@@ -9,6 +9,7 @@ export interface SurveyFillDraft {
   version: number // 填写时的版本号
   answers: SurveyAnswers // 答案，不含敏感题
   duration: number // 已累计的作答秒数
+  switchScreenCount?: number // 已累计的切屏次数，旧草稿没有
   savedAt: number // 保存时间，毫秒时间戳
 }
 

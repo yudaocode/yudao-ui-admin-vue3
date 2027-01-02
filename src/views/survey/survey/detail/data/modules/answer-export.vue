@@ -23,18 +23,29 @@ const props = defineProps<{
   visibleColumns: string[] // 当前表格可见列对应的导出列
 }>()
 
+/** 基础信息列 */
+interface BaseColumn {
+  key: string // 列标识
+  label: string // 列名
+  identity?: boolean // 是否为身份信息，匿名问卷隐藏
+  evaluation?: boolean // 是否为测评信息，非测评问卷隐藏
+  setting?: 'auditEnabled' | 'checkInEnabled' | 'switchScreenMonitorEnabled' // 对应的收集设置，没有开启时默认不勾选
+}
+
 const MAX_EXPORT_COUNT = 500 // 单次最多导出的勾选答卷数
 const MAX_TEMPLATE_LENGTH = 120 // 附件命名模板的最大长度
-const BASE_COLUMNS = [
+const BASE_COLUMNS: BaseColumn[] = [
   { key: '$id', label: '答卷编号', identity: true },
   { key: '$version', label: '问卷版本' },
   { key: '$status', label: '状态' },
+  { key: '$auditStatus', label: '审核状态', setting: 'auditEnabled' },
   { key: '$channel', label: '渠道', identity: true },
   { key: '$user', label: '提交人', identity: true },
   { key: '$dept', label: '部门', identity: true },
   { key: '$startTime', label: '开始时间', identity: true },
   { key: '$endTime', label: '提交时间' },
   { key: '$duration', label: '用时（秒）' },
+  { key: '$switchScreenCount', label: '切屏次数', setting: 'switchScreenMonitorEnabled' },
   { key: '$userIp', label: 'IP', identity: true },
   { key: '$ipRegion', label: 'IP 归属地', identity: true },
   { key: '$userAgent', label: '浏览器标识', identity: true },
@@ -43,8 +54,10 @@ const BASE_COLUMNS = [
   { key: '$extValue', label: '外部参数', identity: true },
   { key: '$totalScore', label: '测评总分', evaluation: true },
   { key: '$levelName', label: '测评等级', evaluation: true },
+  { key: '$checkInCode', label: '核销码', identity: true, setting: 'checkInEnabled' },
+  { key: '$checkInTime', label: '核销时间', identity: true, setting: 'checkInEnabled' },
   { key: '$reviewRemark', label: '审核备注' }
-] // 基础信息列；identity 在匿名问卷隐藏，evaluation 在非测评问卷隐藏
+]
 const SCORE_OPTIONS = [
   { label: '按选项文案', value: false },
   { label: '按选项分值', value: true }
@@ -58,7 +71,7 @@ const TEMPLATE_VARIABLES = [
 ]
 
 const message = useMessage()
-const { anonymous, evaluationEnabled, exportColumns, questions, survey, surveyId } =
+const { anonymous, collectSetting, evaluationEnabled, exportColumns, questions, survey, surveyId } =
   useDataContext()
 
 const dialogVisible = ref(false)
@@ -119,7 +132,10 @@ const columnKeys = computed(() =>
   columnGroups.value.flatMap((group) => group.columns.map((item) => item.key))
 )
 const defaultColumnKeys = computed(() => {
-  const uncheckedKeys = exportColumns.value.filter((item) => !item.checked).map((item) => item.key)
+  const uncheckedKeys = [
+    ...exportColumns.value.filter((item) => !item.checked),
+    ...BASE_COLUMNS.filter((item) => item.setting && !collectSetting.value?.[item.setting])
+  ].map((item) => item.key)
   return columnKeys.value.filter((key) => !uncheckedKeys.includes(key))
 }) // 默认勾选的列，与后端不传导出列时一致
 /** 附件路径示例，命名规则同后端；优先使用问卷里的第一道附件题 */
