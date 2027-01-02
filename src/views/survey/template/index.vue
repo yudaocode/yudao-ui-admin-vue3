@@ -28,7 +28,7 @@ import { createSchema, getQuestionTypeMeta, parseSchema } from '@/views/survey/c
 import { SurveyCreateTemplateForm } from '@/views/survey/survey/components'
 import { SurveyPreviewDialog } from '@/views/survey/survey/detail/components'
 
-import { SurveyTemplateFromSurveyForm } from './components'
+import { SurveyTemplateFromSurveyForm, SurveyTemplateTagFilter } from './components'
 import SurveyTemplateForm from './modules/form.vue'
 import SurveyTemplateCard from './modules/template-card.vue'
 
@@ -48,8 +48,10 @@ const queryParams = reactive<SurveyTemplatePageReqVO>({
   type: getRouteType(),
   name: undefined,
   category: undefined,
+  tag: undefined,
   status: undefined
 })
+const tagFilterRef = ref<InstanceType<typeof SurveyTemplateTagFilter>>()
 const createTemplateFormRef = ref<InstanceType<typeof SurveyCreateTemplateForm>>()
 const fromSurveyFormRef = ref<InstanceType<typeof SurveyTemplateFromSurveyForm>>()
 const formRef = ref<InstanceType<typeof SurveyTemplateForm>>()
@@ -67,11 +69,11 @@ function getRouteType(): number {
 async function getList() {
   loading.value = true
   failed.value = false
-  const { type } = queryParams
+  const { tag, type } = queryParams
   try {
     const data = await getSurveyTemplatePage(queryParams)
-    // 切换页签后，忽略之前页签的结果
-    if (type === queryParams.type) {
+    // 切换页签或标签后，忽略之前条件的结果
+    if (type === queryParams.type && tag === queryParams.tag) {
       list.value = data.list
       total.value = data.total
     }
@@ -92,8 +94,14 @@ function handleQuery() {
 function resetQuery() {
   queryParams.name = undefined
   queryParams.category = undefined
+  queryParams.tag = undefined
   queryParams.status = undefined
   return handleQuery()
+}
+
+/** 模板变更后刷新列表与标签 */
+async function handleChanged() {
+  await Promise.all([getList(), tagFilterRef.value?.reload()])
 }
 
 /** 切换页签 */
@@ -169,7 +177,7 @@ async function handleConfirmAction(content: string, action: () => Promise<unknow
   } finally {
     loading.value = false
   }
-  await getList()
+  await handleChanged()
 }
 
 /** 处理卡片操作 */
@@ -255,6 +263,13 @@ onMounted(getList)
         </ElButton>
       </ElFormItem>
     </ElForm>
+    <SurveyTemplateTagFilter
+      ref="tagFilterRef"
+      v-model="queryParams.tag"
+      :type="queryParams.type"
+      class="mt-15px"
+      @change="handleQuery"
+    />
   </ContentWrap>
 
   <!-- 列表 -->
@@ -287,7 +302,7 @@ onMounted(getList)
   <!-- 表单弹窗：从问卷保存为模板 -->
   <SurveyTemplateFromSurveyForm ref="fromSurveyFormRef" @success="handleQuery" />
   <!-- 表单弹窗：新增或编辑模板 -->
-  <SurveyTemplateForm ref="formRef" @success="getList" />
+  <SurveyTemplateForm ref="formRef" @success="handleChanged" />
   <!-- 预览弹窗 -->
   <SurveyPreviewDialog ref="previewRef" />
 </template>

@@ -17,6 +17,7 @@ import DataStatWords from './stat-words.vue'
 
 defineOptions({ name: 'SurveyDataStatTexts' })
 const props = defineProps<{
+  channelCode?: string // 统计所用的渠道码，为空时为全部渠道
   stat: SurveyQuestionStatRespVO
 }>()
 
@@ -31,6 +32,10 @@ const columnKey = ref('')
 const texts = ref<SurveyStatisticsTextRespVO[]>(props.stat.texts ?? [])
 
 const cols = computed(() => {
+  // 按列查看的接口不支持按渠道筛选
+  if (props.channelCode) {
+    return []
+  }
   const question = questions.value.find((item) => item.key === props.stat.questionKey)?.question
   return question && question.type !== SurveyQuestionTypeEnum.DATE_RANGE
     ? getFilterCols(question)
@@ -127,7 +132,7 @@ async function handleColChange() {
           link
           type="primary"
           class="!ml-0"
-          @click="navigate('answer', { questionKey: stat.questionKey })"
+          @click="navigate('answer', { questionKey: stat.questionKey, channelCode })"
         >
           在答卷中查看全部
         </ElButton>

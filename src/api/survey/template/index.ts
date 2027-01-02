@@ -12,6 +12,7 @@ export interface SurveyTemplatePageReqVO extends PageParam {
   type: number // 类型，参见 SurveyTemplateTypeEnum 枚举
   name?: string // 名称，模糊匹配
   category?: string // 分类
+  tag?: string // 标签，精确匹配
   status?: number // 状态，参见 CommonStatusEnum 枚举
 }
 
@@ -97,6 +98,11 @@ export const getSimpleSurveyTemplateList = async (type: number, limit?: number) 
     url: '/survey/template/simple-list',
     params: { type, limit }
   })
+}
+
+/** 查询开启的问卷模板使用的标签，按使用次数倒序 */
+export const getSurveyTemplateTagList = async (type?: number) => {
+  return await request.get<string[]>({ url: '/survey/template/tag-list', params: { type } })
 }
 
 /** 新增问卷模板 */

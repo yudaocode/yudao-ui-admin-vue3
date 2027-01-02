@@ -56,13 +56,18 @@ defineExpose({ open })
       <div>
         附件、签名、矩阵、子表单等题型不支持导入，这类题目设为必填时，请使用「新增答卷」逐份补录
       </div>
+      <div>「提交时间」选填，不能晚于当前时间，留空时使用导入的时间</div>
+      <div>
+        可直接上传本系统导出的 Excel，答卷编号、状态等固定列自动忽略，已作废的答卷也会导入为有效答卷
+      </div>
+      <div>同一文件重复上传时，已导入的行自动跳过；修改过的文件按新文件处理</div>
     </ElAlert>
   </ExcelImportForm>
 
   <!-- 结果汇总 -->
   <Dialog v-model="resultVisible" title="导入结果" width="600">
     <template v-if="result">
-      <div class="mb-16px grid grid-cols-3 gap-12px">
+      <div class="mb-16px grid grid-cols-4 gap-12px">
         <div class="rounded-4px bg-[var(--el-fill-color-lighter)] p-12px">
           <div class="text-13px text-[var(--el-text-color-secondary)]">总行数</div>
           <div class="text-20px font-600">{{ result.totalCount }}</div>
@@ -72,10 +77,30 @@ defineExpose({ open })
           <div class="text-20px font-600">{{ result.successCount }}</div>
         </div>
         <div class="rounded-4px bg-[var(--el-fill-color-lighter)] p-12px">
+          <div class="text-13px text-[var(--el-text-color-secondary)]">跳过</div>
+          <div class="text-20px font-600">{{ result.skipCount }}</div>
+        </div>
+        <div class="rounded-4px bg-[var(--el-fill-color-lighter)] p-12px">
           <div class="text-13px text-[var(--el-text-color-secondary)]">失败</div>
           <div class="text-20px font-600">{{ result.failureCount }}</div>
         </div>
       </div>
+      <ElAlert
+        v-if="result.skipCount"
+        type="info"
+        show-icon
+        :closable="false"
+        :title="`该文件之前导入过，已跳过 ${result.skipCount} 行已导入的答卷`"
+        class="!mb-12px"
+      />
+      <ElAlert
+        v-if="result.ignoredHeads.length"
+        type="info"
+        show-icon
+        :closable="false"
+        :title="`以下列不支持导入，已忽略：${result.ignoredHeads.join('、')}`"
+        class="!mb-12px"
+      />
       <template v-if="result.failures.length">
         <ElAlert
           type="warning"

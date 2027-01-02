@@ -469,6 +469,7 @@ export const SurveyAnswerFilterOperatorEnum = {
 export const SurveyAnswerExportFormatEnum = {
   EXCEL: 'excel', // Excel
   CSV: 'csv', // CSV
+  SPSS: 'spss', // SPSS 数据与语法脚本压缩包
   ZIP: 'zip', // Excel 与附件压缩包
   ATTACHMENT: 'attachment' // 仅附件，使用单独的导出接口
 } as const
@@ -476,6 +477,7 @@ export const SurveyAnswerExportFormatEnum = {
 export const SurveyAnswerExportFormatOptions = [
   { label: 'Excel (.xlsx)', value: SurveyAnswerExportFormatEnum.EXCEL },
   { label: 'CSV (.csv)', value: SurveyAnswerExportFormatEnum.CSV },
+  { label: 'SPSS (.zip)', value: SurveyAnswerExportFormatEnum.SPSS },
   { label: 'Excel + 附件 (.zip)', value: SurveyAnswerExportFormatEnum.ZIP },
   { label: '仅导出附件 (.zip)', value: SurveyAnswerExportFormatEnum.ATTACHMENT }
 ] // 答卷导出格式选项

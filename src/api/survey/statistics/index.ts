@@ -5,6 +5,11 @@ export interface SurveyStatisticsReqVO {
   surveyId: number // 问卷编号
 }
 
+/** 分题统计 Request VO */
+export interface SurveyStatisticsQuestionReqVO extends SurveyStatisticsReqVO {
+  channelCode?: string // 渠道码，不传时不限；匿名问卷忽略
+}
+
 /** 统计分项 */
 export interface SurveyStatisticsItemVO {
   code: string // 编码
@@ -67,6 +72,7 @@ export interface SurveyQuestionStatRespVO {
   card: string // 图表类型：CHOICE、MATRIX、SCORE、NUMBER、SORT、LIST
   answerCount: number // 作答数
   removed: boolean // 是否已移除
+  statEnabled: boolean // 是否在公开报表、公开投票结果中展示统计
   multiple?: boolean // 任一版本是否可多选，为 true 时占比之和可大于 1
   options?: SurveyOptionStatVO[] // 选项分布
   levels?: SurveyOptionStatVO[][] // 级联各层分布
@@ -202,7 +208,7 @@ export const getSurveyStatisticsTrend = async (params: SurveyStatisticsTrendReqV
 
 /** 查询问卷分题统计 */
 export const getSurveyStatisticsQuestionList = async (
-  params: SurveyStatisticsReqVO,
+  params: SurveyStatisticsQuestionReqVO,
   questionKeys: string[]
 ) => {
   return await request.get<SurveyQuestionStatRespVO[]>({

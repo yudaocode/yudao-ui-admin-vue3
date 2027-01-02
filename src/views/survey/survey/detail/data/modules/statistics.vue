@@ -25,7 +25,7 @@ defineOptions({ name: 'SurveyDataStatistics' })
 const BATCH_SIZE = 10 // 接口单次最多统计的题数
 const TREND_DAYS = 30 // 统计报告的趋势天数
 
-const { loadOverview, overview, survey, questions, surveyId } = useDataContext()
+const { anonymous, loadOverview, overview, survey, questions, surveyId } = useDataContext()
 
 const loading = ref(false)
 const failed = ref(false)
@@ -33,6 +33,8 @@ const printLoading = ref(false)
 const wordLoading = ref(false)
 const hideEmpty = ref(false)
 const showRemoved = ref(true)
+const channelCode = ref('') // 渠道码，空串为全部渠道
+let loadId = 0 // 加载批次，切换渠道或刷新后忽略之前批次的结果
 const stats = ref<SurveyQuestionStatRespVO[]>([])
 const sentinelRef = ref<HTMLElement>()
 const sentinelVisible = ref(false)
@@ -45,6 +47,9 @@ const finished = computed(() => stats.value.length >= questions.value.length)
 const visibleStats = computed(() =>
   stats.value.filter((item) => showRemoved.value || !item.removed)
 )
+const channels = computed(() =>
+  anonymous.value ? [] : (overview.value?.channels ?? []).filter((item) => !!item.code)
+)
 const params = computed(() => ({ surveyId: surveyId.value }))
 
 /** 加载下一批题目 */
@@ -55,18 +60,28 @@ async function loadNext() {
   if (keys.length === 0) {
     return
   }
+  const currentId = loadId
   loading.value = true
   failed.value = false
   try {
-    const list = await getSurveyStatisticsQuestionList(params.value, keys)
+    const list = await getSurveyStatisticsQuestionList(
+      { ...params.value, channelCode: channelCode.value || undefined },
+      keys
+    )
+    if (currentId !== loadId) {
+      return
+    }
     // 按题目顺序对齐，接口没有返回的题补为无人作答，避免下一批重复取数
     stats.value.push(
       ...keys.map((key) => list.find((item) => item.questionKey === key) ?? createEmptyStat(key))
     )
   } catch {
-    failed.value = true
+    failed.value = currentId === loadId
   } finally {
-    loading.value = false
+    // 已有新的批次时，由新批次结束加载状态
+    if (currentId === loadId) {
+      loading.value = false
+    }
   }
 }
 
@@ -79,12 +94,14 @@ function createEmptyStat(key: string): SurveyQuestionStatRespVO {
     type: item?.question.type ?? '',
     card: 'LIST',
     answerCount: 0,
-    removed: item?.removed ?? false
+    removed: item?.removed ?? false,
+    statEnabled: item?.question.statEnabled !== false
   }
 }
 
-/** 刷新，从第一批重新加载 */
+/** 刷新或切换渠道，从第一批重新加载 */
 function handleRefresh() {
+  loadId++
   stats.value = []
   return loadNext()
 }
@@ -185,20 +202,44 @@ watch([sentinelVisible, loading], async () => {
     <ElEmpty v-if="questions.length === 0" description="问卷没有可以统计的题目" />
     <template v-else>
       <div class="mb-12px flex flex-wrap items-center gap-16px">
+        <ElSelect
+          v-if="channels.length"
+          v-model="channelCode"
+          :disabled="reporting"
+          :empty-values="[null, undefined]"
+          filterable
+          aria-label="渠道"
+          class="!w-180px"
+          @change="handleRefresh"
+        >
+          <ElOption label="全部渠道" value="" />
+          <ElOption
+            v-for="item in channels"
+            :key="item.code"
+            :label="item.name"
+            :value="item.code"
+          />
+        </ElSelect>
         <ElCheckbox v-model="hideEmpty">隐藏没有人选的选项</ElCheckbox>
         <ElCheckbox v-if="hasRemoved" v-model="showRemoved">显示已删除的题目</ElCheckbox>
         <span class="text-13px text-[var(--el-text-color-secondary)]">
-          共 {{ questions.length }} 题，只统计有效答卷
+          共 {{ questions.length }} 题，{{
+            channelCode ? '打印与导出仅支持全部渠道' : '只统计有效答卷'
+          }}
         </span>
         <div class="ml-auto">
           <ElButton :disabled="loading || reporting" @click="handleRefresh">刷新</ElButton>
-          <ElButton :loading="printLoading" :disabled="loading || wordLoading" @click="handlePrint">
+          <ElButton
+            :loading="printLoading"
+            :disabled="loading || wordLoading || !!channelCode"
+            @click="handlePrint"
+          >
             打印报告
           </ElButton>
           <ElButton
             v-hasPermi="['survey:answer:export']"
             :loading="wordLoading"
-            :disabled="loading || printLoading"
+            :disabled="loading || printLoading || !!channelCode"
             @click="handleExportWord"
           >
             导出 Word
@@ -218,6 +259,7 @@ watch([sentinelVisible, loading], async () => {
           :key="stat.questionKey"
           :index="index + 1"
           :stat="stat"
+          :channel-code="channelCode || undefined"
           :hide-empty="hideEmpty"
         />
       </div>

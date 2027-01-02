@@ -58,7 +58,8 @@ const TEMPLATE_VARIABLES = [
 ]
 
 const message = useMessage()
-const { anonymous, evaluationEnabled, questions, survey, surveyId } = useDataContext()
+const { anonymous, evaluationEnabled, exportColumns, questions, survey, surveyId } =
+  useDataContext()
 
 const dialogVisible = ref(false)
 const formLoading = ref(false)
@@ -79,6 +80,7 @@ const formRules: FormRules = {
 const attachmentOnly = computed(
   () => formData.value.format === SurveyAnswerExportFormatEnum.ATTACHMENT
 )
+const isSpss = computed(() => formData.value.format === SurveyAnswerExportFormatEnum.SPSS)
 const hasAttachment = computed(
   () => attachmentOnly.value || formData.value.format === SurveyAnswerExportFormatEnum.ZIP
 )
@@ -97,10 +99,13 @@ const rangeOptions = computed(() => [
 const columnGroups = computed(() => [
   {
     label: '基础信息列',
-    columns: BASE_COLUMNS.filter(
-      (item) =>
-        !(item.identity && anonymous.value) && !(item.evaluation && !evaluationEnabled.value)
-    )
+    columns: [
+      ...BASE_COLUMNS.filter(
+        (item) =>
+          !(item.identity && anonymous.value) && !(item.evaluation && !evaluationEnabled.value)
+      ),
+      ...exportColumns.value.map((item) => ({ key: item.key, label: item.title }))
+    ]
   },
   {
     label: '题目列',
@@ -113,6 +118,10 @@ const columnGroups = computed(() => [
 const columnKeys = computed(() =>
   columnGroups.value.flatMap((group) => group.columns.map((item) => item.key))
 )
+const defaultColumnKeys = computed(() => {
+  const uncheckedKeys = exportColumns.value.filter((item) => !item.checked).map((item) => item.key)
+  return columnKeys.value.filter((key) => !uncheckedKeys.includes(key))
+}) // 默认勾选的列，与后端不传导出列时一致
 /** 附件路径示例，命名规则同后端；优先使用问卷里的第一道附件题 */
 const attachmentExample = computed(() => {
   const index = questions.value.findIndex(({ question }) =>
@@ -156,7 +165,7 @@ function cleanPathSegment(text: string) {
 function handleOpen() {
   resetForm()
   formData.value.selectedOnly = props.ids.length > 0
-  formData.value.columns = [...columnKeys.value]
+  formData.value.columns = [...defaultColumnKeys.value]
   dialogVisible.value = true
 }
 
@@ -164,6 +173,14 @@ function handleOpen() {
 function resetForm() {
   formData.value = cloneDeep(defaultData)
   formRef.value?.resetFields()
+}
+
+/** 是否与默认勾选的列一致 */
+function isDefaultColumns(columns: string[]) {
+  return (
+    columns.length === defaultColumnKeys.value.length &&
+    defaultColumnKeys.value.every((key) => columns.includes(key))
+  )
 }
 
 /** 同步当前表格展示的列 */
@@ -214,11 +231,13 @@ async function submitForm() {
         surveyId: surveyId.value,
         format,
         ids,
-        columns: columns.length < columnKeys.value.length ? columns : undefined,
+        columns: isDefaultColumns(columns) ? undefined : columns,
         attachmentNameTemplate: hasAttachment.value ? nameTemplate : undefined
       })
       if (format === SurveyAnswerExportFormatEnum.CSV) {
         download.file(data, `${title}-答卷.csv`, 'text/csv;charset=utf-8')
+      } else if (format === SurveyAnswerExportFormatEnum.SPSS) {
+        download.zip(data, `${title}-SPSS.zip`)
       } else if (format === SurveyAnswerExportFormatEnum.ZIP) {
         download.zip(data, `${title}-答卷.zip`)
       } else {
@@ -235,7 +254,7 @@ async function submitForm() {
 <template>
   <ElButton type="success" plain @click="handleOpen">导出</ElButton>
 
-  <Dialog v-model="dialogVisible" title="导出答卷" width="660px">
+  <Dialog v-model="dialogVisible" title="导出答卷" width="760px">
     <ElForm
       ref="formRef"
       v-loading="formLoading"
@@ -254,6 +273,12 @@ async function submitForm() {
             {{ item.label }}
           </ElRadioButton>
         </ElRadioGroup>
+        <div
+          v-if="isSpss"
+          class="w-full text-12px text-[var(--el-text-color-secondary)] leading-20px"
+        >
+          导出 CSV 数据与 .sps 语法脚本压缩包，SPSS 中打开运行即可自动加载变量与选项标签
+        </div>
       </ElFormItem>
       <ElFormItem label="导出范围" prop="selectedOnly">
         <ElRadioGroup v-model="formData.selectedOnly">
@@ -269,7 +294,7 @@ async function submitForm() {
       </ElFormItem>
 
       <template v-if="!attachmentOnly">
-        <ElFormItem label="选项输出方式" prop="exportScore">
+        <ElFormItem v-if="!isSpss" label="选项输出方式" prop="exportScore">
           <template #label>
             <Tooltip
               title="选项输出方式"
@@ -282,7 +307,7 @@ async function submitForm() {
             </ElRadio>
           </ElRadioGroup>
         </ElFormItem>
-        <ElFormItem label="多选题展开" prop="expandMultiple">
+        <ElFormItem v-if="!isSpss" label="多选题展开" prop="expandMultiple">
           <ElCheckbox v-model="formData.expandMultiple">
             多选题按选项拆列（0/1 或分值）
           </ElCheckbox>

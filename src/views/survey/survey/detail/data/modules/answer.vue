@@ -27,7 +27,8 @@ import {
   formatAnswer,
   formatAnswerDuration,
   formatStatNumber,
-  isSurveyOwner
+  isSurveyOwner,
+  maskUserName
 } from '@/views/survey/utils'
 
 import { useDataContext } from '../use-data-context'
@@ -100,11 +101,12 @@ const queryParams = reactive({
   pageNo: 1,
   pageSize: 20,
   status: preset.value?.status,
-  channelCode: undefined as string | undefined,
+  channelCode: preset.value?.channelCode,
   endTime: [] as string[]
 })
 const appliedParams = shallowRef<SurveyAnswerPageReqVO>() // 已生效的条件，即当前列表对应的条件，用于翻页与导出
 let submittedParams: SurveyAnswerPageReqVO | undefined // 最近一次提交的条件，查询失败时用于重试
+const masked = ref(false) // 是否脱敏显示，只影响列表展示
 const filterForms = ref<FilterForm[]>([])
 const filterLogic = ref<string>(SurveyAnswerFilterLogicEnum.AND)
 const focusKey = ref(preset.value?.questionKey) // 从统计跳转时固定展示的题目
@@ -154,7 +156,7 @@ const answerCells = computed(() => {
         cells[prop] = {
           question,
           value,
-          text: formatAnswer(question, value, { rowKey, resolveArea })
+          text: formatAnswer(question, value, { rowKey, resolveArea, masked: masked.value })
         }
       }
     }
@@ -475,12 +477,20 @@ onMounted(async () => {
         已选 {{ selection.length }} 份
         <ElButton link type="primary" @click="clearSelection">清空</ElButton>
       </span>
-      <TableColumnSetting
-        ref="columnRef"
-        :columns="settingColumns"
-        :storage-key="`survey:answer:${surveyId}`"
-        class="ml-auto"
-      />
+      <div class="ml-auto flex items-center gap-12px">
+        <div class="flex items-center gap-6px text-13px">
+          <Tooltip
+            title="脱敏显示"
+            message="隐藏列表中手机号、邮箱、身份证题与手机号格式提交人的部分内容；详情、打印与导出不受影响"
+          />
+          <ElSwitch v-model="masked" aria-label="脱敏显示" />
+        </div>
+        <TableColumnSetting
+          ref="columnRef"
+          :columns="settingColumns"
+          :storage-key="`survey:answer:${surveyId}`"
+        />
+      </div>
     </div>
 
     <!-- 列表 -->
@@ -513,7 +523,9 @@ onMounted(async () => {
         <ElTableColumn v-if="isVisible('$user')" label="提交人" width="110" show-overflow-tooltip>
           <template #default="{ row }">
             <span v-if="row.anonymous" class="text-[var(--el-text-color-secondary)]">匿名</span>
-            <template v-else>{{ row.userName }}</template>
+            <template v-else>
+              {{ masked ? maskUserName(row.userName) : row.userName }}
+            </template>
           </template>
         </ElTableColumn>
         <ElTableColumn

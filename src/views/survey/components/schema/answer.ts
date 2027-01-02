@@ -51,6 +51,7 @@ import {
   getQuestionTypeMeta,
   isAnswerable,
   isChoiceType,
+  isDynamicOption,
   isFixedMatrixType,
   isMultiChoice,
   isSingleChoice,
@@ -347,7 +348,27 @@ function normalizeChoice(
       texts[key] = text
     }
   }
-  return emptyToNull(texts) ? { keys, texts } : { keys }
+  const labels = isDynamicOption(question)
+    ? normalizeLabels(readKey(asMap(value), 'labels'), keys)
+    : {}
+  return {
+    keys,
+    ...(emptyToNull(texts) && { texts }),
+    ...(emptyToNull(labels) && { labels })
+  }
+}
+
+/** 整理动态选项的文案快照，只保留选中项；保存答卷时由服务端重新生成 */
+function normalizeLabels(value: unknown, keys: string[]): Record<string, string> {
+  const source = asMap(value)
+  const labels: Record<string, string> = {}
+  for (const key of keys) {
+    const label = trimBlank(toText(readKey(source, key)))
+    if (label) {
+      labels[key] = label
+    }
+  }
+  return labels
 }
 
 /** 按定义顺序取选中项，同时剔除无效 Key */

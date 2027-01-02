@@ -87,14 +87,15 @@ export interface SurveyAnswerDetailRespVO extends SurveyAnswerRespVO {
 
 /** 答卷题目列 Response VO */
 export interface SurveyAnswerColumnRespVO {
-  key: string // 题目标识
+  key: string // 题目标识；微信 OpenID 列固定为 wechatOpenid，只用于导出
   rowKey?: string // 矩阵行标识
   title: string // 列标题
-  type: string // 题型
+  type?: string | null // 题型，不是题目列时为空
   removed: boolean // 当前版本是否已移除
-  version: number // 最后出现的版本号
+  version?: number | null // 最后出现的版本号，不是题目列时为空
   question?: SurveyQuestion | null // 合并各版本后的题目，已删除的选项、行、列带“（已删除）”；矩阵按行拆列时，只在第一列返回
   evaluationEnabled: boolean // 问卷是否有版本开启了测评，每列相同
+  checked: boolean // 导出时是否默认勾选
 }
 
 /** 答卷批量处理 Response VO */
@@ -133,11 +134,13 @@ export interface SurveyAnswerUpdateReqVO {
 export interface SurveyAnswerImportRespVO {
   totalCount: number // 总行数，不含空行
   successCount: number // 成功数
+  skipCount: number // 跳过数，同一文件重复上传时已导入的行
   failureCount: number // 失败数
   failures: {
     rowNum: number // 行号，与 Excel 中显示的一致
     reason: string // 失败原因
   }[] // 失败明细
+  ignoredHeads: string[] // 没有导入的题目列表头
 }
 
 /** 答卷回收站分页 Request VO */

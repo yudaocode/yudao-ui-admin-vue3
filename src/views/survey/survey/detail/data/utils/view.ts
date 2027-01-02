@@ -4,6 +4,7 @@ export type DataView = 'overview' | 'answer' | 'statistics' | 'cross' | 'evaluat
 /** 带到答卷列表的筛选 */
 export interface AnswerPreset {
   status?: number // 状态，参见 SurveyAnswerStatusEnum 枚举
+  channelCode?: string // 渠道码
   questionKey?: string // 需要展示的题目列
 }
 

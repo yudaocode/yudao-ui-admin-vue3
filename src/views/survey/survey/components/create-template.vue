@@ -5,6 +5,7 @@ import type { SurveyTemplatePageReqVO, SurveyTemplateRespVO } from '@/api/survey
 import { getSimpleSurveyTemplatePage } from '@/api/survey/template'
 import { DICT_TYPE, SurveyTemplateTypeEnum } from '@/utils/constants'
 import { getStringDictOptions } from '@/utils/dict'
+import { SurveyTemplateTagFilter } from '@/views/survey/template/components'
 
 defineOptions({ name: 'SurveyCreateTemplate' })
 const selected = defineModel<SurveyTemplateRespVO | undefined>()
@@ -18,17 +19,22 @@ const queryParams = reactive<SurveyTemplatePageReqVO>({
   pageSize: 8,
   type: SurveyTemplateTypeEnum.SURVEY,
   name: undefined,
-  category: undefined
+  category: undefined,
+  tag: undefined
 })
 
 /** 刷新模板 */
 async function handleRefresh() {
   loading.value = true
   failed.value = false
+  const { tag } = queryParams
   try {
     const data = await getSimpleSurveyTemplatePage(queryParams)
-    list.value = data.list
-    total.value = data.total
+    // 切换标签后，忽略之前标签的结果
+    if (tag === queryParams.tag) {
+      list.value = data.list
+      total.value = data.total
+    }
   } catch {
     failed.value = true
   } finally {
@@ -73,6 +79,12 @@ onMounted(handleRefresh)
       </ElSelect>
       <ElButton @click="handleQuery">搜索</ElButton>
     </div>
+    <SurveyTemplateTagFilter
+      v-model="queryParams.tag"
+      :type="queryParams.type"
+      class="mb-10px"
+      @change="handleQuery"
+    />
     <div v-loading="loading" class="min-h-180px">
       <div v-if="failed" class="pt-60px text-center">
         <ElButton @click="handleRefresh">重新加载模板</ElButton>

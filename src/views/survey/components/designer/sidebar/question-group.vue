@@ -9,6 +9,7 @@ import {
 } from '@/api/survey/template'
 import { SurveyTemplateTypeEnum } from '@/utils/constants'
 import { checkPermi } from '@/utils/permission'
+import { SurveyTemplateTagFilter } from '@/views/survey/template/components'
 
 import { useDesigner } from '../composables/use-designer'
 
@@ -31,8 +32,10 @@ const queryParams = reactive({
   pageNo: 1,
   pageSize: PAGE_SIZE,
   type: SurveyTemplateTypeEnum.QUESTION,
-  name: ''
+  name: '',
+  tag: undefined as string | undefined
 })
+const tagFilterRef = ref<InstanceType<typeof SurveyTemplateTagFilter>>()
 
 /** 按当前条件查询一页 */
 function queryPage() {
@@ -120,10 +123,15 @@ async function handleDelete(item: SurveyTemplateRespVO) {
       return
     }
     message.success('删除成功')
-    await getList()
+    await Promise.all([getList(), tagFilterRef.value?.reload()])
   } finally {
     actionLoading.value = false
   }
+}
+
+/** 新增题组后，刷新列表与标签 */
+async function reload() {
+  await Promise.all([handleQuery(), tagFilterRef.value?.reload()])
 }
 
 /** 初始化 */
@@ -135,7 +143,7 @@ onBeforeUnmount(() => {
 })
 
 /** 供父组件在新增题组后刷新 */
-defineExpose({ reload: handleQuery })
+defineExpose({ reload })
 </script>
 
 <template>
@@ -162,6 +170,13 @@ defineExpose({ reload: handleQuery })
         新建
       </ElButton>
     </div>
+    <SurveyTemplateTagFilter
+      ref="tagFilterRef"
+      v-model="queryParams.tag"
+      :type="queryParams.type"
+      class="mx-12px mb-12px flex-none"
+      @change="handleQuery"
+    />
     <ElScrollbar class="min-h-0 flex-1">
       <div class="px-12px pb-12px">
         <ElResult v-if="failed" icon="error" sub-title="题组加载失败">

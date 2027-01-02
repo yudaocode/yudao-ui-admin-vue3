@@ -322,6 +322,9 @@ export function convertQuestion(question: SurveyQuestion, type: string): SurveyQ
     title: question.title,
     required: question.required ?? base.required
   }
+  if (question.statEnabled === false) {
+    result.statEnabled = false
+  }
   if (question.description) {
     result.description = question.description
   }

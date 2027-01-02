@@ -39,6 +39,7 @@ interface DataContext {
   anonymous: ComputedRef<boolean> // 答卷是否按匿名处理，决定小时、渠道、设备与部门维度是否可用
   evaluationEnabled: ComputedRef<boolean> // 是否有版本启用了测评
   columns: Ref<SurveyAnswerColumnRespVO[]> // 答卷题目列
+  exportColumns: Ref<SurveyAnswerColumnRespVO[]> // 只用于导出的列，例如微信 OpenID
   questions: ComputedRef<DataQuestion[]> // 历次版本合并后的题目
   preset: Ref<AnswerPreset | undefined> // 从其它视图带到答卷列表的筛选
   loadOverview: () => Promise<void> // 刷新概览
@@ -66,6 +67,7 @@ export function useDataProvider(
   const failed = ref(false)
   const overview = ref<SurveyStatisticsOverviewRespVO>()
   const columns = shallowRef<SurveyAnswerColumnRespVO[]>([])
+  const exportColumns = shallowRef<SurveyAnswerColumnRespVO[]>([])
   const schemas = shallowReactive(new Map<number, SurveySchema>()) // 版本号 → 内容
   const areas = shallowRef<AreaNodeRespVO[]>([])
   const users = shallowRef<SurveyUserSimpleRespVO[]>([])
@@ -137,7 +139,9 @@ export function useDataProvider(
         getSurveyAnswerColumnList(props.surveyId),
         loadOverview()
       ])
-      columns.value = columnList
+      // 没有题型的列不是题目，只用于导出
+      columns.value = columnList.filter((item) => !!item.type)
+      exportColumns.value = columnList.filter((item) => !item.type)
     } catch {
       failed.value = true
     } finally {
@@ -179,6 +183,7 @@ export function useDataProvider(
     anonymous,
     evaluationEnabled,
     columns,
+    exportColumns,
     questions,
     preset,
     loadOverview,

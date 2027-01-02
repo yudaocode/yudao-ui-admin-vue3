@@ -34,6 +34,11 @@ export function getChoiceText(value: unknown, key: string): string {
   return toText(readKey(asMap(asMap(value).texts), key))
 }
 
+/** 读取动态选项在保存答卷时的文案；选项已删除时用于展示 */
+export function getSnapshotLabel(value: unknown, key: string): string {
+  return toText(readKey(asMap(asMap(value).labels), key))
+}
+
 /** 组装选择类答案；没有选中项时返回 undefined */
 export function buildChoiceAnswer(keys: string[], texts: unknown): SurveyChoiceAnswer | undefined {
   if (keys.length === 0) {
@@ -64,7 +69,8 @@ export function formatChoice(
     .map((key) => {
       const option = findByKey(options, key)
       const text = option?.other ? getChoiceText(value, key) : ''
-      return (renderLabel(option?.label) || key) + (text ? `：${text}` : '')
+      const label = renderLabel(option?.label) || getSnapshotLabel(value, key) || key
+      return label + (text ? `：${text}` : '')
     })
     .join('、')
 }

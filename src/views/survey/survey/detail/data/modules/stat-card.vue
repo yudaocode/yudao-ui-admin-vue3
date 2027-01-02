@@ -19,6 +19,7 @@ import DataStatWords from './stat-words.vue'
 
 defineOptions({ name: 'SurveyDataStatCard' })
 const props = defineProps<{
+  channelCode?: string // 统计所用的渠道码，为空时为全部渠道
   hideEmpty: boolean // 是否隐藏没有人选的选项
   index: number // 序号，从 1 开始
   publicMode?: boolean // 是否用于免登录的公开报表，此时不展示作答明细，也不调用后台接口
@@ -56,6 +57,7 @@ const stacked = computed(() => props.stat.card === 'MATRIX' || props.stat.card =
       <h3 class="m-0 min-w-0 break-words text-15px font-600">{{ index }}. {{ stat.title }}</h3>
       <ElTag type="info" size="small">{{ getQuestionTypeMeta(stat.type)?.name }}</ElTag>
       <ElTag v-if="stat.removed" type="warning" size="small">题目已删除</ElTag>
+      <ElTag v-if="stat.statEnabled === false" type="info" size="small">公开报表已隐藏</ElTag>
       <span class="text-13px text-[var(--el-text-color-secondary)]">
         {{ stat.answerCount }} 人作答
       </span>
@@ -128,7 +130,7 @@ const stacked = computed(() => props.stat.card === 'MATRIX' || props.stat.card =
         </ElTable>
       </div>
       <template v-if="stat.card === 'LIST'">
-        <DataStatTexts v-if="!publicMode" :stat="stat" />
+        <DataStatTexts v-if="!publicMode" :stat="stat" :channel-code="channelCode" />
         <template v-else>
           <DataStatWords
             v-if="stat.words?.length"

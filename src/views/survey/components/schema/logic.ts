@@ -1173,17 +1173,20 @@ function getAnswerText(
 /** 获取选择类答案的文本，补充文本接在选项之后 */
 function getChoiceText(options: SurveyOption[] | undefined, answer: any): string {
   const texts = asMap(answer.texts)
+  const labels = asMap(answer.labels)
   return asKeys(answer.keys)
     .map((key) => {
       const text = trimBlank(toText(readKey(texts, key)))
-      return getOptionLabel(findByKey(options, key), key) + (text ? `：${text}` : '')
+      // 动态选项已删除时，使用答案中的文案快照
+      const label = getOptionLabel(findByKey(options, key), toText(readKey(labels, key)) || key)
+      return label + (text ? `：${text}` : '')
     })
     .join('、')
 }
 
-/** 获取选项的纯文本，没有文案时用 Key */
-function getOptionLabel(option: SurveyOption | undefined, key: string): string {
-  return toPlainText(option?.label) || key
+/** 获取选项的纯文本，没有文案时用默认值 */
+function getOptionLabel(option: SurveyOption | undefined, defaultLabel: string): string {
+  return toPlainText(option?.label) || defaultLabel
 }
 
 /** yyyyMMdd 与 HHmm-HHmm 转为 yyyy-MM-dd HH:mm-HH:mm；写法不符时原样拼接 */

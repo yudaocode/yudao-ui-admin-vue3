@@ -49,6 +49,7 @@ export interface SurveyQuestion {
   title: string // 题干，支持富文本与 Piping
   description?: string // 说明，支持富文本与 Piping
   required?: boolean // 是否必答
+  statEnabled?: boolean // 是否在公开报表、公开投票结果中展示统计，缺省为展示
   options?: SurveyOption[] // 选项；来源为系统字典时是当前启用的字典项，来源为外部接口时是最近一次拉取的快照
   optionSource?: string // 选项来源，参见 SurveyOptionSourceEnum 枚举，默认 static
   optionDictType?: string // 选项绑定的系统字典类型
@@ -162,6 +163,7 @@ export interface SurveySchema {
 export interface SurveyChoiceAnswer {
   keys: string[] // 选中的选项 Key
   texts?: Record<string, string> // 选项 Key → 补充文本
+  labels?: Record<string, string> // 选项 Key → 保存答卷时的选项文案，仅动态选项题由服务端生成
 }
 
 /** 级联、省市区答案 */

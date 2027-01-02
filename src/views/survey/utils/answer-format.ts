@@ -18,11 +18,14 @@ import {
   toText
 } from '@/views/survey/components/schema'
 
+import { maskAnswerText } from './mask'
+
 /** 答案格式化选项 */
 interface AnswerFormatOptions {
   rowKey?: string // 只取矩阵的某一行
   resolveArea?: (code: string) => string | undefined // 行政码转地区名
   resolveText?: (text: string) => string // 选项、行列文案转纯文本，可替换其中的引用
+  masked?: boolean // 手机号、邮箱、身份证题是否脱敏，含子表单中的子题
 }
 
 /** 获取选项、行列的纯文本名称，找不到时返回 Key */
@@ -38,17 +41,21 @@ function getLabel(
   return (options.resolveText ? options.resolveText(label) : toPlainText(label)) || key
 }
 
-/** 格式化选择类答案，补充文本跟在选项名后 */
+/** 格式化选择类答案，补充文本跟在选项名后；动态选项已删除时使用答案中的文案快照 */
 function formatChoice(
   items: SurveyOption[] | undefined,
   value: unknown,
   options: AnswerFormatOptions
 ) {
   const texts = asMap(asMap(value).texts)
+  const labels = asMap(asMap(value).labels)
   return asKeys(asMap(value).keys)
     .map((key) => {
+      const label = findByKey(items, key)
+        ? getLabel(items, key, options)
+        : toText(readKey(labels, key)) || key
       const text = toText(readKey(texts, key))
-      return text ? `${getLabel(items, key, options)}：${text}` : getLabel(items, key, options)
+      return text ? `${label}：${text}` : label
     })
     .join('、')
 }
@@ -251,6 +258,10 @@ export function formatAnswer(
     case SurveyQuestionTypeEnum.USER_SELECT:
     case SurveyQuestionTypeEnum.DEPT_SELECT:
       return getMemberText(value)
+    case SurveyQuestionTypeEnum.INPUT_MOBILE:
+    case SurveyQuestionTypeEnum.INPUT_EMAIL:
+    case SurveyQuestionTypeEnum.INPUT_ID_CARD:
+      return options.masked ? maskAnswerText(type, toText(value)) : toText(value)
     default:
       return type.startsWith('matrix_') ? formatMatrix(question, value, options) : toText(value)
   }

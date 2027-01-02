@@ -11,6 +11,7 @@ import {
 } from '@/utils/constants'
 import {
   getQuestionTypeMeta,
+  isAnswerable,
   isFixedMatrixType,
   SURVEY_CARRY_OPTION_TARGET_TYPES,
   SURVEY_CARRY_ROW_TARGET_TYPES,
@@ -250,6 +251,20 @@ watch(hasAddress, (value) => value && loadAreas(), { immediate: true })
           <ElSwitch
             :model-value="!!question.required"
             @change="(value) => updateQuestion(question.key, { required: !!value })"
+          />
+        </ElFormItem>
+        <ElFormItem v-if="isAnswerable(question.type)" label="公开报表展示统计">
+          <template #label>
+            <Tooltip
+              title="公开报表展示统计"
+              message="关闭后，公开统计报表与提交后的投票结果不展示本题，后台仍可查看；发布后生效"
+            />
+          </template>
+          <ElSwitch
+            :model-value="question.statEnabled !== false"
+            @change="
+              (value) => updateQuestion(question.key, { statEnabled: value ? undefined : false })
+            "
           />
         </ElFormItem>
       </template>
