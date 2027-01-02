@@ -5,7 +5,13 @@ import type { SurveyAnswers, SurveyFormRespVO } from '@/api/survey/types'
 import { getShareAreaTree, getSurveySharePreview } from '@/api/survey/share'
 import { getErrorCode } from '@/config/axios/error'
 import { SurveyShareErrorCodeEnum } from '@/utils/constants'
-import { SurveyPageShell, SurveyPanel } from '@/views/survey/components/form'
+import {
+  getQueryLocale,
+  SurveyLocaleSwitch,
+  SurveyPageShell,
+  SurveyPanel,
+  useSurveyLocale
+} from '@/views/survey/components/form'
 import {
   buildDrawnSchema,
   createDefaultAnswers,
@@ -21,8 +27,11 @@ const message = useMessage()
 const loading = ref(true)
 const expired = ref(false) // 预览码无效或已过期，重试没有意义
 const form = shallowRef<SurveyFormRespVO>()
+const { locale, locales, localized, requestedLocale } = useSurveyLocale(() => form.value)
 const answers = ref<SurveyAnswers>({})
 const rendererKey = ref(0) // 重新作答时重建填报组件，回到第一页
+
+requestedLocale.value = getQueryLocale(route.query)
 
 /** 创建初始答案，只包含抽中的题目 */
 function createInitialAnswers(): SurveyAnswers {
@@ -40,7 +49,6 @@ async function loadPreview() {
     const schema = parseSchema(data.schema)
     form.value = { ...data, schema }
     answers.value = createInitialAnswers()
-    document.title = data.title
   } catch (error) {
     expired.value = getErrorCode(error) === SurveyShareErrorCodeEnum.CODE_INVALID
   } finally {
@@ -58,6 +66,13 @@ function handleReset() {
 function handleSubmit() {
   message.success('校验通过，预览不会提交答卷')
 }
+
+/** 页面标题跟随问卷语言 */
+watch(localized, (value) => {
+  if (value) {
+    document.title = value.title
+  }
+})
 
 /** 初始化 */
 onMounted(loadPreview)
@@ -79,7 +94,7 @@ onMounted(loadPreview)
       description="请在问卷预览中刷新二维码后重新扫码"
     />
     <SurveyPanel
-      v-else-if="!form"
+      v-else-if="!form || !localized"
       icon="ep:warning-filled"
       title="问卷加载失败"
       description="网络异常，请稍后重试"
@@ -94,14 +109,15 @@ onMounted(loadPreview)
         <span>草稿预览模式 · 填写内容仅本地校验演示，不会提交答卷</span>
         <ElButton class="shrink-0" size="small" @click="handleReset">重新作答</ElButton>
       </div>
+      <SurveyLocaleSwitch v-model="locale" :locales="locales" />
       <SurveyRenderer
         :key="rendererKey"
         v-model="answers"
         mode="preview"
-        :schema="form.schema"
+        :schema="localized.schema"
         :drawn-question-keys="form.drawnQuestionKeys"
-        :title="form.title"
-        :description="form.description"
+        :title="localized.title"
+        :description="localized.description"
         :anonymous="form.anonymous"
         :quotas="form.quotas"
         :server-time="form.serverTime"

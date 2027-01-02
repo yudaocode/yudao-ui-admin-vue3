@@ -4,6 +4,8 @@ import type { SurveyOption } from '@/api/survey/types'
 
 import type { SurveyWidgetProps } from './types'
 
+import { useSurveyText } from '@/views/survey/utils/fill-i18n'
+
 import { asMap, getProp, isMultiChoice, toText } from '../schema'
 import { getSlotTip, isSlotUnavailable, useRenderContext } from './context'
 import AnswerText from './controls/answer-text.vue'
@@ -22,6 +24,7 @@ defineOptions({ name: 'SurveyHotspot' })
 const props = defineProps<SurveyWidgetProps>()
 const modelValue = defineModel<any>()
 
+const t = useSurveyText()
 const context = useRenderContext()
 const { renderLabel } = context
 const groupName = useId()
@@ -32,7 +35,7 @@ const image = computed(() => toText(getProp(props.question, 'image')))
 const options = computed(() => props.options ?? props.question.options ?? [])
 const multiple = computed(() => isMultiChoice(props.question))
 const maxSelect = computed(() => getMaxSelect(props.question))
-const limitTip = computed(() => getSelectLimitTip(props.question, options.value.length))
+const limitTip = computed(() => getSelectLimitTip(props.question, options.value.length, t))
 const selectedKeys = computed(() => getValidChoiceKeys(options.value, modelValue.value))
 const selectedOptions = computed(() => options.value.filter(isSelected))
 const answerText = computed(() =>
@@ -57,7 +60,8 @@ function isDisabled(option: SurveyOption): boolean {
 /** 获取热区名称，有名额限制时附带余量 */
 function getAreaText(option: SurveyOption): string {
   const tip = getSlotTip(context, props.question, option.key)
-  return renderLabel(option.label) + (tip ? `（${tip}）` : '')
+  const text = renderLabel(option.label)
+  return tip ? t('textWithTip', { text, tip }) : text
 }
 
 /** 选中或取消热区 */
@@ -83,8 +87,8 @@ watch(image, () => (imageFailed.value = false))
   <AnswerText v-if="readonly" :text="answerText" />
   <div v-else class="survey-hotspot">
     <div v-if="limitTip" class="survey-hotspot__tip">{{ limitTip }}</div>
-    <div v-if="!image" class="survey-hotspot__empty">暂无底图</div>
-    <div v-else-if="imageFailed" class="survey-hotspot__tip">底图加载失败，请直接选择区域名称</div>
+    <div v-if="!image" class="survey-hotspot__empty">{{ t('hotspotNoImage') }}</div>
+    <div v-else-if="imageFailed" class="survey-hotspot__tip">{{ t('hotspotImageFailed') }}</div>
     <div
       v-if="image"
       class="survey-hotspot__stage"
@@ -124,14 +128,16 @@ watch(image, () => (imageFailed.value = false))
         </span>
       </label>
     </div>
-    <div v-if="image && options.length === 0" class="survey-hotspot__tip">暂无可选区域</div>
+    <div v-if="image && options.length === 0" class="survey-hotspot__tip">{{
+      t('hotspotNoArea')
+    }}</div>
     <!-- 热区较小时名称可能显示不全，在下方列出已选的热区 -->
     <div
       v-if="selectedOptions.length > 0"
       class="mt-8px flex flex-wrap items-center gap-8px text-13px"
       aria-live="polite"
     >
-      已选：
+      {{ t('selectedLabel') }}
       <ElTag v-for="option in selectedOptions" :key="option.key" class="!h-auto !whitespace-normal">
         {{ renderLabel(option.label) }}
       </ElTag>

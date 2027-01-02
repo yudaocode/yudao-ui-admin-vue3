@@ -6,6 +6,7 @@ import type { SurveyWidgetProps } from './types'
 
 import { formatRatioAsPercent } from '@/utils'
 import { SurveyQuestionTypeEnum } from '@/utils/constants'
+import { useSurveyText } from '@/views/survey/utils/fill-i18n'
 
 import {
   asMap,
@@ -36,6 +37,7 @@ const modelValue = defineModel<any>()
 
 const SAMPLE_VOTES = [12, 8, 5] // 预览时前几个选项的示例票数，其余选项为 0
 
+const t = useSurveyText()
 const context = useRenderContext()
 const { compact, renderLabel } = context
 const groupName = useId()
@@ -50,7 +52,7 @@ const isImage = computed(
 const selectedKeys = computed(() => getValidChoiceKeys(options.value, modelValue.value))
 const maxSelect = computed(() => getMaxSelect(props.question))
 const otherPlaceholder = computed(
-  () => toText(getProp(props.question, 'otherPlaceholder')) || '请补充说明'
+  () => toText(getProp(props.question, 'otherPlaceholder')) || t('otherPlaceholder')
 )
 const columns = computed(() => {
   const count = Math.max(0, Math.min(6, getIntProp(props.question, 'columns', 0)))
@@ -64,7 +66,7 @@ const listStyle = computed(() =>
     ? { gridTemplateColumns: `repeat(${columns.value}, minmax(0, 1fr))` }
     : undefined
 )
-const limitTip = computed(() => getSelectLimitTip(props.question, options.value.length))
+const limitTip = computed(() => getSelectLimitTip(props.question, options.value.length, t))
 const answerText = computed(() =>
   formatChoice(props.question.options ?? [], modelValue.value, renderLabel)
 )
@@ -123,7 +125,8 @@ function getVotePercent(option: SurveyOption): string {
 
 /** 获取选项旁的提示：票数与名额余量 */
 function getOptionTip(option: SurveyOption): string {
-  const voteText = showVoteCount.value && votes.value ? `${getVoteCount(option)} 票` : ''
+  const voteText =
+    showVoteCount.value && votes.value ? t('voteCount', { count: getVoteCount(option) }) : ''
   return [voteText, getSlotTip(context, props.question, option.key)].filter(Boolean).join(' · ')
 }
 
@@ -158,7 +161,7 @@ function handleText(option: SurveyOption, text: string) {
   <AnswerText v-if="readonly" :text="answerText" />
   <div v-else class="survey-choice" :class="{ 'is-compact': compact, 'is-image': isImage }">
     <div v-if="limitTip" class="survey-choice__limit">{{ limitTip }}</div>
-    <div v-if="isSampleVotes" class="survey-choice__limit">票数为示例，正式填写时展示实时票数</div>
+    <div v-if="isSampleVotes" class="survey-choice__limit">{{ t('voteSampleTip') }}</div>
     <div
       class="survey-choice__list"
       :class="{ 'is-horizontal': isHorizontal && !isImage }"
@@ -178,7 +181,7 @@ function handleText(option: SurveyOption, text: string) {
             :alt="renderLabel(option.label)"
             loading="lazy"
           />
-          <span v-else-if="isImage" class="survey-choice__image is-empty">暂无图片</span>
+          <span v-else-if="isImage" class="survey-choice__image is-empty">{{ t('noImage') }}</span>
           <span class="survey-choice__content">
             <input
               class="survey-choice__input"
@@ -212,14 +215,14 @@ function handleText(option: SurveyOption, text: string) {
           class="survey-choice__other"
           :model-value="getChoiceText(modelValue, option.key)"
           :disabled="disabled"
-          :aria-label="`${renderLabel(option.label)}，补充说明`"
+          :aria-label="t('otherLabel', { label: renderLabel(option.label) })"
           :placeholder="otherPlaceholder"
           :maxlength="SURVEY_MAX_OTHER_TEXT_LENGTH"
           @update:model-value="handleText(option, $event)"
         />
       </div>
     </div>
-    <div v-if="options.length === 0" class="survey-choice__limit">暂无可选项</div>
+    <div v-if="options.length === 0" class="survey-choice__limit">{{ t('noOptions') }}</div>
   </div>
 </template>
 

@@ -1,6 +1,7 @@
 import type { InjectionKey } from 'vue'
 
 import type {
+  SurveyI18nConfig,
   SurveyLogicRule,
   SurveyQuestion,
   SurveySchema,
@@ -30,6 +31,7 @@ import {
   buildDesignerPages,
   cleanDefaultValues,
   cleanFixedQuestionKeys,
+  cleanTranslations,
   clearReferences,
   cloneQuestion,
   convertQuestion,
@@ -49,6 +51,7 @@ import {
   patchObject,
   remapQuestions,
   removeDetachedItems,
+  renameTranslation,
   separateOptionKeys,
   swapPages,
   syncFromSource
@@ -104,6 +107,7 @@ export function useDesignerState(
   const questions = computed(() => schema.value.questions)
   const logicRules = computed(() => schema.value.logicRules)
   const style = computed(() => schema.value.style)
+  const i18n = computed(() => schema.value.i18n ?? undefined) // 多语言配置，没有设置时为空
   const questionMap = computed(() => getQuestionMap(schema.value))
   const numbers = computed(() => getQuestionNumbers(questions.value)) // 题目 Key → 题号
   const labels = computed(() => getQuestionLabels(questions.value)) // 题目 Key → 简称
@@ -148,6 +152,11 @@ export function useDesignerState(
   /** 修改外观 */
   function updateStyle(patch: Partial<SurveyStyleConfig>, input = false) {
     updateSchema({ style: patchObject(style.value, patch) }, input)
+  }
+
+  /** 修改多语言配置；作为一步，可整体撤销 */
+  function updateI18n(value?: SurveyI18nConfig) {
+    updateSchema({ i18n: value })
   }
 
   // ========== 选中与定位 ==========
@@ -442,7 +451,7 @@ export function useDesignerState(
       return false
     }
     const applied = cleanDefaultValues(base, removeDetachedItems(next, detached))
-    updateSchema(cleanFixedQuestionKeys(separateOptionKeys(applied)))
+    updateSchema(cleanTranslations(cleanFixedQuestionKeys(separateOptionKeys(applied))))
     return true
   }
 
@@ -537,7 +546,7 @@ export function useDesignerState(
       return
     }
     const references = getRemovalReferences(schema.value, [key])
-    const cleared = clearReferences(schema.value, references)
+    const cleared = renameTranslation(clearReferences(schema.value, references), key, next.key)
     const applied = await commitChange(
       '切换题型',
       {
@@ -665,6 +674,7 @@ export function useDesignerState(
     questions,
     logicRules,
     style,
+    i18n,
     questionMap,
     numbers,
     labels,
@@ -686,6 +696,7 @@ export function useDesignerState(
     updateDocument,
     updateSchema,
     updateStyle,
+    updateI18n,
     select,
     locateRule,
     locateIntro,

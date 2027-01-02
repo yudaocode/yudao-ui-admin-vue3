@@ -5,6 +5,7 @@ import type { SurveyAxis } from '@/api/survey/types'
 import type { SurveyWidgetProps } from '../types'
 
 import { SurveyQuestionTypeEnum } from '@/utils/constants'
+import { useSurveyText } from '@/views/survey/utils/fill-i18n'
 
 import { asMap, isEmptyValue, readKey } from '../../schema'
 import { useRenderContext } from '../context'
@@ -16,6 +17,7 @@ defineOptions({ name: 'SurveyMatrixCells' })
 const props = defineProps<SurveyWidgetProps>()
 const modelValue = defineModel<any>()
 
+const t = useSurveyText()
 const { compact, renderLabel } = useRenderContext()
 const {
   rows: dynamicRows,
@@ -33,7 +35,7 @@ const displayRows = computed(() =>
   isDynamic.value
     ? dynamicRows.value.map((_, index) => ({
         key: `#${index + 1}`,
-        label: `第 ${index + 1} 行`,
+        label: t('rowNumber', { index: index + 1 }),
         required: false
       }))
     : (props.rows ?? props.question.rows ?? []).map((row) => ({
@@ -82,7 +84,7 @@ function handleChange(rowKey: string, index: number, col: SurveyAxis, value: unk
 <template>
   <div>
     <div v-if="readonly && isDynamic && dynamicRows.length === 0" class="matrix-cells__empty">
-      未作答
+      {{ t('unanswered') }}
     </div>
     <div v-else-if="compact" class="matrix-cells__cards">
       <div v-for="(row, index) in displayRows" :key="row.key" class="matrix-cells__card">
@@ -96,10 +98,10 @@ function handleChange(rowKey: string, index: number, col: SurveyAxis, value: unk
             type="button"
             class="matrix-cells__remove"
             :disabled="disabled || !canRemove"
-            :aria-label="`删除${row.label}`"
+            :aria-label="t('removeItem', { name: row.label })"
             @click="removeRow(index)"
           >
-            删除
+            {{ t('remove') }}
           </button>
         </div>
         <div v-for="col in cols" :key="col.key" class="matrix-cells__field">
@@ -114,7 +116,7 @@ function handleChange(rowKey: string, index: number, col: SurveyAxis, value: unk
             :disabled="disabled"
             :readonly="readonly"
             :invalid="isInvalid(row.key, col)"
-            :label="`${row.label}，${renderLabel(col.label)}`"
+            :label="`${row.label}${t('comma')}${renderLabel(col.label)}`"
             @update:model-value="handleChange(row.key, index, col, $event)"
           />
         </div>
@@ -129,7 +131,7 @@ function handleChange(rowKey: string, index: number, col: SurveyAxis, value: unk
               {{ renderLabel(col.label) }}
               <span v-if="col.required" class="matrix-cells__required">*</span>
             </th>
-            <th v-if="isDynamic && !readonly" class="matrix-cells__action">操作</th>
+            <th v-if="isDynamic && !readonly" class="matrix-cells__action">{{ t('action') }}</th>
           </tr>
         </thead>
         <tbody>
@@ -146,7 +148,7 @@ function handleChange(rowKey: string, index: number, col: SurveyAxis, value: unk
                 :disabled="disabled"
                 :readonly="readonly"
                 :invalid="isInvalid(row.key, col)"
-                :label="`${row.label}，${renderLabel(col.label)}`"
+                :label="`${row.label}${t('comma')}${renderLabel(col.label)}`"
                 @update:model-value="handleChange(row.key, index, col, $event)"
               />
             </td>
@@ -155,10 +157,10 @@ function handleChange(rowKey: string, index: number, col: SurveyAxis, value: unk
                 type="button"
                 class="matrix-cells__remove"
                 :disabled="disabled || !canRemove"
-                :aria-label="`删除${row.label}`"
+                :aria-label="t('removeItem', { name: row.label })"
                 @click="removeRow(index)"
               >
-                删除
+                {{ t('remove') }}
               </button>
             </td>
           </tr>
@@ -172,7 +174,7 @@ function handleChange(rowKey: string, index: number, col: SurveyAxis, value: unk
       :disabled="disabled || !canAdd"
       @click="addRow"
     >
-      {{ canAdd ? '添加一行' : '已达到最大行数' }}
+      {{ canAdd ? t('addRow') : t('maxRowsReached') }}
     </button>
   </div>
 </template>

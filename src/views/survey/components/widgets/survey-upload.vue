@@ -4,6 +4,8 @@ import type { SurveyFileAnswer } from '@/api/survey/types'
 
 import type { SurveyWidgetProps } from './types'
 
+import { useSurveyText } from '@/views/survey/utils/fill-i18n'
+
 import {
   asKeys,
   asList,
@@ -23,6 +25,7 @@ const DEFAULT_MAX_UPLOAD_MB = 10 // 默认的单文件上限，单位 MB；服�
 const props = defineProps<SurveyWidgetProps>()
 const modelValue = defineModel<any>()
 
+const t = useSurveyText()
 const context = useRenderContext()
 const { saveFile, getFileUrl } = useFileSaver(context)
 
@@ -55,12 +58,12 @@ const inputAccept = computed(() => {
 })
 const tip = computed(() =>
   [
-    `最多 ${maxCount.value} 个`,
-    maxSizeMb.value > 0 ? `单个不超过 ${maxSizeMb.value} MB` : '',
-    accept.value.length > 0 ? `支持 ${accept.value.join(' ')}` : ''
+    t('uploadMaxCount', { count: maxCount.value }),
+    maxSizeMb.value > 0 ? t('uploadMaxSize', { size: maxSizeMb.value }) : '',
+    accept.value.length > 0 ? t('uploadAccept', { types: accept.value.join(' ') }) : ''
   ]
     .filter(Boolean)
-    .join('，')
+    .join(t('comma'))
 )
 const invalid = computed(() => (props.errors?.length ?? 0) > 0)
 
@@ -74,18 +77,18 @@ function formatSize(size: number): string {
 /** 上传一个文件，返回失败原因 */
 async function handleFile(source: File): Promise<string> {
   if (!isAcceptedFile(source.name, isImage.value, accept.value)) {
-    return '文件类型不支持'
+    return t('errorFileType')
   }
   const file = context.compact.value ? await compressImage(source) : source
   if (maxSizeMb.value > 0 && file.size > maxSizeMb.value * 1024 * 1024) {
-    return `不能超过 ${maxSizeMb.value} MB`
+    return t('uploadTooLarge', { size: maxSizeMb.value })
   }
   try {
     const answer = await saveFile(props.question.key, file)
     modelValue.value = [...files.value, answer]
     return ''
   } catch (error) {
-    return (error instanceof Error && error.message) || '上传失败，请重试'
+    return (error instanceof Error && error.message) || t('uploadFailed')
   }
 }
 
@@ -100,13 +103,13 @@ async function handleSelect(event: Event) {
   try {
     for (const file of selected) {
       if (files.value.length >= maxCount.value) {
-        messages.push(`最多上传 ${maxCount.value} 个文件，其余文件未上传`)
+        messages.push(t('uploadOverCount', { count: maxCount.value }))
         break
       }
       uploadingName.value = file.name
       const message = await handleFile(file)
       if (message) {
-        messages.push(`${file.name}：${message}`)
+        messages.push(t('uploadError', { name: file.name, message }))
       }
       // 等待答案回写后再判断数量
       await nextTick()
@@ -127,7 +130,9 @@ function handleRemove(index: number) {
 
 <template>
   <div class="survey-upload">
-    <div v-if="readonly && files.length === 0" class="survey-upload__tip">未作答</div>
+    <div v-if="readonly && files.length === 0" class="survey-upload__tip">{{
+      t('unanswered')
+    }}</div>
     <div v-if="files.length > 0" class="survey-upload__list" :class="{ 'is-image': isImage }">
       <div v-for="(file, index) in files" :key="file.url" class="survey-upload__file">
         <a
@@ -145,10 +150,10 @@ function handleRemove(index: number) {
           type="button"
           class="survey-upload__remove"
           :disabled="disabled"
-          :aria-label="`删除 ${file.name}`"
+          :aria-label="t('removeItem', { name: file.name })"
           @click="handleRemove(index)"
         >
-          删除
+          {{ t('remove') }}
         </button>
       </div>
     </div>
@@ -171,15 +176,15 @@ function handleRemove(index: number) {
         @click="inputRef?.click()"
       >
         <Icon icon="ep:upload" />
-        <span v-if="uploadingName">正在上传 {{ uploadingName }}</span>
-        <span v-else>{{ isImage ? '选择图片' : '选择文件' }}</span>
+        <span v-if="uploadingName">{{ t('uploadingFile', { name: uploadingName }) }}</span>
+        <span v-else>{{ isImage ? t('uploadImage') : t('uploadFile') }}</span>
       </button>
       <div class="survey-upload__tip">{{ tip }}</div>
       <div
         v-if="context.mode.value === 'preview' && !context.uploadFile.value && files.length > 0"
         class="survey-upload__tip"
       >
-        当前为预览，文件不会上传
+        {{ t('uploadPreview') }}
       </div>
       <div v-if="failures.length > 0" class="survey-upload__error" role="alert">
         <div v-for="message in failures" :key="message">{{ message }}</div>

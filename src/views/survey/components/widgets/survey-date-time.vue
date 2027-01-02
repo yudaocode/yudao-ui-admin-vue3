@@ -3,6 +3,7 @@
 import type { SurveyWidgetProps } from './types'
 
 import { SurveyQuestionTypeEnum } from '@/utils/constants'
+import { useSurveyText } from '@/views/survey/utils/fill-i18n'
 
 import { asMap, getDateGranularity, getIntProp, getProp, toText } from '../schema'
 import { useRenderContext } from './context'
@@ -14,6 +15,7 @@ defineOptions({ name: 'SurveyDateTime' })
 const props = defineProps<SurveyWidgetProps>()
 const modelValue = defineModel<any>()
 
+const t = useSurveyText()
 const { compact, renderLabel } = useRenderContext()
 
 const isRange = computed(() => props.question.type === SurveyQuestionTypeEnum.DATE_RANGE)
@@ -29,22 +31,22 @@ const answerText = computed(() => {
   if (!isRange.value) {
     return toText(modelValue.value)
   }
-  return start.value && end.value ? `${start.value} 至 ${end.value}` : ''
+  return start.value && end.value ? t('dateSpan', { start: start.value, end: end.value }) : ''
 })
 const spanTip = computed(() => {
   const maxSpanDays = isRange.value ? getIntProp(props.question, 'maxSpanDays', 0) : 0
-  return maxSpanDays > 0 ? `最大跨度 ${maxSpanDays} 天` : ''
+  return maxSpanDays > 0 ? t('dateMaxSpan', { days: maxSpanDays }) : ''
 })
 const rangeTip = computed(() => {
   if (min.value && max.value) {
-    return `可选范围 ${min.value} 至 ${max.value}`
+    return t('dateRange', { min: min.value, max: max.value })
   }
   if (min.value) {
-    return `不早于 ${min.value}`
+    return t('dateMin', { min: min.value })
   }
-  return max.value ? `不晚于 ${max.value}` : ''
+  return max.value ? t('dateMax', { max: max.value }) : ''
 })
-const limitTip = computed(() => [rangeTip.value, spanTip.value].filter(Boolean).join('，'))
+const limitTip = computed(() => [rangeTip.value, spanTip.value].filter(Boolean).join(t('comma')))
 
 /** 更新区间的一端 */
 function handleRange(key: 'end' | 'start', value?: string) {
@@ -64,11 +66,11 @@ function handleRange(key: 'end' | 'start', value?: string) {
         :max="end || max"
         :disabled="disabled"
         :invalid="invalid"
-        :label="`${title}，开始日期`"
-        placeholder="开始日期"
+        :label="`${title}${t('comma')}${t('startDate')}`"
+        :placeholder="t('startDate')"
         @update:model-value="handleRange('start', $event)"
       />
-      <span>至</span>
+      <span>{{ t('dateTo') }}</span>
       <DateField
         :model-value="end"
         type="date"
@@ -76,8 +78,8 @@ function handleRange(key: 'end' | 'start', value?: string) {
         :max="max"
         :disabled="disabled"
         :invalid="invalid"
-        :label="`${title}，结束日期`"
-        placeholder="结束日期"
+        :label="`${title}${t('comma')}${t('endDate')}`"
+        :placeholder="t('endDate')"
         @update:model-value="handleRange('end', $event)"
       />
     </div>
@@ -96,7 +98,7 @@ function handleRange(key: 'end' | 'start', value?: string) {
       v-if="isRange && !!start !== !!end"
       class="mt-6px text-13px text-[var(--el-color-warning)]"
     >
-      请同时选择开始日期和结束日期，只填一项不会保存
+      {{ t('dateRangeIncomplete') }}
     </div>
     <div v-else-if="limitTip" class="mt-6px text-13px text-[var(--survey-text-secondary)]">
       {{ limitTip }}

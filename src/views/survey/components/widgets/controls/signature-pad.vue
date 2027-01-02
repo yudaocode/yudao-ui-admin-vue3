@@ -1,6 +1,7 @@
 <!-- 手写签名板，导出白底 PNG -->
 <script lang="ts" setup>
 import { useEventListener } from '@vueuse/core'
+import { useSurveyText } from '@/views/survey/utils/fill-i18n'
 
 defineOptions({ name: 'SurveySignaturePad' })
 
@@ -14,6 +15,8 @@ const LINE_WIDTH = 2.5
 const PADDING = 12 // 导出图片四周的留白，像素
 
 type Point = { x: number; y: number }
+
+const t = useSurveyText()
 
 const canvasRef = ref<HTMLCanvasElement>()
 const strokes = shallowRef<Point[][]>([]) // 笔迹，坐标为画布的 CSS 像素
@@ -127,15 +130,17 @@ onMounted(async () => {
       ref="canvasRef"
       class="signature-pad__canvas"
       role="img"
-      aria-label="签名区域，请用手指、触控笔或鼠标书写"
+      :aria-label="t('signaturePad')"
       @pointerdown.prevent="handleDown"
       @pointermove.prevent="handleMove"
     ></canvas>
     <div class="signature-pad__actions">
-      <ElButton :disabled="isEmpty || saving" @click="handleClear">重写</ElButton>
-      <ElButton :disabled="saving" @click="emit('cancel')">取消</ElButton>
+      <ElButton :disabled="isEmpty || saving" @click="handleClear">{{
+        t('signatureClear')
+      }}</ElButton>
+      <ElButton :disabled="saving" @click="emit('cancel')">{{ t('cancel') }}</ElButton>
       <ElButton type="primary" :disabled="isEmpty" :loading="saving" @click="handleConfirm">
-        确定
+        {{ t('confirm') }}
       </ElButton>
     </div>
   </div>

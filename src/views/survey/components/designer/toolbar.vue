@@ -1,4 +1,4 @@
-<!-- 顶部工具：撤销重做、导入、AI 生成、存为模板、批量设置、保存状态、检查结果与画布宽度 -->
+<!-- 顶部工具：撤销重做、导入、AI 生成、多语言、存为模板、批量设置、保存状态、检查结果与画布宽度 -->
 <script lang="ts" setup>
 import type { DraftStatus } from './composables/use-draft'
 
@@ -19,6 +19,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   ai: []
   excelImport: []
+  i18n: []
   save: []
   saveTemplate: [type: number]
   textImport: []
@@ -40,8 +41,13 @@ const DEVICES = [
   { label: '手机', value: true }
 ]
 
-const { checkItems, checkStatus, history, panel, setAllRequired } = useDesigner()
+const { checkItems, checkStatus, history, i18n, panel, setAllRequired } = useDesigner()
 const { canRedo, canUndo } = history
+
+const i18nText = computed(() => {
+  const count = i18n.value?.locales.length ?? 0
+  return count > 1 ? `多语言 (${count})` : '多语言'
+}) // 启用两种及以上语言时展示数量
 
 const checkResult = computed(() => {
   switch (checkStatus.value) {
@@ -140,6 +146,7 @@ const statusText = computed(() => {
       </template>
     </ElDropdown>
     <ElButton text class="!ml-0 !px-8px" @click="emit('ai')">AI 生成</ElButton>
+    <ElButton text class="!ml-0 !px-8px" @click="emit('i18n')">{{ i18nText }}</ElButton>
     <ElDropdown v-if="checkPermi(['survey:template:create'])" trigger="click">
       <ElButton text class="!px-8px">存为模板<Icon icon="ep:arrow-down" class="ml-4px" /></ElButton>
       <template #dropdown>

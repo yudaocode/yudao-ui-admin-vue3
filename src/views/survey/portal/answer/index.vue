@@ -21,10 +21,13 @@ import { parseId } from '@/utils'
 import { SurveyShareErrorCodeEnum } from '@/utils/constants'
 import {
   SurveyCountdownBar,
+  SurveyLocaleSwitch,
   SurveyPageShell,
   SurveyRestoredTip,
   SurveySubmitResult,
   SurveySwitchScreenBar,
+  confirmByText,
+  getQueryLocale,
   useFill
 } from '@/views/survey/components/form'
 import { SurveyRenderer } from '@/views/survey/components/widgets'
@@ -48,6 +51,11 @@ const rendererRef = ref<InstanceType<typeof SurveyRenderer>>()
 
 const {
   form,
+  locale,
+  locales,
+  localized,
+  requestedLocale,
+  t,
   answers,
   smsCodes,
   dirty,
@@ -61,6 +69,8 @@ const {
   updateAnswers,
   ...fill
 } = useFill()
+
+requestedLocale.value = getQueryLocale(route.query)
 
 /** 加载表单 */
 async function loadForm() {
@@ -119,7 +129,7 @@ async function reloadForm(text: string) {
 /** 提交失败可能是名额变化或问卷已更新：版本未变时只刷新名额，否则重新获取表单 */
 async function refreshForm(error: unknown) {
   if (getErrorCode(error) === SurveyShareErrorCodeEnum.ANSWER_RANDOM_DRAW_INVALID) {
-    await reloadForm('抽取的题目已更新，已填写的答案会保留，请检查后重新提交')
+    await reloadForm(t('drawUpdated'))
     return
   }
   const data = await getPortalAnswerQuota(id!)
@@ -129,7 +139,7 @@ async function refreshForm(error: unknown) {
     rendererRef.value?.validate()
     return
   }
-  await reloadForm('问卷内容已更新，已填写的答案会保留，请检查后重新提交')
+  await reloadForm(t('versionUpdated'))
 }
 
 /** 提交前校验最短答题时长，并按设置二次确认 */
@@ -143,7 +153,7 @@ async function handleSubmit(data: SurveyAnswers) {
 /** 答题时间到，或切屏达到上限时，自动提交已填内容；不要求答完，也不等待二次确认 */
 async function handleAutoSubmit(reason: string) {
   fill.closeSubmitConfirm()
-  message.warning(`${reason}，正在自动提交`)
+  message.warning(t('autoSubmitting', { reason }))
   await submit(rendererRef.value?.getAnswers() ?? answers.value, true)
 }
 
@@ -172,7 +182,7 @@ async function handleSaveDraft(data: SurveyAnswers) {
   savingDraft.value = true
   try {
     await savePortalAnswerDraft({ surveyId: id!, ...fill.getDraftData(data) })
-    message.success('草稿已暂存到云端，换设备登录可继续填写')
+    message.success(t('draftSaved'))
   } finally {
     savingDraft.value = false
   }
@@ -198,9 +208,7 @@ onBeforeRouteLeave(async () => {
     return true
   }
   try {
-    await message.confirm(
-      '问卷尚未提交，已填写的内容会保存在本机，手机号等敏感信息除外。是否离开？'
-    )
+    await confirmByText(t, t('leaveConfirm'))
     return true
   } catch {
     return false
@@ -214,23 +222,23 @@ onMounted(loadForm)
   <div v-loading="loading" class="survey-fill">
     <SurveyPageShell v-if="result" embedded :survey-style="form?.schema.style">
       <SurveySubmitResult :result="result" :color="form?.schema.style.primaryColor ?? '#1677FF'">
-        <ElButton class="mt-24px" @click="handleBack">返回我的问卷</ElButton>
+        <ElButton class="mt-24px" @click="handleBack">{{ t('backToMySurveys') }}</ElButton>
       </SurveySubmitResult>
     </SurveyPageShell>
-    <SurveyPageShell v-else-if="form" embedded :survey-style="form.schema.style">
+    <SurveyPageShell v-else-if="form && localized" embedded :survey-style="form.schema.style">
       <SurveyCountdownBar
         v-if="form.answerTimeLimit"
         :limit="form.answerTimeLimit"
         :get-duration="fill.getDuration"
         :busy="submitting || savingDraft"
-        @timeout="handleAutoSubmit('答题时间已到')"
+        @timeout="handleAutoSubmit(t('timeUp'))"
       />
       <SurveySwitchScreenBar
         v-if="form.switchScreenMonitorEnabled"
         :count="switchScreenCount"
         :limit="form.maxSwitchScreenCount"
         :busy="submitting || savingDraft"
-        @exceed="handleAutoSubmit('切屏已达上限')"
+        @exceed="handleAutoSubmit(t('switchScreenReached'))"
         @leave="fill.increaseSwitchScreenCount()"
       />
       <SurveyRestoredTip
@@ -239,17 +247,18 @@ onMounted(loadForm)
         @close="restoredSource = ''"
         @restart="handleRestart"
       />
+      <SurveyLocaleSwitch v-model="locale" :locales="locales" />
       <SurveyRenderer
         ref="rendererRef"
         :key="rendererKey"
         v-model:sms-codes="smsCodes"
         :class="{ 'scroll-mt-40px [--survey-sticky-top:41px]': form.answerTimeLimit }"
         mode="fill"
-        :schema="form.schema"
+        :schema="localized.schema"
         :drawn-question-keys="form.drawnQuestionKeys"
         :model-value="answers"
-        :title="form.title"
-        :description="form.description"
+        :title="localized.title"
+        :description="localized.description"
         :anonymous="form.anonymous"
         :quotas="form.quotas"
         :server-time="form.serverTime"

@@ -17,6 +17,7 @@ import { useShortcuts } from './composables/use-shortcuts'
 import AiDialog from './dialogs/ai-dialog.vue'
 import DraftRecoveryDialog from './dialogs/draft-recovery-dialog.vue'
 import ExcelImportDialog from './dialogs/excel-import-dialog.vue'
+import I18nDialog from './dialogs/i18n-dialog.vue'
 import ImpactDialog from './dialogs/impact-dialog.vue'
 import TextImportDialog from './dialogs/text-import-dialog.vue'
 import CheckPanel from './settings/check-panel.vue'
@@ -60,6 +61,7 @@ const richTextRef = ref<InstanceType<typeof RichTextDialog>>()
 const textImportRef = ref<InstanceType<typeof TextImportDialog>>()
 const excelImportRef = ref<InstanceType<typeof ExcelImportDialog>>()
 const aiRef = ref<InstanceType<typeof AiDialog>>()
+const i18nRef = ref<InstanceType<typeof I18nDialog>>()
 const templateRef = ref<InstanceType<typeof SurveyTemplateFromSurveyForm>>()
 const groupRef = ref<InstanceType<typeof QuestionGroup>>()
 const styleRef = ref<InstanceType<typeof StylePanel>>()
@@ -259,6 +261,7 @@ defineExpose({
         @text-import="textImportRef?.open()"
         @excel-import="excelImportRef?.open()"
         @ai="aiRef?.open()"
+        @i18n="i18nRef?.open()"
         @save-template="handleSaveTemplate"
       />
       <!-- 草稿冲突 -->
@@ -343,6 +346,7 @@ defineExpose({
       :labels="labels"
       @locate="(key) => designer.select(key, true)"
     />
+    <I18nDialog ref="i18nRef" />
     <RichTextDialog ref="richTextRef" />
     <DraftRecoveryDialog :draft="draft" />
     <TextImportDialog ref="textImportRef" />

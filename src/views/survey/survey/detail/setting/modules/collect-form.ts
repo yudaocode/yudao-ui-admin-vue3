@@ -1,4 +1,4 @@
-import type { SurveySettingCollectVO } from '@/api/survey/survey'
+import type { SurveySettingCollectVO, SurveySettingRespVO } from '@/api/survey/survey'
 
 import {
   SurveyAccessModeEnum,
@@ -36,6 +36,53 @@ export interface SurveyCollectLinkageForm {
     | 'wechatLimitPeriod'
     | 'wechatOnly'
   > // 收集设置
+}
+
+/** 由问卷设置构造收集设置表单，补齐旧问卷没有的字段；Word 套打模板在答卷列表中配置，不随表单提交 */
+export function buildCollectForm(data: SurveySettingRespVO) {
+  const {
+    hasPassword: _hasPassword,
+    wordPrintTemplateName: _templateName,
+    wordPrintTemplateUrl: _templateUrl,
+    ...collect
+  } = data.collect
+  return {
+    accessMode: data.accessMode,
+    respondentScope: data.respondentScope,
+    perRespondentLimit: data.perRespondentLimit,
+    startTime: data.startTime,
+    endTime: data.endTime,
+    maxAnswerCount: data.maxAnswerCount || null, // 0 表示不限，展示为空
+    collect: {
+      ...collect,
+      deviceLimitPeriod: collect.deviceLimitPeriod ?? null,
+      deviceLimitCount: collect.deviceLimitCount ?? null,
+      captchaEnabled: Boolean(collect.captchaEnabled),
+      captchaAfterCount: collect.captchaAfterCount ?? null,
+      submitConfirmEnabled: Boolean(collect.submitConfirmEnabled),
+      submitConfirmMessage: collect.submitConfirmMessage ?? '',
+      resultMessage: collect.resultMessage ?? '',
+      resultImageUrl: collect.resultImageUrl ?? '',
+      redirectWithAnswerId: Boolean(collect.redirectWithAnswerId) && !data.anonymous,
+      ownerMailEnabled: Boolean(collect.ownerMailEnabled),
+      notifyEmails: collect.notifyEmails ?? [],
+      tempSaveEnabled: Boolean(collect.tempSaveEnabled),
+      fillLastAnswer: Boolean(collect.fillLastAnswer) && !data.anonymous,
+      auditEnabled: Boolean(collect.auditEnabled),
+      checkInEnabled: Boolean(collect.checkInEnabled) && !data.anonymous,
+      switchScreenMonitorEnabled: Boolean(collect.switchScreenMonitorEnabled),
+      maxSwitchScreenCount: collect.maxSwitchScreenCount ?? null,
+      allowedWeekdays: collect.allowedWeekdays ?? [], // 空表示每天，多选框组需要数组
+      wechatOnly: collect.wechatOnly ?? false,
+      wechatAuthEnabled: collect.wechatAuthEnabled ?? false,
+      wechatLimitPeriod: collect.wechatLimitPeriod ?? null,
+      wechatLimitCount: collect.wechatLimitCount ?? null,
+      wechatShareTitle: collect.wechatShareTitle ?? '',
+      wechatShareDesc: collect.wechatShareDesc ?? '',
+      wechatShareImage: collect.wechatShareImage ?? '',
+      password: ''
+    }
+  }
 }
 
 /** 访问模式能否识别填写者 */

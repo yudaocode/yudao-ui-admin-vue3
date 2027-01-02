@@ -20,7 +20,7 @@ export function useFileSaver(context: SurveyRenderContext) {
     }
     // 占位地址只能用于预览，不能进入真实答卷
     if (context.mode.value !== 'preview') {
-      throw new Error('当前页面不支持上传文件')
+      throw new Error(context.t('uploadUnsupported'))
     }
     return keepFile(file)
   }

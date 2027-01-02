@@ -32,11 +32,13 @@ import {
 } from '@/utils/constants'
 import {
   SurveyCountdownBar,
+  SurveyLocaleSwitch,
   SurveyPageShell,
   SurveyPanel,
   SurveyRestoredTip,
   SurveySubmitResult,
   SurveySwitchScreenBar,
+  getQueryLocale,
   omitReservedParams,
   useFill
 } from '@/views/survey/components/form'
@@ -143,6 +145,11 @@ let formDraftKey = '' // 当前表单的草稿键
 
 const {
   form,
+  locale,
+  locales,
+  localized,
+  requestedLocale,
+  t,
   answers,
   smsCodes,
   restored,
@@ -413,10 +420,14 @@ async function loadSurvey() {
   const { message: text, state, surveyId, title } = data
   document.title = title
   if (state === SurveyCollectStateEnum.NEED_LOGIN && surveyId) {
-    // 登录守卫会带上目标地址，登录后自动回到员工填写页；保留用于预填的参数
+    // 登录守卫会带上目标地址，登录后自动回到员工填写页；保留语言与用于预填的参数
     await router.replace({
       name: 'SurveyPortalAnswer',
-      query: { ...omitReservedParams(query.value), id: surveyId }
+      query: {
+        ...omitReservedParams(query.value),
+        [SurveyShareParamEnum.LANG]: query.value[SurveyShareParamEnum.LANG],
+        id: surveyId
+      }
     })
     return
   }
@@ -532,10 +543,10 @@ function handleAutoSubmit(reason: string) {
   pendingAnswers = rendererRef.value?.getAnswers() ?? answers.value
   pendingAutoSubmit = true
   if (info.value?.captcha) {
-    message.warning(`${reason}，请完成滑块验证后自动提交`)
+    message.warning(t('autoSubmitCaptcha', { reason }))
     captchaRef.value?.show()
   } else {
-    message.warning(`${reason}，正在自动提交`)
+    message.warning(t('autoSubmitting', { reason }))
     submit()
   }
 }
@@ -579,13 +590,13 @@ async function submit(captchaVerification?: string) {
 /** 处理提交、暂存或验证码发送失败；已填内容始终保留 */
 async function handleSubmitError(error: unknown) {
   const currentSession = session.value
-  const text = getErrorMessage(error, '网络异常，已填内容保留在本页，请稍后重试')
+  const text = getErrorMessage(error, t('submitFailed'))
   const errorCode = getErrorCode(error)
   if (errorCode === SurveyShareErrorCodeEnum.VERSION_OUTDATED) {
-    message.warning('问卷内容已更新，已填写的答案会保留，请检查后重新提交')
+    message.warning(t('versionUpdated'))
     await loadForm()
   } else if (errorCode === SurveyShareErrorCodeEnum.ANSWER_RANDOM_DRAW_INVALID) {
-    message.warning('抽取的题目已更新，已填写的答案会保留，请检查后重新提交')
+    message.warning(t('drawUpdated'))
     await loadForm()
   } else if (errorCode !== undefined && QUOTA_ERRORS.includes(errorCode)) {
     message.warning(text)
@@ -599,7 +610,7 @@ async function handleSubmitError(error: unknown) {
   } else if (isGateError(error)) {
     showGate(text)
   } else if (errorCode !== undefined && CLOSED_ERRORS.includes(errorCode)) {
-    showClosed('暂时无法提交', text)
+    showClosed(t('submitUnavailable'), text)
   } else if (
     errorCode === SurveyShareErrorCodeEnum.CAPTCHA_ERROR &&
     info.value &&
@@ -607,7 +618,7 @@ async function handleSubmitError(error: unknown) {
   ) {
     // 打开问卷后，同一 IP 的提交次数达到了触发条件，需要补做滑块验证
     info.value = { ...info.value, captcha: true }
-    message.warning('请完成滑块验证后继续提交')
+    message.warning(t('captchaRequired'))
     await nextTick()
     captchaRef.value?.show()
   } else {
@@ -623,7 +634,7 @@ async function handleSaveDraft(data: SurveyAnswers) {
     const draftData = fill.getDraftData(data)
     await requestByToken((shareToken) => saveSurveyShareDraft(shareToken, draftData))
     if (session.value === currentSession) {
-      message.success('草稿已暂存到云端，换设备登录可继续填写')
+      message.success(t('draftSaved'))
     }
   } catch (error) {
     if (session.value === currentSession) {
@@ -666,6 +677,7 @@ async function initialize() {
       String((Array.isArray(value) ? value[0] : value) ?? '')
     ])
   )
+  requestedLocale.value = getQueryLocale(route.query)
   const { code: wechatCode, state: wechatState } = query.value
   wechatCallback =
     wechatCode || wechatState ? { code: wechatCode ?? '', state: wechatState ?? '' } : undefined
@@ -713,6 +725,13 @@ watch(
   }
 )
 
+/** 页面标题跟随问卷语言 */
+watch(localized, (value) => {
+  if (value) {
+    document.title = value.title
+  }
+})
+
 onMounted(initialize)
 </script>
 
@@ -723,15 +742,15 @@ onMounted(initialize)
       class="h-full flex items-center justify-center text-[var(--survey-text-secondary)]"
       role="status"
     >
-      问卷加载中
+      {{ t('surveyLoading') }}
     </div>
     <SurveyPanel
       v-else-if="stage === 'failed'"
       icon="ep:warning-filled"
-      title="问卷加载失败"
+      :title="t('surveyLoadFailed')"
       :description="failure"
     >
-      <ElButton class="mt-24px" type="primary" @click="loadSurvey">重新加载</ElButton>
+      <ElButton class="mt-24px" type="primary" @click="loadSurvey">{{ t('reload') }}</ElButton>
     </SurveyPanel>
     <WechatGuide
       v-else-if="stage === 'wechat-guide'"
@@ -766,20 +785,20 @@ onMounted(initialize)
       :result="result"
       :color="pageStyle?.primaryColor ?? '#1677FF'"
     />
-    <template v-else-if="form">
+    <template v-else-if="form && localized">
       <SurveyCountdownBar
         v-if="form.answerTimeLimit"
         :limit="form.answerTimeLimit"
         :get-duration="fill.getDuration"
         :busy="submitting || savingDraft"
-        @timeout="handleAutoSubmit('答题时间已到')"
+        @timeout="handleAutoSubmit(t('timeUp'))"
       />
       <SurveySwitchScreenBar
         v-if="form.switchScreenMonitorEnabled"
         :count="switchScreenCount"
         :limit="form.maxSwitchScreenCount"
         :busy="submitting || savingDraft"
-        @exceed="handleAutoSubmit('切屏已达上限')"
+        @exceed="handleAutoSubmit(t('switchScreenReached'))"
         @leave="fill.increaseSwitchScreenCount()"
       />
       <SurveyRestoredTip
@@ -788,17 +807,18 @@ onMounted(initialize)
         @close="restoredSource = ''"
         @restart="handleRestart"
       />
+      <SurveyLocaleSwitch v-model="locale" :locales="locales" />
       <SurveyRenderer
         ref="rendererRef"
         :key="rendererKey"
         v-model:sms-codes="smsCodes"
         :class="{ 'scroll-mt-40px [--survey-sticky-top:41px]': form.answerTimeLimit }"
         mode="fill"
-        :schema="form.schema"
+        :schema="localized.schema"
         :drawn-question-keys="form.drawnQuestionKeys"
         :model-value="answers"
-        :title="form.title"
-        :description="form.description"
+        :title="localized.title"
+        :description="localized.description"
         :anonymous="form.anonymous"
         :quotas="form.quotas"
         :server-time="form.serverTime"

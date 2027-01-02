@@ -182,15 +182,16 @@ const context = createRenderContext({
 })
 provide(SURVEY_RENDER_CONTEXT, context)
 
+const { t } = context
 const uploading = computed(() => context.pendingUploads.value > 0)
 const submitLabel = computed(() => {
   if (uploading.value) {
-    return '文件上传中'
+    return t('uploading')
   }
   if (props.submitting) {
-    return '提交中'
+    return t('submitting')
   }
-  return props.submitText || props.schema.style.submitButtonText?.trim() || '提交'
+  return props.submitText || props.schema.style.submitButtonText?.trim() || t('submit')
 })
 
 const errorMap = computed(() => {
@@ -456,7 +457,7 @@ defineExpose({ validate, getAnswers, reset, scrollToQuestion })
         <div
           class="survey-progress__track"
           role="progressbar"
-          aria-label="作答进度"
+          :aria-label="t('progress')"
           aria-valuemin="0"
           aria-valuemax="100"
           :aria-valuenow="progress"
@@ -475,14 +476,14 @@ defineExpose({ validate, getAnswers, reset, scrollToQuestion })
       />
       <div class="survey-body" @focusin="handleFocus">
         <div v-if="anonymous && editable" class="survey-tip">
-          本问卷匿名填写，问卷管理者不会看到你的身份信息
+          {{ t('anonymousTip') }}
         </div>
         <div
           v-if="schema.welcome && pageIndex === 0"
           v-survey-html="schema.welcome"
           class="survey-welcome"
         ></div>
-        <div v-if="pages.length === 0" class="survey-empty">没有需要填写的题目</div>
+        <div v-if="pages.length === 0" class="survey-empty">{{ t('noQuestions') }}</div>
         <SurveyQuestionView
           v-for="question in currentPage?.questions"
           :key="question.key"
@@ -502,7 +503,7 @@ defineExpose({ validate, getAnswers, reset, scrollToQuestion })
       </div>
       <div v-if="editable || pages.length > 1" class="survey-actions">
         <div v-if="errorMap.size > 0" class="survey-actions__error" aria-live="polite">
-          还有 {{ errorMap.size }} 题需要修改
+          {{ t('errorCount', { count: errorMap.size }) }}
         </div>
         <div class="survey-actions__buttons">
           <button
@@ -512,7 +513,7 @@ defineExpose({ validate, getAnswers, reset, scrollToQuestion })
             :disabled="submitting || uploading"
             @click="handlePage(-1)"
           >
-            上一页
+            {{ t('previousPage') }}
           </button>
           <span v-if="pages.length > 1" class="survey-actions__page">
             {{ pageIndex + 1 }} / {{ pages.length }}
@@ -525,7 +526,7 @@ defineExpose({ validate, getAnswers, reset, scrollToQuestion })
             :aria-busy="savingDraft"
             @click="handleSaveDraft"
           >
-            {{ savingDraft ? '暂存中' : '暂存草稿' }}
+            {{ savingDraft ? t('savingDraft') : t('saveDraft') }}
           </button>
           <button
             v-if="!isLastPage"
@@ -534,7 +535,7 @@ defineExpose({ validate, getAnswers, reset, scrollToQuestion })
             :disabled="uploading"
             @click="handlePage(1)"
           >
-            {{ uploading ? '文件上传中' : '下一页' }}
+            {{ uploading ? t('uploading') : t('nextPage') }}
           </button>
           <button
             v-else-if="editable"

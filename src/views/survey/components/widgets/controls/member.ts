@@ -16,11 +16,11 @@ import { getMemberText, getProp, normalizeAnswer, SURVEY_MEMBER_TYPES } from '..
 export function useMember(
   question: () => SurveyQuestion,
   modelValue: Ref<any>,
-  { depts, users }: SurveyRenderContext
+  { depts, t, users }: SurveyRenderContext
 ) {
   const isMember = computed(() => SURVEY_MEMBER_TYPES.includes(question().type))
   const isUser = computed(() => question().type === SurveyQuestionTypeEnum.USER_SELECT)
-  const memberName = computed(() => (isUser.value ? '成员' : '部门'))
+  const memberName = computed(() => (isUser.value ? t('member') : t('dept')))
   const memberMultiple = computed(() => getProp(question(), 'multiple') === true)
   const memberState = computed(() => (isUser.value ? users.state.value : depts.state.value))
   const memberAvailable = computed(() =>

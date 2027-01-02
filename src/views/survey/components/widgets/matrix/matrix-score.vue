@@ -5,6 +5,7 @@ import type { SurveyAxis } from '@/api/survey/types'
 import type { SurveyWidgetProps } from '../types'
 
 import { SurveyQuestionTypeEnum } from '@/utils/constants'
+import { useSurveyText } from '@/views/survey/utils/fill-i18n'
 
 import { asMap, getNumberRule, getProp, isEmptyValue, readKey, toText } from '../../schema'
 import { useRenderContext } from '../context'
@@ -18,6 +19,7 @@ const modelValue = defineModel<any>()
 
 const STAR_WIDTH = 30 // 单颗星的宽度，含间距
 
+const t = useSurveyText()
 const { compact, renderLabel } = useRenderContext()
 
 const rows = computed(() => props.rows ?? props.question.rows ?? [])
@@ -81,7 +83,7 @@ function handleChange(row: SurveyAxis, value: unknown) {
         <span v-if="row.required && !question.required" class="matrix-score__required">*</span>
       </div>
       <div v-if="readonly">
-        {{ toText(getValue(row)) ? `${toText(getValue(row))} ${unit}` : '未作答' }}
+        {{ toText(getValue(row)) ? `${toText(getValue(row))} ${unit}` : t('unanswered') }}
       </div>
       <ElRate
         v-else-if="question.type === SurveyQuestionTypeEnum.MATRIX_RATE"

@@ -8,6 +8,7 @@ import type { AnswerPrintTemplate } from '@/views/survey/components/print'
 import {
   checkInSurveyAnswer,
   deleteSurveyAnswer,
+  exportSurveyAnswerWord,
   getSurveyAnswerListByIds,
   getSurveyAnswerPage
 } from '@/api/survey/answer'
@@ -23,6 +24,7 @@ import {
 } from '@/utils/constants'
 import { DEFAULT_TIME_RANGE, defaultShortcuts, formatDate, formatDateTime } from '@/utils/date'
 import { getIntDictOptions } from '@/utils/dict'
+import download from '@/utils/download'
 import { checkPermi } from '@/utils/permission'
 import { SurveyPrint } from '@/views/survey/components/print'
 import { getQuestionMap, readKey } from '@/views/survey/components/schema'
@@ -52,6 +54,7 @@ import DataAnswerForm from './answer-form.vue'
 import DataAnswerImport from './answer-import.vue'
 import DataAnswerRecycle from './answer-recycle.vue'
 import DataAnswerStatusForm from './answer-status-form.vue'
+import DataAnswerWordTemplate from './answer-word-template.vue'
 
 defineOptions({ name: 'SurveyDataAnswer' })
 
@@ -99,6 +102,7 @@ interface AnswerCell {
 
 const message = useMessage()
 const {
+  anonymous,
   collectSetting,
   columns,
   getChannelName,
@@ -145,6 +149,7 @@ const formRef = ref<InstanceType<typeof DataAnswerForm>>()
 const importRef = ref<InstanceType<typeof DataAnswerImport>>()
 const printRef = ref<InstanceType<typeof SurveyPrint>>()
 const auditFormRef = ref<InstanceType<typeof DataAnswerAuditForm>>()
+const wordTemplateRef = ref<InstanceType<typeof DataAnswerWordTemplate>>()
 const checkInDialogRef = ref<InstanceType<typeof DataAnswerCheckInDialog>>()
 const existing = reactive({ audit: false, checkIn: false, switchScreen: false }) // 查询过的答卷是否包含各功能的数据，关闭设置后仍可查看
 
@@ -155,6 +160,7 @@ const canUpdate = computed(
 const canDelete = computed(
   () => isSurveyOwner(survey.value.permissionLevel) && checkPermi(['survey:answer:delete'])
 )
+const canExport = computed(() => checkPermi(['survey:answer:export']))
 const canCreate = computed(() => canUpdate.value && !!survey.value.version) // 发布后才能补录与导入
 const questionColumns = computed(() => {
   let visibleCount = 0
@@ -431,6 +437,45 @@ async function handlePrint(template: AnswerPrintTemplate, ids: number[]) {
   }
 }
 
+/** Word 套打；没有上传模板时，提示并打开模板配置 */
+async function handleWordPrint(ids: number[]) {
+  if (!collectSetting.value?.wordPrintTemplateUrl) {
+    message.warning('还没有配置 Word 模板，请先上传')
+    wordTemplateRef.value?.open()
+    return
+  }
+  if (ids.length > MAX_PRINT) {
+    message.warning(`单次最多套打 ${MAX_PRINT} 份答卷`)
+    return
+  }
+  actionLoading.value = true
+  try {
+    const data = await exportSurveyAnswerWord({ surveyId: surveyId.value, ids })
+    const { title } = survey.value
+    if (ids.length > 1) {
+      download.zip(data, `${title}_Word套打.zip`)
+    } else {
+      // 数据库编号反映提交先后，匿名问卷的文件名不包含编号
+      download.word(data, `${title}_答卷${anonymous.value ? 1 : ids[0]}.docx`)
+    }
+  } finally {
+    actionLoading.value = false
+  }
+}
+
+/** 批量打印与 Word 模板配置 */
+function handlePrintCommand(command: 'word' | 'word-template' | AnswerPrintTemplate) {
+  const ids = selection.value.map((item) => item.id)
+  switch (command) {
+    case 'word':
+      return handleWordPrint(ids)
+    case 'word-template':
+      return wordTemplateRef.value?.open()
+    default:
+      return handlePrint(command, ids)
+  }
+}
+
 /** 问卷有省市区题时加载地区名称 */
 async function loadAddressNames() {
   if (questions.value.some((item) => item.question.type === SurveyQuestionTypeEnum.ADDRESS)) {
@@ -596,21 +641,20 @@ onMounted(async () => {
           <Icon icon="ep:full-screen" class="mr-5px" />扫码核销
         </ElButton>
       </template>
-      <ElDropdown
-        :disabled="selection.length === 0"
-        @command="
-          (command) =>
-            handlePrint(
-              command,
-              selection.map((item) => item.id)
-            )
-        "
-      >
-        <ElButton :disabled="selection.length === 0" :loading="actionLoading">批量打印</ElButton>
+      <ElDropdown @command="handlePrintCommand">
+        <ElButton :loading="actionLoading">批量打印</ElButton>
         <template #dropdown>
           <ElDropdownMenu>
-            <ElDropdownItem command="registration">报名表</ElDropdownItem>
-            <ElDropdownItem command="evaluation">测评报告</ElDropdownItem>
+            <ElDropdownItem command="registration" :disabled="selection.length === 0">
+              报名表
+            </ElDropdownItem>
+            <ElDropdownItem command="evaluation" :disabled="selection.length === 0">
+              测评报告
+            </ElDropdownItem>
+            <ElDropdownItem v-if="canExport" command="word" :disabled="selection.length === 0">
+              批量 Word 套打（.zip）
+            </ElDropdownItem>
+            <ElDropdownItem command="word-template" divided>配置 Word 模板</ElDropdownItem>
           </ElDropdownMenu>
         </template>
       </ElDropdown>
@@ -864,6 +908,7 @@ onMounted(async () => {
       ref="detailRef"
       :audit-visible="features.audit"
       :can-delete="canDelete"
+      :can-export="canExport"
       :can-update="canUpdate"
       :check-in-visible="features.checkIn"
       :printing="actionLoading"
@@ -873,6 +918,7 @@ onMounted(async () => {
       @delete="handleDelete"
       @edit="handleForm"
       @print="handlePrint"
+      @print-word="handleWordPrint"
       @status="handleStatus"
     />
     <DataAnswerStatusForm ref="statusFormRef" @success="handleChanged" />
@@ -880,6 +926,7 @@ onMounted(async () => {
     <DataAnswerCheckInDialog ref="checkInDialogRef" @success="handleChanged" />
     <DataAnswerForm ref="formRef" @success="handleChanged" />
     <DataAnswerImport ref="importRef" @success="handleChanged" />
+    <DataAnswerWordTemplate ref="wordTemplateRef" />
     <SurveyPrint ref="printRef" />
   </div>
 </template>

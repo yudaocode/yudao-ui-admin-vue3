@@ -1,31 +1,31 @@
 <!-- 扫码识别：识别条码、二维码图片，或用摄像头扫描；识别库在首次使用时才加载 -->
 <script lang="ts" setup>
+import type { SurveyTextKey } from '@/views/survey/utils/fill-i18n'
+
 import { trimBlank } from '@/utils'
+import { useSurveyText } from '@/views/survey/utils/fill-i18n'
 
 defineOptions({ name: 'SurveyScanCodeDialog' })
 
-withDefaults(
-  defineProps<{
-    title?: string // 弹窗标题
-  }>(),
-  { title: '扫码填写' }
-)
+defineProps<{
+  title?: string // 弹窗标题，缺省时为「扫码填写」
+}>()
 
 const emit = defineEmits<{ success: [text: string] }>()
 
 const dialogVisible = defineModel<boolean>({ default: false })
 
-const SCAN_MODES = [
-  { label: '图片识别', value: 'image' },
-  { label: '摄像头扫码', value: 'camera' }
+const SCAN_MODES: { label: SurveyTextKey; value: string }[] = [
+  { label: 'scanImage', value: 'image' },
+  { label: 'scanCamera', value: 'camera' }
 ]
-const IMAGE_FAILED_TEXT = '未识别到有效的二维码或条形码，请更换清晰图片重试'
-const LOAD_FAILED_TEXT = '识别组件加载失败，请检查网络后重试'
-const CAMERA_ERRORS: Record<string, string> = {
-  NotAllowedError: '没有摄像头权限，请在浏览器中允许使用摄像头后重试',
-  NotFoundError: '没有检测到可用的摄像头',
-  NotReadableError: '摄像头正被其它应用使用，请关闭后重试'
+const CAMERA_ERRORS: Record<string, SurveyTextKey> = {
+  NotAllowedError: 'scanCameraDenied',
+  NotFoundError: 'scanCameraMissing',
+  NotReadableError: 'scanCameraBusy'
 } // 摄像头启动失败的异常名 → 提示
+
+const t = useSurveyText()
 
 const mode = ref('image')
 const imageInputRef = ref<HTMLInputElement>()
@@ -88,13 +88,13 @@ async function handleImage(event: Event) {
   imageError.value = ''
   imageLoading.value = true
   const url = URL.createObjectURL(file)
-  let failedText = LOAD_FAILED_TEXT
+  let failedText = t('scanLoadFailed')
   try {
     const reader = await createReader()
-    failedText = IMAGE_FAILED_TEXT
+    failedText = t('scanImageFailed')
     const result = await reader.decodeFromImageUrl(url)
     if (currentId === sessionId && !handleResult(result.getText())) {
-      imageError.value = IMAGE_FAILED_TEXT
+      imageError.value = t('scanImageFailed')
     }
   } catch {
     // 图片无法读取或没有识别到内容时，识别库都会抛出异常
@@ -115,15 +115,15 @@ async function startCamera() {
   const currentId = sessionId
   cameraError.value = ''
   if (!window.isSecureContext) {
-    cameraError.value = '当前页面不是通过 HTTPS 访问，浏览器不允许使用摄像头'
+    cameraError.value = t('scanInsecure')
     return
   }
   if (!navigator.mediaDevices?.getUserMedia) {
-    cameraError.value = '当前浏览器不支持摄像头扫码'
+    cameraError.value = t('scanUnsupported')
     return
   }
   cameraLoading.value = true
-  let failedText = LOAD_FAILED_TEXT
+  let failedText = t('scanLoadFailed')
   try {
     // 1. 加载识别库
     const reader = await createReader()
@@ -131,7 +131,7 @@ async function startCamera() {
       return
     }
     // 2. 打开摄像头；等待授权期间弹窗可能已关闭，此时立即释放
-    failedText = '摄像头启动失败，请重试'
+    failedText = t('scanCameraFailed')
     const media = await navigator.mediaDevices.getUserMedia({
       audio: false,
       video: { facingMode: { ideal: 'environment' } }
@@ -156,7 +156,8 @@ async function startCamera() {
   } catch (error) {
     if (currentId === sessionId) {
       stopScan()
-      cameraError.value = CAMERA_ERRORS[(error as Error)?.name] ?? failedText
+      const errorKey = CAMERA_ERRORS[(error as Error)?.name]
+      cameraError.value = errorKey ? t(errorKey) : failedText
     }
   }
 }
@@ -204,14 +205,19 @@ onBeforeUnmount(stopScan)
 <template>
   <Dialog
     v-model="dialogVisible"
-    :title="title"
+    :title="title || t('scanTitle')"
     width="min(480px, calc(100vw - 32px))"
     :fullscreen="false"
     append-to-body
   >
-    <ElRadioGroup v-model="mode" class="mb-16px" aria-label="识别方式" @change="handleModeChange">
+    <ElRadioGroup
+      v-model="mode"
+      class="mb-16px"
+      :aria-label="t('scanMode')"
+      @change="handleModeChange"
+    >
       <ElRadioButton v-for="item in SCAN_MODES" :key="item.value" :value="item.value">
-        {{ item.label }}
+        {{ t(item.label) }}
       </ElRadioButton>
     </ElRadioGroup>
 
@@ -224,9 +230,9 @@ onBeforeUnmount(stopScan)
         @click="imageInputRef?.click()"
       >
         <Icon icon="ep:picture" :size="32" />
-        <span class="text-14px">选择条码或二维码图片</span>
+        <span class="text-14px">{{ t('scanImageSelect') }}</span>
         <span class="text-12px text-[var(--el-text-color-secondary)]">
-          手机上可以直接拍照，请让条码清晰、完整
+          {{ t('scanImageTip') }}
         </span>
       </button>
       <input
@@ -234,7 +240,7 @@ onBeforeUnmount(stopScan)
         type="file"
         accept="image/*"
         class="hidden"
-        aria-label="选择条码或二维码图片"
+        :aria-label="t('scanImageSelect')"
         @change="handleImage"
       />
       <ElAlert
@@ -252,8 +258,8 @@ onBeforeUnmount(stopScan)
         <Icon icon="ep:warning" :size="32" class="text-[var(--el-color-warning)]" />
         <span class="text-14px">{{ cameraError }}</span>
         <div>
-          <ElButton @click="startCamera">重试</ElButton>
-          <ElButton type="primary" @click="handleUseImage">改用图片识别</ElButton>
+          <ElButton @click="startCamera">{{ t('retry') }}</ElButton>
+          <ElButton type="primary" @click="handleUseImage">{{ t('scanUseImage') }}</ElButton>
         </div>
       </div>
       <div v-else v-loading="cameraLoading">
@@ -264,7 +270,7 @@ onBeforeUnmount(stopScan)
           playsinline
         ></video>
         <p class="mb-0 mt-8px text-center text-13px text-[var(--el-text-color-secondary)]">
-          将条码或二维码放入画面中，识别成功后自动处理
+          {{ t('scanCameraTip') }}
         </p>
       </div>
     </template>

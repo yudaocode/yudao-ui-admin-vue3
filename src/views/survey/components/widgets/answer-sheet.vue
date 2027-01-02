@@ -1,6 +1,7 @@
 <!-- 答题卡：按题号导航，展示各题的作答状态；空间足够时固定在问卷右侧，否则吸附在问卷顶部 -->
 <script lang="ts" setup>
 import type { SurveyAnswerSheetItem } from './types'
+import { useSurveyText } from '@/views/survey/utils/fill-i18n'
 
 defineOptions({ name: 'SurveyAnswerSheet' })
 
@@ -19,20 +20,25 @@ const ANSWERED_CLASS =
 const UNANSWERED_CLASS =
   'border-[var(--survey-border)] bg-[var(--el-fill-color-light)] text-[var(--survey-text)]'
 const CURRENT_CLASS = 'shadow-[0_0_0_2px_var(--survey-surface),0_0_0_4px_var(--survey-primary)]' // 外框与填充之间留空隙，已作答时也能分辨
-const LEGENDS = [
-  { label: '已作答', class: ANSWERED_CLASS },
-  { label: '当前位置', class: `${UNANSWERED_CLASS} ${CURRENT_CLASS}` },
-  { label: '必答未填', class: UNANSWERED_CLASS, missing: true },
-  { label: '未作答', class: UNANSWERED_CLASS }
-]
+
+const t = useSurveyText()
 
 const expanded = ref(false)
+const legends = computed(() => [
+  { label: t('answered'), class: ANSWERED_CLASS },
+  { label: t('currentQuestion'), class: `${UNANSWERED_CLASS} ${CURRENT_CLASS}` },
+  { label: t('requiredUnanswered'), class: UNANSWERED_CLASS, missing: true },
+  { label: t('unanswered'), class: UNANSWERED_CLASS }
+]) // 图例
 const answeredCount = computed(() => props.items.filter((item) => item.answered).length)
 
 /** 获取题号按钮的朗读文案 */
 function getItemLabel({ answered, missing, number, title }: SurveyAnswerSheetItem): string {
-  const states = [answered ? '已作答' : '未作答', missing ? '必答未填' : ''].filter(Boolean)
-  return `第 ${number} 题 ${title}，${states.join('，')}`
+  const states = [
+    answered ? t('answered') : t('unanswered'),
+    missing ? t('requiredUnanswered') : ''
+  ].filter(Boolean)
+  return t('sheetItem', { number, title, states: states.join(t('comma')) })
 }
 
 /** 选择题目；吸附在顶部时收起，避免遮挡题目 */
@@ -44,7 +50,7 @@ function handleSelect(questionKey: string) {
 
 <template>
   <nav
-    aria-label="答题卡"
+    :aria-label="t('answerSheet')"
     class="sticky box-border bg-[var(--survey-surface)] text-13px text-[var(--survey-text)] leading-20px print:hidden"
     :class="
       side
@@ -56,7 +62,7 @@ function handleSelect(questionKey: string) {
     "
   >
     <div v-if="side" class="mb-12px flex items-center justify-between">
-      <span class="text-14px font-600">答题卡</span>
+      <span class="text-14px font-600">{{ t('answerSheet') }}</span>
       <span class="text-[var(--survey-text-secondary)]">
         {{ answeredCount }} / {{ items.length }}
       </span>
@@ -69,12 +75,12 @@ function handleSelect(questionKey: string) {
       @click="expanded = !expanded"
     >
       <Icon icon="ep:grid" :size="14" />
-      <span class="text-14px font-600">答题卡</span>
+      <span class="text-14px font-600">{{ t('answerSheet') }}</span>
       <span class="text-[var(--survey-text-secondary)]">
-        已答 {{ answeredCount }} / {{ items.length }}
+        {{ t('answeredCount', { count: answeredCount, total: items.length }) }}
       </span>
       <span class="ml-auto text-[var(--survey-text-secondary)]">
-        {{ expanded ? '收起' : '展开' }}
+        {{ expanded ? t('collapse') : t('expand') }}
       </span>
       <Icon :icon="expanded ? 'ep:arrow-up' : 'ep:arrow-down'" :size="12" />
     </button>
@@ -109,7 +115,7 @@ function handleSelect(questionKey: string) {
         class="mt-8px flex flex-wrap gap-x-16px gap-y-6px px-5px pb-4px text-12px text-[var(--survey-text-secondary)]"
         aria-hidden="true"
       >
-        <span v-for="item in LEGENDS" :key="item.label" class="flex items-center gap-8px">
+        <span v-for="item in legends" :key="item.label" class="flex items-center gap-8px">
           <span
             class="relative box-border h-12px w-12px border rounded-3px border-solid"
             :class="item.class"

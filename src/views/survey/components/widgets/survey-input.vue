@@ -1,9 +1,12 @@
 <!-- 文本输入：单行、多行、数字、手机号、邮箱、身份证 -->
 <script lang="ts" setup>
+import type { SurveyTextKey } from '@/views/survey/utils/fill-i18n'
+
 import type { SurveyWidgetProps } from './types'
 
 import { getCodePointLength } from '@/utils'
 import { SurveyQuestionTypeEnum } from '@/utils/constants'
+import { useSurveyText } from '@/views/survey/utils/fill-i18n'
 
 import { getIntProp, getNumberProp, getProp, isSmsVerified, toText } from '../schema'
 import { useRenderContext } from './context'
@@ -19,29 +22,34 @@ const modelValue = defineModel<any>()
 
 const INPUT_ATTRS: Record<
   string,
-  { autocomplete?: string; inputmode?: 'email' | 'numeric' | 'tel' | 'text'; placeholder: string }
+  {
+    autocomplete?: string
+    inputmode?: 'email' | 'numeric' | 'tel' | 'text'
+    placeholder: SurveyTextKey
+  }
 > = {
-  [SurveyQuestionTypeEnum.INPUT_TEXT]: { placeholder: '请输入' },
-  [SurveyQuestionTypeEnum.INPUT_TEXTAREA]: { placeholder: '请输入' },
+  [SurveyQuestionTypeEnum.INPUT_TEXT]: { placeholder: 'inputPlaceholder' },
+  [SurveyQuestionTypeEnum.INPUT_TEXTAREA]: { placeholder: 'inputPlaceholder' },
   [SurveyQuestionTypeEnum.INPUT_MOBILE]: {
     autocomplete: 'tel',
     inputmode: 'tel',
-    placeholder: '请输入手机号'
+    placeholder: 'mobilePlaceholder'
   },
   [SurveyQuestionTypeEnum.INPUT_EMAIL]: {
     autocomplete: 'email',
     inputmode: 'email',
-    placeholder: '请输入邮箱'
+    placeholder: 'emailPlaceholder'
   },
   [SurveyQuestionTypeEnum.INPUT_ID_CARD]: {
     autocomplete: 'off',
     inputmode: 'text',
-    placeholder: '请输入身份证号'
+    placeholder: 'idCardPlaceholder'
   }
 } // 输入框属性：手机键盘类型、自动填充与默认提示
 
 const ScanCodeDialog = defineAsyncComponent(() => import('./controls/scan-code-dialog.vue')) // 点击扫码后才加载
 
+const t = useSurveyText()
 const { checkQuestion, mode } = useRenderContext()
 
 const scanLoaded = ref(false) // 是否已打开过扫码弹窗，打开前不渲染
@@ -54,7 +62,7 @@ const inputAttrs = computed(() => INPUT_ATTRS[type.value] ?? INPUT_ATTRS.input_t
 const placeholder = computed(
   () =>
     toText(getProp(props.question, 'placeholder')) ||
-    (isNumber.value ? '请输入数字' : inputAttrs.value.placeholder)
+    t(isNumber.value ? 'numberPlaceholder' : inputAttrs.value.placeholder)
 )
 const unit = computed(() => toText(getProp(props.question, 'unit')))
 const min = computed(() => getNumberProp(props.question, 'min') ?? undefined)
@@ -121,7 +129,7 @@ function handleScanSuccess(value: string) {
       @update:model-value="modelValue = $event === '' ? undefined : $event"
     >
       <template v-if="scannable" #suffix>
-        <ElButton link title="扫码填写" aria-label="扫码填写" @click="handleScan">
+        <ElButton link :title="t('scanTitle')" :aria-label="t('scanTitle')" @click="handleScan">
           <Icon icon="ant-design:scan-outlined" :size="18" />
         </ElButton>
       </template>

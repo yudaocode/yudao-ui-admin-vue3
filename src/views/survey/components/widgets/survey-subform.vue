@@ -6,6 +6,7 @@ import type { SurveyAnswerError } from '../schema'
 import type { SurveyWidgetProps } from './types'
 
 import { SurveyQuestionTypeEnum } from '@/utils/constants'
+import { useSurveyText } from '@/views/survey/utils/fill-i18n'
 
 import { readKey } from '../schema'
 import { useRenderContext } from './context'
@@ -16,6 +17,7 @@ defineOptions({ name: 'SurveySubform' })
 const props = defineProps<SurveyWidgetProps>()
 const modelValue = defineModel<any>()
 
+const t = useSurveyText()
 const { compact, getWidget, renderLabel } = useRenderContext()
 const { rows, canAdd, canRemove, addRow, removeRow, updateRow } = useDynamicRows(
   () => props.question,
@@ -45,20 +47,20 @@ function handleChange(index: number, child: SurveyQuestion, value: unknown) {
 </script>
 
 <template>
-  <div v-if="readonly && !modelValue" class="survey-subform__empty">未作答</div>
+  <div v-if="readonly && !modelValue" class="survey-subform__empty">{{ t('unanswered') }}</div>
   <div v-else class="survey-subform" :class="{ 'is-compact': compact }">
     <div v-for="(row, index) in rows" :key="index" class="survey-subform__card">
       <div class="survey-subform__title">
-        <span>第 {{ index + 1 }} 行</span>
+        <span>{{ t('rowNumber', { index: index + 1 }) }}</span>
         <button
           v-if="!readonly"
           type="button"
           class="survey-subform__remove"
           :disabled="disabled || !canRemove"
-          :aria-label="`删除第 ${index + 1} 行`"
+          :aria-label="t('removeItem', { name: t('rowNumber', { index: index + 1 }) })"
           @click="removeRow(index)"
         >
-          删除
+          {{ t('remove') }}
         </button>
       </div>
       <div class="survey-subform__fields">
@@ -94,7 +96,7 @@ function handleChange(index: number, child: SurveyQuestion, value: unknown) {
       :disabled="disabled || !canAdd"
       @click="addRow"
     >
-      {{ canAdd ? '添加一行' : '已达到最大行数' }}
+      {{ canAdd ? t('addRow') : t('maxRowsReached') }}
     </button>
   </div>
 </template>

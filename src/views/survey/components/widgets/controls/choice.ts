@@ -1,4 +1,5 @@
 import type { SurveyChoiceAnswer, SurveyOption, SurveyQuestion } from '@/api/survey/types'
+import type { SurveyTranslator } from '@/views/survey/utils/fill-i18n'
 
 import { asKeys, asMap, findByKey, getIntProp, isMultiChoice, readKey, toText } from '../../schema'
 
@@ -8,15 +9,22 @@ export function getMaxSelect(question: SurveyQuestion): number {
 }
 
 /** 获取多选的选择数提示，不限时为空；选项被联动隐藏后，最少选择数不超过剩余的选项数 */
-export function getSelectLimitTip(question: SurveyQuestion, optionCount: number): string {
+export function getSelectLimitTip(
+  question: SurveyQuestion,
+  optionCount: number,
+  t: SurveyTranslator
+): string {
   if (!isMultiChoice(question)) {
     return ''
   }
   const min = Math.min(getIntProp(question, 'minSelect', 0), optionCount)
   const max = getMaxSelect(question)
-  return [min > 0 ? `至少选 ${min} 项` : '', max > 0 ? `最多选 ${max} 项` : '']
+  return [
+    min > 0 ? t('selectAtLeast', { count: min }) : '',
+    max > 0 ? t('selectAtMost', { count: max }) : ''
+  ]
     .filter(Boolean)
-    .join('，')
+    .join(t('comma'))
 }
 
 /** 读取选中的选项 Key */

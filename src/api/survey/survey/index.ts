@@ -247,6 +247,14 @@ export interface SurveySettingCollectVO {
   wechatShareTitle?: string | null // 微信分享标题，空表示使用问卷标题
   wechatShareDesc?: string | null // 微信分享描述，空表示使用问卷说明
   wechatShareImage?: string | null // 微信分享图标地址，空表示使用默认图标
+  wordPrintTemplateUrl?: string | null // Word 套打模板地址，空表示没有模板；保存时缺省表示不修改，空串表示移除
+  wordPrintTemplateName?: string | null // Word 套打模板的文件名
+}
+
+/** Word 套打模板 Response VO */
+export interface SurveyWordTemplateRespVO {
+  url: string // 文件地址
+  name: string // 文件名
 }
 
 /** 投放渠道 */
@@ -685,6 +693,27 @@ export const getSurveySetting = async (id: number) => {
 /** 更新收集设置 */
 export const updateSurveyCollectSetting = async (data: SurveySettingUpdateCollectReqVO) => {
   return await request.put<boolean>({ url: '/survey/survey/update-collect', data })
+}
+
+/** 上传 Word 套打模板，上传后立即生效 */
+export const uploadSurveyWordTemplate = async (surveyId: number, file: File) => {
+  const data = new FormData()
+  data.append('surveyId', String(surveyId))
+  data.append('file', file)
+  return await request.post<SurveyWordTemplateRespVO>({
+    url: '/survey/survey/upload-word-template',
+    data,
+    headersType: 'multipart/form-data',
+    timeout: 120000
+  })
+}
+
+/** 下载 Word 套打示例模板 */
+export const getSurveyWordPrintSample = async (surveyId: number) => {
+  return await request.download<Blob>({
+    url: '/survey/survey/word-print-sample',
+    params: { surveyId }
+  })
 }
 
 /** 更新测评设置 */

@@ -5,6 +5,7 @@ import type { SurveyAxis } from '@/api/survey/types'
 import type { SurveyWidgetProps } from './types'
 
 import { SurveyCellTypeEnum, SurveyQuestionTypeEnum } from '@/utils/constants'
+import { useSurveyText } from '@/views/survey/utils/fill-i18n'
 
 import { asMap, getBlankLabel, getProp, isEmptyValue, readKey, toText } from '../schema'
 import NumberField from './controls/number-field.vue'
@@ -15,6 +16,7 @@ defineOptions({ name: 'SurveyMultiBlank' })
 const props = defineProps<SurveyWidgetProps>()
 const modelValue = defineModel<any>()
 
+const t = useSurveyText()
 const { compact, renderLabel } = useRenderContext()
 const blanks = computed(() => props.question.blanks ?? [])
 const isHorizontal = computed(() => props.question.type === SurveyQuestionTypeEnum.HORZ_BLANK)
@@ -105,7 +107,7 @@ function handleChange(blank: SurveyAxis, value: unknown) {
         <span v-if="isRequired(blank)" class="text-[var(--el-color-danger)]">*</span>
       </div>
       <div v-if="readonly" class="multi-blank__input">
-        {{ toText(getValue(blank)) || '未作答' }}
+        {{ toText(getValue(blank)) || t('unanswered') }}
       </div>
       <NumberField
         v-else-if="blank.type === SurveyCellTypeEnum.NUMBER"
@@ -113,7 +115,7 @@ function handleChange(blank: SurveyAxis, value: unknown) {
         :model-value="getValue(blank)"
         :disabled="disabled"
         :invalid="isInvalid(blank)"
-        :placeholder="blank.placeholder || '请输入数字'"
+        :placeholder="blank.placeholder || t('numberPlaceholder')"
         :aria-label="renderLabel(blank.label)"
         @update:model-value="handleChange(blank, $event)"
       />
@@ -122,7 +124,7 @@ function handleChange(blank: SurveyAxis, value: unknown) {
         class="multi-blank__input"
         :model-value="toText(getValue(blank))"
         :disabled="disabled"
-        :placeholder="blank.placeholder || '请输入'"
+        :placeholder="blank.placeholder || t('inputPlaceholder')"
         :aria-label="renderLabel(blank.label)"
         :aria-invalid="isInvalid(blank) || undefined"
         autocomplete="off"

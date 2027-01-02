@@ -8,6 +8,7 @@ import { toPlainText } from '@/utils'
 import { SurveyResultTypeEnum, SurveySubmitOutcomeEnum } from '@/utils/constants'
 import { isUrl } from '@/utils/validator'
 import { vSurveyHtml } from '@/views/survey/components/widgets'
+import { useSurveyText } from '@/views/survey/utils/fill-i18n'
 
 import CheckInVoucher from './check-in-voucher.vue'
 import EvaluationResult from './evaluation-result.vue'
@@ -23,7 +24,8 @@ const props = defineProps<{
 }>()
 
 const REDIRECT_SECONDS = 3 // 自动跳转前的等待秒数
-const DUPLICATED_MESSAGE = '答卷已提交，无需重复提交'
+
+const t = useSurveyText()
 
 const countdown = ref(REDIRECT_SECONDS)
 const isDuplicated = computed(() => props.result.outcome === SurveySubmitOutcomeEnum.DUPLICATED)
@@ -31,17 +33,17 @@ const header = computed(() => {
   switch (props.result.outcome) {
     case SurveySubmitOutcomeEnum.SCREENED_OUT:
       return {
-        title: '感谢你的参与',
+        title: t('thanksTitle'),
         icon: 'ep:info-filled'
       }
     case SurveySubmitOutcomeEnum.DUPLICATED:
       return {
-        title: '感谢你的参与',
+        title: t('thanksTitle'),
         icon: 'ep:circle-check-filled'
       }
     default:
       return {
-        title: '提交成功',
+        title: t('submitSuccess'),
         icon: 'ep:circle-check-filled'
       }
   }
@@ -52,7 +54,7 @@ const richMessage = computed(() => {
 }) // 富文本提示；纯文本由 description 展示，以保留换行
 const description = computed(() => {
   if (isDuplicated.value) {
-    return DUPLICATED_MESSAGE
+    return t('submitDuplicated')
   }
   return richMessage.value ? '' : toPlainText(props.result.message)
 })
@@ -110,10 +112,10 @@ onMounted(() => {
     </template>
     <div v-if="redirectUrl" class="submit-result__redirect">
       <div v-if="isActive" class="submit-result__tip">
-        {{ Math.max(0, countdown) }} 秒后自动跳转
+        {{ t('redirectCountdown', { seconds: Math.max(0, countdown) }) }}
       </div>
-      <ElButton type="primary" @click="redirect">继续前往</ElButton>
-      <ElButton v-if="isActive" @click="pause()">取消自动跳转</ElButton>
+      <ElButton type="primary" @click="redirect">{{ t('redirectNow') }}</ElButton>
+      <ElButton v-if="isActive" @click="pause()">{{ t('redirectCancel') }}</ElButton>
     </div>
     <slot></slot>
   </Panel>

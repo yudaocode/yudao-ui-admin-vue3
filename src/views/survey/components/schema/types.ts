@@ -1,5 +1,11 @@
 import type { SurveyPublishCheckRespVO } from '@/api/survey/survey'
 
+export type {
+  SurveyI18nConfig,
+  SurveyLocaleTranslation,
+  SurveyQuestionTranslation
+} from '@/api/survey/types'
+
 /** 逻辑求值结果 */
 export interface SurveyEvaluateResult {
   visibleKeys: string[] // 可见题目 Key，按题序，含版式节点

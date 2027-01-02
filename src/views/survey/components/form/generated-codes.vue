@@ -4,6 +4,7 @@ import type { SurveySubmitRespVO } from '@/api/survey/types'
 
 import { useClipboard } from '@/hooks/web/useClipboard'
 import { toPlainText } from '@/utils'
+import { useSurveyText } from '@/views/survey/utils/fill-i18n'
 
 defineOptions({ name: 'SurveyGeneratedCodes' })
 
@@ -11,15 +12,16 @@ defineProps<{
   codes: NonNullable<SurveySubmitRespVO['generatedCodes']> // 各随机编号题生成的编号
 }>()
 
+const t = useSurveyText()
 const message = useMessage()
 const { copy } = useClipboard()
 
 /** 复制编号 */
 async function handleCopy(code: string) {
   if (await copy(code)) {
-    message.success('复制成功')
+    message.success(t('copySuccess'))
   } else {
-    message.error('复制失败，请手动复制')
+    message.error(t('copyFailed'))
   }
 }
 </script>
@@ -27,14 +29,14 @@ async function handleCopy(code: string) {
 <template>
   <div class="generated-codes">
     <div v-for="item in codes" :key="item.questionKey" class="generated-codes__item">
-      <div class="generated-codes__title">{{ toPlainText(item.title) || '编号' }}</div>
+      <div class="generated-codes__title">{{ toPlainText(item.title) || t('generatedCode') }}</div>
       <div class="generated-codes__code">{{ item.code }}</div>
       <ElButton type="primary" plain @click="handleCopy(item.code)">
         <Icon icon="ep:copy-document" class="mr-5px" />
-        复制编号
+        {{ t('copyGeneratedCode') }}
       </ElButton>
     </div>
-    <div class="generated-codes__tip">请妥善保存编号，便于后续查询或核对</div>
+    <div class="generated-codes__tip">{{ t('generatedCodeTip') }}</div>
   </div>
 </template>
 

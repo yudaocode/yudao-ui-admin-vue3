@@ -2,6 +2,8 @@
 <script lang="ts" setup>
 import type { SurveyWidgetProps } from './types'
 
+import { useSurveyText } from '@/views/survey/utils/fill-i18n'
+
 import { asMap, isEmptyValue, toText } from '../schema'
 import AnswerText from './controls/answer-text.vue'
 import NumberField from './controls/number-field.vue'
@@ -13,6 +15,8 @@ const modelValue = defineModel<any>()
 
 const TIMEOUT = 15000 // 定位超时，毫秒
 
+const t = useSurveyText()
+
 const locating = ref(false)
 const failure = ref('') // 定位失败的原因
 const manual = ref(false) // 是否手动填写经纬度
@@ -20,7 +24,9 @@ const manual = ref(false) // 是否手动填写经纬度
 const data = computed(() => asMap(modelValue.value))
 const hasPoint = computed(() => toText(data.value.lng) !== '' && toText(data.value.lat) !== '')
 const pointText = computed(() =>
-  hasPoint.value ? `经度 ${toText(data.value.lng)}，纬度 ${toText(data.value.lat)}` : ''
+  hasPoint.value
+    ? t('locatePoint', { lng: toText(data.value.lng), lat: toText(data.value.lat) })
+    : ''
 )
 const answerText = computed(() =>
   [toText(data.value.addr), pointText.value].filter(Boolean).join('\n')
@@ -49,7 +55,7 @@ function handleFailure(message: string) {
 function handleLocate() {
   failure.value = ''
   if (!window.isSecureContext || !navigator.geolocation) {
-    handleFailure('当前浏览器或访问方式不支持定位，请手动填写')
+    handleFailure(t('locateUnsupported'))
     return
   }
   locating.value = true
@@ -60,7 +66,7 @@ function handleLocate() {
     },
     (error) => {
       const denied = error.code === error.PERMISSION_DENIED
-      handleFailure(denied ? '未获得定位权限，请手动填写' : '暂时无法定位，请重试或手动填写')
+      handleFailure(denied ? t('locateDenied') : t('locateFailed'))
     },
     { enableHighAccuracy: true, timeout: TIMEOUT }
   )
@@ -84,7 +90,7 @@ function handleClear() {
         @click="handleLocate"
       >
         <Icon icon="ep:location" />
-        {{ locating ? '正在定位' : hasPoint ? '重新定位' : '获取当前位置' }}
+        {{ locating ? t('locating') : hasPoint ? t('relocate') : t('locate') }}
       </button>
       <button
         type="button"
@@ -93,7 +99,7 @@ function handleClear() {
         :aria-expanded="manual"
         @click="manual = !manual"
       >
-        手动填写经纬度
+        {{ t('locateManual') }}
       </button>
       <button
         v-if="modelValue"
@@ -102,7 +108,7 @@ function handleClear() {
         :disabled="disabled"
         @click="handleClear"
       >
-        清除
+        {{ t('clear') }}
       </button>
     </div>
     <div v-if="failure" class="survey-location__error" role="alert">{{ failure }}</div>
@@ -113,8 +119,8 @@ function handleClear() {
         :min="-180"
         :disabled="disabled"
         :invalid="invalid"
-        placeholder="经度，如 120.123456"
-        aria-label="经度"
+        :placeholder="t('longitudePlaceholder')"
+        :aria-label="t('longitude')"
         @update:model-value="updateData({ lng: $event })"
       />
       <NumberField
@@ -122,8 +128,8 @@ function handleClear() {
         :min="-90"
         :disabled="disabled"
         :invalid="invalid"
-        placeholder="纬度，如 30.123456"
-        aria-label="纬度"
+        :placeholder="t('latitudePlaceholder')"
+        :aria-label="t('latitude')"
         @update:model-value="updateData({ lat: $event })"
       />
     </div>
@@ -132,8 +138,8 @@ function handleClear() {
       class="mt-8px"
       :model-value="toText(data.addr)"
       :disabled="disabled"
-      placeholder="请补充地址或地点名称"
-      aria-label="地址"
+      :placeholder="t('locationAddressPlaceholder')"
+      :aria-label="t('locationAddress')"
       maxlength="200"
       @update:model-value="updateData({ addr: $event })"
     />

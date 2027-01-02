@@ -3,6 +3,7 @@
 import { useIntervalFn } from '@vueuse/core'
 
 import { formatCountdown } from '@/views/survey/utils'
+import { useSurveyText } from '@/views/survey/utils/fill-i18n'
 
 defineOptions({ name: 'SurveyCountdownBar' })
 
@@ -15,6 +16,8 @@ const props = defineProps<{
 const emit = defineEmits<{ timeout: [] }>()
 
 const WARNING_SECONDS = 60 // 剩余时间不超过该秒数时醒目提示
+
+const t = useSurveyText()
 
 const remaining = ref(getRemaining()) // 剩余秒数
 const warning = computed(() => remaining.value <= WARNING_SECONDS)
@@ -58,12 +61,14 @@ onMounted(refresh)
   >
     <Icon icon="ep:timer" :size="16" />
     <template v-if="remaining > 0">
-      <span>剩余时间</span>
+      <span>{{ t('remainingTime') }}</span>
       <span class="text-16px font-600 tabular-nums">{{ formatCountdown(remaining) }}</span>
     </template>
     <template v-else>
-      <span>答题时间已到</span>
-      <ElButton link type="danger" :loading="busy" @click="emit('timeout')">立即提交</ElButton>
+      <span>{{ t('timeUp') }}</span>
+      <ElButton link type="danger" :loading="busy" @click="emit('timeout')">{{
+        t('submitNow')
+      }}</ElButton>
     </template>
   </div>
 </template>

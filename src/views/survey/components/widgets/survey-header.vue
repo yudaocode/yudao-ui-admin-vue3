@@ -3,6 +3,7 @@
 import type { SurveySchema } from '@/api/survey/types'
 
 import { SurveyLogoPositionEnum } from '@/utils/constants'
+import { useSurveyText } from '@/views/survey/utils/fill-i18n'
 
 import { isSafeSurveyUrl } from '../schema'
 import { vSurveyHtml } from './survey-html'
@@ -15,6 +16,8 @@ const props = defineProps<{
   description?: string // 问卷说明
   showIntro?: boolean // 是否展示说明，翻页后只保留标题
 }>()
+
+const t = useSurveyText()
 
 const style = computed(() => props.schema.style)
 const position = computed(() => style.value.logoPosition ?? SurveyLogoPositionEnum.HEADER_LEFT)
@@ -43,7 +46,7 @@ function getSafeUrl(url?: string): string | undefined {
         controls
         playsinline
         preload="metadata"
-        aria-label="页眉视频"
+        :aria-label="t('headerVideo')"
       ></video>
       <div v-else-if="style.headerImage" class="survey-header__image"></div>
       <img v-if="inHeader" class="survey-header__logo" :src="style.logoUrl" alt="LOGO" />
@@ -95,9 +98,9 @@ function getSafeUrl(url?: string): string | undefined {
     position: absolute;
     top: 16px;
     left: 24px;
-    pointer-events: none; // 不遮挡视频的播放控件
     max-width: 200px;
     max-height: 48px;
+    pointer-events: none; // 不遮挡视频的播放控件
   }
 
   &.is-header-center &__logo {

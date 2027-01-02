@@ -31,6 +31,7 @@ defineOptions({ name: 'SurveyDataAnswerDetail' })
 const props = defineProps<{
   auditVisible: boolean // 是否展示审核操作
   canDelete: boolean
+  canExport: boolean
   canUpdate: boolean
   checkInVisible: boolean // 是否展示核销信息与操作
   printing: boolean // 是否正在准备打印
@@ -42,6 +43,7 @@ const emit = defineEmits<{
   delete: [row: SurveyAnswerRespVO]
   edit: [id: number]
   print: [template: AnswerPrintTemplate, ids: number[]]
+  printWord: [ids: number[]]
   status: [status: number, rows: SurveyAnswerRespVO[]]
 }>()
 
@@ -131,6 +133,19 @@ function open(id: number) {
   answerId.value = id
   drawerVisible.value = true
   return getDetail()
+}
+
+/** 打印当前答卷 */
+function handlePrint(command: 'word' | AnswerPrintTemplate) {
+  if (!detail.value) {
+    return
+  }
+  const ids = [detail.value.id]
+  if (command === 'word') {
+    emit('printWord', ids)
+  } else {
+    emit('print', command, ids)
+  }
 }
 
 /** 切换到相邻的答卷 */
@@ -287,16 +302,15 @@ defineExpose({ close, open, refresh })
       </template>
     </div>
     <template v-if="detail" #footer>
-      <ElDropdown
-        class="mr-12px"
-        :disabled="printing"
-        @command="(command) => detail && emit('print', command, [detail.id])"
-      >
+      <ElDropdown class="mr-12px" :disabled="printing" @command="handlePrint">
         <ElButton :loading="printing">打印</ElButton>
         <template #dropdown>
           <ElDropdownMenu>
             <ElDropdownItem command="registration">报名表</ElDropdownItem>
             <ElDropdownItem command="evaluation" :disabled="!evaluation">测评报告</ElDropdownItem>
+            <ElDropdownItem v-if="canExport" command="word">
+              Word 模板套打（.docx）
+            </ElDropdownItem>
           </ElDropdownMenu>
         </template>
       </ElDropdown>

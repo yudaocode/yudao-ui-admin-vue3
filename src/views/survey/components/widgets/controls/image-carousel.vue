@@ -3,6 +3,7 @@
 import type { SurveyQuestion } from '@/api/survey/types'
 
 import { toPlainText } from '@/utils'
+import { useSurveyText } from '@/views/survey/utils/fill-i18n'
 
 import {
   getCarouselImages,
@@ -21,6 +22,7 @@ const props = defineProps<{
   readonly?: boolean // 是否只读回看，此时不自动切换
 }>()
 
+const t = useSurveyText()
 const { mode } = useRenderContext()
 
 const images = computed(() =>
@@ -69,7 +71,7 @@ const height = computed(() => {
         <img
           class="survey-carousel__image"
           :src="image.url"
-          :alt="image.caption || `图片 ${index + 1}`"
+          :alt="image.caption || t('imageNumber', { index: index + 1 })"
           draggable="false"
         />
         <span v-if="image.caption" class="survey-carousel__caption">{{ image.caption }}</span>

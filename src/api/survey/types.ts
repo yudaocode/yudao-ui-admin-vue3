@@ -158,6 +158,36 @@ export interface SurveyEvaluationConfig {
   levels: SurveyEvaluationLevel[] // 总分等级
 }
 
+/** 题目译文，各字段为空时展示原文 */
+export interface SurveyQuestionTranslation {
+  title?: string // 标题，支持富文本与 Piping
+  description?: string // 说明，支持富文本与 Piping
+  content?: string // 正文：文字说明的内容，或横向填空的句子
+  placeholder?: string // 占位提示
+  options?: Record<string, string> // 选项 Key → 文案，含级联的下级选项与矩阵列、填空项内的选项
+  rows?: Record<string, string> // 矩阵行 Key → 文案
+  columns?: Record<string, string> // 矩阵列或填空项 Key → 文案
+  minLabel?: string // 量表最低分一端的文案
+  maxLabel?: string // 量表最高分一端的文案
+  otherPlaceholder?: string // 选项补充内容的占位提示
+}
+
+/** 单个语言的译文，各字段为空时展示原文 */
+export interface SurveyLocaleTranslation {
+  title?: string // 问卷标题，纯文本
+  description?: string // 问卷说明，支持富文本
+  welcome?: string // 欢迎语，支持富文本
+  submitButtonText?: string // 提交按钮文案，纯文本
+  questions?: Record<string, SurveyQuestionTranslation> // 题目 Key → 译文，含子表单的子题
+}
+
+/** 多语言配置，只影响展示文案，不改变题目、选项的 Key 与答案 */
+export interface SurveyI18nConfig {
+  defaultLocale: string // 默认语言，即问卷原文的语言
+  locales: string[] // 启用的语言，默认语言排在首位
+  translations?: Record<string, SurveyLocaleTranslation> | null // 语言代码 → 译文，不含默认语言
+}
+
 /** 问卷内容 */
 export interface SurveySchema {
   welcome?: string // 欢迎语
@@ -165,6 +195,7 @@ export interface SurveySchema {
   logicRules: SurveyLogicRule[] // 逻辑规则
   style: SurveyStyleConfig // 外观
   evaluation?: SurveyEvaluationConfig // 轻测评
+  i18n?: SurveyI18nConfig | null // 多语言，空表示只有原文
 }
 
 /** 选择类答案 */

@@ -4,6 +4,7 @@ import type { SurveyWidgetProps } from './types'
 
 import { isBlankText, toPlainText } from '@/utils'
 import { SurveyQuestionTypeEnum } from '@/utils/constants'
+import { useSurveyText } from '@/views/survey/utils/fill-i18n'
 
 import {
   asMap,
@@ -12,7 +13,6 @@ import {
   getScoreAnswerReason,
   getScoreAnswerValue,
   getScoreConfig,
-  SURVEY_DEFAULT_REASON_PLACEHOLDER,
   SURVEY_MAX_SCORE_REASON_LENGTH,
   SURVEY_SCORE_CONFIG_TYPES,
   toText
@@ -30,6 +30,7 @@ const modelValue = defineModel<any>()
 
 const HEART_ICONS = [HeartIcon, HeartIcon, HeartIcon] // 低、中、高分使用同一图标
 
+const t = useSurveyText()
 const { renderLabel } = useRenderContext()
 
 const range = computed(() => {
@@ -70,13 +71,14 @@ const scoreConfig = computed(() =>
 const explain = computed(() => toPlainText(scoreConfig.value.explain))
 const inputShown = computed(() => scoreConfig.value.showInput === true)
 const placeholder = computed(
-  () => toPlainText(scoreConfig.value.placeholder) || SURVEY_DEFAULT_REASON_PLACEHOLDER
+  () => toPlainText(scoreConfig.value.placeholder) || t('reasonPlaceholder')
 )
 const scoreText = computed(() => {
   if (score.value === undefined) {
     return ''
   }
-  return explain.value ? `${score.value} 分 · ${explain.value}` : `${score.value} 分`
+  const text = t('scoreText', { score: score.value })
+  return explain.value ? `${text} · ${explain.value}` : text
 })
 const reason = computed({
   get: () => toText(asMap(modelValue.value).reason),
@@ -113,7 +115,7 @@ const answerReason = computed(() => getScoreAnswerReason(modelValue.value))
   <div v-if="readonly">
     <AnswerText :text="answerText" />
     <div v-if="answerReason" class="mt-4px flex text-14px">
-      <span class="shrink-0 text-[var(--survey-text-secondary)]">补充说明：</span>
+      <span class="shrink-0 text-[var(--survey-text-secondary)]">{{ t('reasonLabel') }}</span>
       <AnswerText class="min-w-0" :text="answerReason" />
     </div>
   </div>
@@ -172,7 +174,7 @@ const answerReason = computed(() => getScoreAnswerReason(modelValue.value))
     <ElCollapseTransition>
       <div v-if="inputShown">
         <div class="pb-4px pt-10px text-14px">
-          补充说明
+          {{ t('reason') }}
           <span v-if="scoreConfig.required" class="text-[var(--el-color-danger)]">*</span>
         </div>
         <ElInput
@@ -183,7 +185,7 @@ const answerReason = computed(() => getScoreAnswerReason(modelValue.value))
           show-word-limit
           :placeholder="placeholder"
           :disabled="disabled"
-          aria-label="补充说明"
+          :aria-label="t('reason')"
           :aria-required="scoreConfig.required || undefined"
           :aria-invalid="reasonInvalid || undefined"
         />

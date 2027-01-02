@@ -123,9 +123,13 @@ provide(SURVEY_RENDER_CONTEXT, {
       <div class="survey-question__heading">
         <div :id="`${id}-title`" class="survey-question__title">
           <span v-survey-html="render(question.title)" class="survey-question__text"></span>
-          <span v-if="question.required" class="survey-question__required" title="必答">
+          <span
+            v-if="question.required"
+            class="survey-question__required"
+            :title="baseContext.t('required')"
+          >
             <span aria-hidden="true">*</span>
-            <span class="survey-question__sr">（必答）</span>
+            <span class="survey-question__sr">{{ baseContext.t('requiredSuffix') }}</span>
           </span>
           <span v-if="schema.style.showTypeLabel" class="survey-question__type">
             {{ typeName }}
@@ -158,7 +162,7 @@ provide(SURVEY_RENDER_CONTEXT, {
     <div v-if="messages.length > 0" :id="`${id}-error`" class="survey-question__error" role="alert">
       <div v-for="message in messages.slice(0, MAX_ERRORS)" :key="message">{{ message }}</div>
       <div v-if="messages.length > MAX_ERRORS">
-        另有 {{ messages.length - MAX_ERRORS }} 处需要修改
+        {{ baseContext.t('moreErrors', { count: messages.length - MAX_ERRORS }) }}
       </div>
     </div>
   </div>

@@ -194,6 +194,12 @@ export interface SurveyAnswerBatchRespVO {
   }[] // 失败明细
 }
 
+/** Word 套打 Request VO */
+export interface SurveyAnswerWordExportReqVO {
+  surveyId: number // 问卷编号
+  ids: number[] // 答卷编号，最多 100 份
+}
+
 /** 查询答卷分页 */
 export const getSurveyAnswerPage = async (params: SurveyAnswerPageReqVO) => {
   return await request.get<PageResult<SurveyAnswerRespVO>>({
@@ -349,6 +355,16 @@ export const purgeSurveyAnswerList = async (ids: number[]) => {
 export const exportSurveyAnswerData = async (data: SurveyAnswerExportReqVO) => {
   return await request.download<Blob>({
     url: '/survey/answer/export',
+    method: 'POST',
+    data,
+    timeout: 600000
+  })
+}
+
+/** 按 Word 模板套打答卷；一份返回 .docx 文件，多份返回 .zip 压缩包 */
+export const exportSurveyAnswerWord = async (data: SurveyAnswerWordExportReqVO) => {
+  return await request.download<Blob>({
+    url: '/survey/answer/export-word',
     method: 'POST',
     data,
     timeout: 600000

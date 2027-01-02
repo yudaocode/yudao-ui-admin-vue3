@@ -5,6 +5,7 @@ import type { SurveyRenderContext } from './context'
 
 import { isInexactNumber, isPlainObject } from '@/utils'
 import { SurveyQuestionTypeEnum } from '@/utils/constants'
+import { translateSurveyError } from '@/views/survey/utils/fill-i18n'
 
 import {
   asList,
@@ -134,8 +135,8 @@ function isMemberUnavailable(question: SurveyQuestion, context: SurveyRenderCont
   )
 }
 
-/** 校验单题，提示不含题号，供题目下方直接展示 */
-export function getQuestionErrors(
+/** 收集单题的错误，提示为简体中文 */
+function collectErrors(
   question: SurveyQuestion,
   result: SurveyEvaluateResult,
   answers: SurveyAnswers,
@@ -205,4 +206,17 @@ export function getQuestionErrors(
     message = '所选项与其它题目的组合名额已满，请重新选择'
   }
   return [{ questionKey: question.key, rowKey: '', columnKey: '', code: 'OPTION', message }]
+}
+
+/** 校验单题，提示不含题号，按当前语言翻译，供题目下方直接展示 */
+export function getQuestionErrors(
+  question: SurveyQuestion,
+  result: SurveyEvaluateResult,
+  answers: SurveyAnswers,
+  context: SurveyRenderContext
+): SurveyAnswerError[] {
+  return collectErrors(question, result, answers, context).map((error) => ({
+    ...error,
+    message: translateSurveyError(error.message, context.t)
+  }))
 }

@@ -5,6 +5,7 @@ import type { SurveyAxis } from '@/api/survey/types'
 import type { SurveyWidgetProps } from '../types'
 
 import { SurveyQuestionTypeEnum } from '@/utils/constants'
+import { useSurveyText } from '@/views/survey/utils/fill-i18n'
 
 import { asKeys, asMap, buildSlotItemKey, findByKey, readKey, toText } from '../../schema'
 import { getSlotTip, isSlotUnavailable, useRenderContext } from '../context'
@@ -14,6 +15,7 @@ defineOptions({ name: 'SurveyMatrixChoice' })
 const props = defineProps<SurveyWidgetProps>()
 const modelValue = defineModel<any>()
 
+const t = useSurveyText()
 const context = useRenderContext()
 const { compact, renderLabel } = context
 const groupName = useId()
@@ -32,7 +34,7 @@ function getSelected(row: SurveyAxis): string[] {
 function getRowText(row: SurveyAxis): string {
   return getSelected(row)
     .map((key) => renderLabel(findByKey(cols.value, key)?.label) || key)
-    .join('、')
+    .join(t('listSeparator'))
 }
 
 /** 行是否有错误 */
@@ -89,7 +91,7 @@ function handleClick(row: SurveyAxis, col: SurveyAxis) {
 <template>
   <div v-if="readonly" class="matrix-choice__texts">
     <div v-for="row in rows" :key="row.key">
-      {{ renderLabel(row.label) }}：{{ getRowText(row) || '未作答' }}
+      {{ renderLabel(row.label) }}：{{ getRowText(row) || t('unanswered') }}
     </div>
   </div>
   <div v-else-if="compact" class="matrix-choice__cards">
@@ -141,7 +143,7 @@ function handleClick(row: SurveyAxis, col: SurveyAxis) {
                 :name="`${groupName}-${row.key}`"
                 :checked="getSelected(row).includes(col.key)"
                 :disabled="isDisabled(row, col)"
-                :aria-label="`${renderLabel(row.label)}，${renderLabel(col.label)}`"
+                :aria-label="`${renderLabel(row.label)}${t('comma')}${renderLabel(col.label)}`"
                 :aria-invalid="(isInvalid(row) && index === 0) || undefined"
                 @change="handleChange(row, col)"
                 @click="handleClick(row, col)"

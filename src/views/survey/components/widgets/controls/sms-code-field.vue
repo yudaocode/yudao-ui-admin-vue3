@@ -4,6 +4,8 @@ import type { SurveyQuestion } from '@/api/survey/types'
 
 import { useIntervalFn } from '@vueuse/core'
 
+import { useSurveyText } from '@/views/survey/utils/fill-i18n'
+
 import { isSurveyMobile, normalizeAnswerText, readKey } from '../../schema'
 import { useRenderContext } from '../context'
 
@@ -18,6 +20,7 @@ const props = defineProps<{
 
 const RESEND_SECONDS = 60 // 再次获取验证码的间隔秒数
 
+const t = useSurveyText()
 const message = useMessage()
 const { mode, sendSmsCode, smsCodes, smsSentTimes } = useRenderContext()
 
@@ -33,7 +36,7 @@ const countdown = computed(() => {
   return Math.max(0, Math.ceil((sentTime - now.value) / 1000) + RESEND_SECONDS)
 })
 const buttonText = computed(() =>
-  countdown.value > 0 ? `${countdown.value} 秒后重新获取` : '获取验证码'
+  countdown.value > 0 ? t('smsResend', { seconds: countdown.value }) : t('smsSend')
 )
 
 /** 倒计时随组件卸载自动停止；翻页返回时按发送时间继续 */
@@ -56,11 +59,11 @@ function updateCode(value: string) {
 /** 获取验证码 */
 async function handleSend() {
   if (mode.value === 'preview') {
-    message.info('预览模式不发送真实短信')
+    message.info(t('smsPreview'))
     return
   }
   if (!isSurveyMobile(normalizedMobile.value)) {
-    message.warning('请先填写正确的手机号')
+    message.warning(t('smsMobileInvalid'))
     return
   }
   sending.value = true
@@ -69,7 +72,7 @@ async function handleSend() {
       now.value = Date.now()
       smsSentTimes.value = { ...smsSentTimes.value, [props.question.key]: now.value }
       resume()
-      message.success('验证码已发送，请注意查收')
+      message.success(t('smsSent'))
     }
   } finally {
     sending.value = false
@@ -87,11 +90,11 @@ watch(normalizedMobile, () => updateCode(''))
       :model-value="code"
       :disabled="disabled"
       :aria-invalid="invalid || undefined"
-      aria-label="短信验证码"
+      :aria-label="t('smsCode')"
       autocomplete="one-time-code"
       inputmode="numeric"
       maxlength="10"
-      placeholder="请输入短信验证码"
+      :placeholder="t('smsCodePlaceholder')"
       @update:model-value="updateCode"
     />
     <ElButton

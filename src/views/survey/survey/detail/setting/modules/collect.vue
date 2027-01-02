@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
-import type { SurveySettingRespVO, SurveySettingUpdateCollectReqVO } from '@/api/survey/survey'
+import type { SurveySettingUpdateCollectReqVO } from '@/api/survey/survey'
 
 import { updateSurveyCollectSetting } from '@/api/survey/survey'
 import { ImageUpload } from '@/components/upload'
@@ -33,6 +33,7 @@ import {
   applyResultTypeDefaults,
   applyWechatAuthDefaults,
   applyWechatLimit,
+  buildCollectForm,
   isDraftSupported,
   isIdentifiedAccessMode,
   MAX_ANSWER_TIME_LIMIT,
@@ -60,7 +61,7 @@ const RESPONDENT_SCOPES = [
 ]
 
 const { survey, readonly, save, setting } = useSettingContext()
-const { formData, resetForm } = useSettingForm(buildForm)
+const { formData, resetForm } = useSettingForm(buildCollectForm)
 
 const formRef = ref<FormInstance>()
 const richTextDialogRef = ref<InstanceType<typeof SurveyRichTextDialog>>()
@@ -157,48 +158,6 @@ const formRules = computed<FormRules>(() => ({
   'collect.redirectUrl': [{ validator: validateRedirectUrl, trigger: 'blur' }],
   'collect.notifyEmails': [{ validator: validateNotifyEmails, trigger: 'change' }]
 }))
-
-/** 构造表单 */
-function buildForm(data: SurveySettingRespVO) {
-  const { hasPassword: _hasPassword, ...collect } = data.collect
-  return {
-    accessMode: data.accessMode,
-    respondentScope: data.respondentScope,
-    perRespondentLimit: data.perRespondentLimit,
-    startTime: data.startTime,
-    endTime: data.endTime,
-    maxAnswerCount: data.maxAnswerCount || null, // 0 表示不限，展示为空
-    collect: {
-      ...collect,
-      deviceLimitPeriod: collect.deviceLimitPeriod ?? null,
-      deviceLimitCount: collect.deviceLimitCount ?? null,
-      captchaEnabled: Boolean(collect.captchaEnabled),
-      captchaAfterCount: collect.captchaAfterCount ?? null,
-      submitConfirmEnabled: Boolean(collect.submitConfirmEnabled),
-      submitConfirmMessage: collect.submitConfirmMessage ?? '',
-      resultMessage: collect.resultMessage ?? '',
-      resultImageUrl: collect.resultImageUrl ?? '',
-      redirectWithAnswerId: Boolean(collect.redirectWithAnswerId) && !data.anonymous,
-      ownerMailEnabled: Boolean(collect.ownerMailEnabled),
-      notifyEmails: collect.notifyEmails ?? [],
-      tempSaveEnabled: Boolean(collect.tempSaveEnabled),
-      fillLastAnswer: Boolean(collect.fillLastAnswer) && !data.anonymous,
-      auditEnabled: Boolean(collect.auditEnabled),
-      checkInEnabled: Boolean(collect.checkInEnabled) && !data.anonymous,
-      switchScreenMonitorEnabled: Boolean(collect.switchScreenMonitorEnabled),
-      maxSwitchScreenCount: collect.maxSwitchScreenCount ?? null,
-      allowedWeekdays: collect.allowedWeekdays ?? [], // 空表示每天，多选框组需要数组
-      wechatOnly: collect.wechatOnly ?? false,
-      wechatAuthEnabled: collect.wechatAuthEnabled ?? false,
-      wechatLimitPeriod: collect.wechatLimitPeriod ?? null,
-      wechatLimitCount: collect.wechatLimitCount ?? null,
-      wechatShareTitle: collect.wechatShareTitle ?? '',
-      wechatShareDesc: collect.wechatShareDesc ?? '',
-      wechatShareImage: collect.wechatShareImage ?? '',
-      password: ''
-    }
-  }
-}
 
 /** 结果页不可选的原因 */
 function getResultTypeDisabledReason(type: number) {

@@ -3,12 +3,15 @@
 import type { SurveyQuestionStatRespVO } from '@/api/survey/statistics'
 
 import { toPlainText } from '@/utils'
+import { useSurveyText } from '@/views/survey/utils/fill-i18n'
 
 defineOptions({ name: 'SurveyVoteResult' })
 
 const props = defineProps<{
   votes: SurveyQuestionStatRespVO[] // 各题的选项分布
 }>()
+
+const t = useSurveyText()
 
 const questions = computed(() => props.votes.filter((question) => question.options?.length))
 
@@ -22,12 +25,13 @@ function formatRate(rate: number): string {
   <div class="vote-result">
     <div v-for="question in questions" :key="question.questionKey" class="vote-result__question">
       <div class="vote-result__title">{{ toPlainText(question.title) }}</div>
-      <div class="vote-result__count">{{ question.answerCount }} 人参与</div>
+      <div class="vote-result__count">{{ t('participants', { count: question.answerCount }) }}</div>
       <div v-for="option in question.options" :key="option.key" class="vote-result__option">
         <div class="vote-result__label">
           <span>{{ toPlainText(option.label) }}</span>
           <span class="vote-result__value"
-            >{{ option.count }} 票，{{ formatRate(option.rate) }}</span
+            >{{ t('voteCount', { count: option.count }) }}{{ t('comma')
+            }}{{ formatRate(option.rate) }}</span
           >
         </div>
         <div class="vote-result__track">

@@ -4,6 +4,8 @@ import type { SurveyWidgetProps } from './types'
 
 import dayjs from 'dayjs'
 
+import { useSurveyText } from '@/views/survey/utils/fill-i18n'
+
 import {
   asMap,
   buildSlotItemKey,
@@ -22,17 +24,17 @@ defineOptions({ name: 'SurveyBooking' })
 const props = defineProps<SurveyWidgetProps>()
 const modelValue = defineModel<any>()
 
-const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
-
+const t = useSurveyText()
 const context = useRenderContext()
 
 const activeDate = ref('') // 当前查看的日期
 
+const weekdays = computed(() => t('weekdays').split(',')) // 从周日开始
 const answerDate = computed(() => toText(asMap(modelValue.value).date))
 const answerSlot = computed(() => toText(asMap(modelValue.value).slot))
 const invalid = computed(() => (props.errors?.length ?? 0) > 0)
 const emptyText = computed(() =>
-  context.mode.value === 'structure' ? '可预约时段在「设置」的名额与预约中查看' : '暂无可预约时段'
+  context.mode.value === 'structure' ? '可预约时段在「设置」的名额与预约中查看' : t('bookingEmpty')
 )
 
 /** 日期 → 时段，均按先后排序；已选但名额配置中没有的时段也保留 */
@@ -67,7 +69,7 @@ function formatDate(date: string): string {
     return date
   }
   const day = dayjs(`${date.slice(0, 4)}-${date.slice(4, 6)}-${date.slice(6)}`)
-  return `${day.format('YYYY-MM-DD')} ${WEEKDAYS[day.day()]}`
+  return `${day.format('YYYY-MM-DD')} ${weekdays.value[day.day()]}`
 }
 
 /** 格式化时段 */
@@ -108,7 +110,7 @@ function isDisabled(date: string, slot: string): boolean {
 /** 获取时段提示 */
 function getTip(date: string, slot: string): string {
   if (isExpiredInPreview(date, slot)) {
-    return '已截止'
+    return t('slotExpired')
   }
   const itemKey = buildSlotItemKey(date, slot)
   const quota = getQuota(context, props.question, itemKey)
@@ -150,7 +152,7 @@ watch(
   <AnswerText v-if="readonly" :text="answerText" />
   <div v-else-if="dates.length === 0" class="survey-booking__empty">{{ emptyText }}</div>
   <div v-else class="survey-booking">
-    <div class="survey-booking__dates" role="group" aria-label="选择日期">
+    <div class="survey-booking__dates" role="group" :aria-label="t('bookingDate')">
       <button
         v-for="date in dates"
         :key="date"
@@ -163,7 +165,7 @@ watch(
         {{ formatDate(date) }}
       </button>
     </div>
-    <div class="survey-booking__slots" role="group" aria-label="选择时段">
+    <div class="survey-booking__slots" role="group" :aria-label="t('bookingSlot')">
       <button
         v-for="(slot, index) in slots"
         :key="slot"
@@ -182,7 +184,7 @@ watch(
       </button>
     </div>
     <div v-if="answerText" class="survey-booking__answer" aria-live="polite">
-      已选 {{ answerText }}
+      {{ t('selectedText', { text: answerText }) }}
     </div>
   </div>
 </template>

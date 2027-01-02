@@ -4,6 +4,7 @@ import type { EChartsOption } from 'echarts'
 
 import { Echart } from '@/components/echart'
 import { renderChartImage } from '@/views/survey/utils/chart-image'
+import { useSurveyText } from '@/views/survey/utils/fill-i18n'
 
 defineOptions({ name: 'SurveyEvaluationRadar' })
 
@@ -11,6 +12,8 @@ const props = defineProps<{
   color: string // 主色
   dimensions: { name: string; rate: number }[] // 维度与得分率，得分率为 0 至 100
 }>()
+
+const t = useSurveyText()
 
 const options = computed<EChartsOption>(() => ({
   color: [props.color],
@@ -24,7 +27,7 @@ const options = computed<EChartsOption>(() => ({
     {
       type: 'radar',
       areaStyle: { opacity: 0.15 },
-      data: [{ name: '得分率（%）', value: props.dimensions.map((item) => item.rate) }]
+      data: [{ name: t('scoreRate'), value: props.dimensions.map((item) => item.rate) }]
     }
   ]
 }))
@@ -37,7 +40,7 @@ const printImage = computed(() => renderChartImage(options.value, 560, 300))
     <div class="evaluation-radar__chart">
       <Echart :options="options" :height="280" theme="default" />
     </div>
-    <img class="evaluation-radar__image" :src="printImage" alt="维度得分率雷达图" />
+    <img class="evaluation-radar__image" :src="printImage" :alt="t('scoreRadar')" />
   </div>
 </template>
 

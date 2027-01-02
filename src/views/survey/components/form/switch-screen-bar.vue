@@ -1,6 +1,7 @@
 <!-- 切屏监测：离开页面时通知累计次数，返回时提醒，达到上限后通知页面自动提交；只在填写时渲染 -->
 <script lang="ts" setup>
 import { useEventListener } from '@vueuse/core'
+import { useSurveyText } from '@/views/survey/utils/fill-i18n'
 
 defineOptions({ name: 'SurveySwitchScreenBar' })
 
@@ -15,10 +16,13 @@ const emit = defineEmits<{
   leave: [] // 离开页面
 }>()
 
+const t = useSurveyText()
 const message = useMessage()
 
 const exceeded = computed(() => !!props.limit && props.count >= props.limit)
-const limitText = computed(() => (props.limit ? `，切屏达 ${props.limit} 次将自动交卷` : ''))
+const limitText = computed(() =>
+  props.limit ? t('switchScreenLimit', { limit: props.limit }) : ''
+)
 
 let notified = false // 本次达到上限是否已通知，避免提交失败后重复提交
 let unloading = false // 是否正在刷新或关闭页面，此时不计入切屏
@@ -43,7 +47,7 @@ function handleReturn() {
     checkExceeded()
     return
   }
-  message.notifyWarning(`检测到您离开答题页面，已切屏 ${props.count} 次${limitText.value}`)
+  message.notifyWarning(t('switchScreenNotice', { count: props.count, limit: limitText.value }))
 }
 
 useEventListener(document, 'visibilitychange', () => {
@@ -77,11 +81,13 @@ onMounted(checkExceeded)
   >
     <Icon icon="ep:warning" :size="16" />
     <template v-if="exceeded">
-      <span class="flex-1">切屏已达 {{ limit }} 次，答卷将自动提交</span>
-      <ElButton link type="danger" :loading="busy" @click="emit('exceed')">立即提交</ElButton>
+      <span class="flex-1">{{ t('switchScreenExceeded', { limit: limit ?? 0 }) }}</span>
+      <ElButton link type="danger" :loading="busy" @click="emit('exceed')">{{
+        t('submitNow')
+      }}</ElButton>
     </template>
     <span v-else class="flex-1">
-      答题期间请勿离开本页面，已切屏 {{ count }} 次{{ limitText }}
+      {{ t('switchScreenTip', { count, limit: limitText }) }}
     </span>
   </div>
 </template>

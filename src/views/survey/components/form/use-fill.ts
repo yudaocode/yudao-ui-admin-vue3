@@ -21,6 +21,7 @@ import {
 } from '@/views/survey/components/schema'
 import {
   createClientAnswerId,
+  getSurveyText,
   readDraft,
   removeDraft,
   removeSensitiveAnswers,
@@ -28,17 +29,20 @@ import {
   writeDraft
 } from '@/views/survey/utils'
 
+import { confirmByText } from './confirm'
 import { createUrlPrefillAnswers } from './url-prefill'
+import { useSurveyLocale } from './use-survey-locale'
 
 const SAVE_DELAY = 500 // 停止输入后保存草稿的延迟，毫秒
 
-export const DEFAULT_SUBMIT_CONFIRM_MESSAGE = '确认提交答卷吗？提交后将无法修改' // 没有设置提示语时的提交确认提示
+export const DEFAULT_SUBMIT_CONFIRM_MESSAGE = getSurveyText(undefined, 'submitConfirm') // 没有设置提示语时的提交确认提示
 
 /** 填写过程：表单、答案、草稿恢复与作答用时，公开填写与员工填写共用 */
 export function useFill() {
   const message = useMessage()
 
-  const form = shallowRef<SurveyFormRespVO>()
+  const form = shallowRef<SurveyFormRespVO>() // 问卷原文，答案的恢复、保存与提交都以此为准
+  const { locale, locales, localized, requestedLocale, t } = useSurveyLocale(() => form.value)
   const answers = shallowRef<SurveyAnswers>({})
   const smsCodes = shallowRef<Record<string, string>>({}) // 短信验证码，题目 Key → 验证码；不保存到草稿
   const restoredSource = ref<'' | 'cloud' | 'last_answer' | 'local'>('') // 已填内容的恢复来源，空表示没有恢复
@@ -301,7 +305,7 @@ export function useFill() {
     ) {
       return true
     }
-    message.warning(`请认真填写，至少作答 ${minAnswerDuration} 秒（还需 ${remaining} 秒）`)
+    message.warning(t('minDuration', { min: minAnswerDuration ?? 0, remaining }))
     return false
   }
 
@@ -312,7 +316,7 @@ export function useFill() {
     }
     submitConfirming = true
     try {
-      await message.confirm(form.value.submitConfirmMessage || DEFAULT_SUBMIT_CONFIRM_MESSAGE)
+      await confirmByText(t, form.value.submitConfirmMessage || t('submitConfirm'))
       return true
     } catch {
       return false
@@ -358,6 +362,11 @@ export function useFill() {
 
   return {
     form,
+    locale,
+    locales,
+    localized,
+    requestedLocale,
+    t,
     answers,
     smsCodes,
     restored,

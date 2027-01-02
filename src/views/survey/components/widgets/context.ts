@@ -2,6 +2,7 @@ import type { Component, ComputedRef, InjectionKey, Ref } from 'vue'
 
 import type { SurveyDeptSimpleRespVO, SurveyUserSimpleRespVO } from '@/api/survey/portal/answer'
 import type { SurveyQuestion } from '@/api/survey/types'
+import type { SurveyTranslator } from '@/views/survey/utils/fill-i18n'
 import type { SurveySlot } from '../schema'
 import type {
   SurveyAreaLoader,
@@ -22,13 +23,9 @@ import {
   SurveyQuestionTypeEnum,
   SurveyQuotaFullStrategyEnum
 } from '@/utils/constants'
+import { useSurveyText } from '@/views/survey/utils/fill-i18n'
 
-import {
-  getQuotaFullText,
-  getSlotKey,
-  splitCrossKey,
-  SURVEY_DEFAULT_QUOTA_FULL_TEXT
-} from '../schema'
+import { getQuotaFullText, getSlotKey, splitCrossKey } from '../schema'
 
 /** 按需加载的列表 */
 export interface SurveyLazyList<T> {
@@ -40,6 +37,7 @@ export interface SurveyLazyList<T> {
 
 /** 渲染上下文，由渲染器提供，题型组件读取 */
 export interface SurveyRenderContext {
+  t: SurveyTranslator // 获取填写端文案
   mode: ComputedRef<SurveyRendererMode>
   compact: ComputedRef<boolean> // 是否窄屏布局，按容器宽度判断
   popupContainer: Ref<HTMLElement | undefined> // 弹出层挂载点，保证主题变量对弹出层生效
@@ -170,6 +168,7 @@ export function createRenderContext(options: SurveyRenderContextOptions = {}): S
   const heldSlotKeys = computed(() => new Set((options.heldSlots?.() ?? []).map(getSlotKey)))
 
   return {
+    t: useSurveyText(),
     mode: computed(() => options.mode?.() ?? 'preview'),
     compact: computed(() => options.compact?.() ?? false),
     popupContainer: options.popupContainer ?? shallowRef(),
@@ -253,17 +252,19 @@ export function getSlotTip(
   itemKey: string
 ): string {
   if (isCrossFull(context, question, itemKey)) {
-    return getQuotaFullText(question) || SURVEY_DEFAULT_QUOTA_FULL_TEXT
+    return getQuotaFullText(question) || context.t('slotFull')
   }
   const quota = getQuota(context, question, itemKey)
   if (!quota) {
-    return question.type === SurveyQuestionTypeEnum.BOOKING ? '已失效' : ''
+    return question.type === SurveyQuestionTypeEnum.BOOKING ? context.t('slotInvalid') : ''
   }
   if (quota.expired) {
-    return '已截止'
+    return context.t('slotExpired')
   }
   if (quota.full) {
-    return getQuotaFullText(question) || SURVEY_DEFAULT_QUOTA_FULL_TEXT
+    return getQuotaFullText(question) || context.t('slotFull')
   }
-  return quota.remain === null || quota.remain === undefined ? '' : `剩余 ${quota.remain}`
+  return quota.remain === null || quota.remain === undefined
+    ? ''
+    : context.t('slotRemain', { count: quota.remain })
 }

@@ -6,6 +6,7 @@ import type { SurveyAreaNode, SurveySheetOption, SurveyWidgetProps } from './typ
 
 import { SurveyQuestionTypeEnum } from '@/utils/constants'
 import { defaultProps } from '@/utils/tree'
+import { useSurveyText } from '@/views/survey/utils/fill-i18n'
 
 import {
   asKeys,
@@ -40,6 +41,7 @@ const SEARCHABLE_COUNT = 10 // 手机端的选项超过该数量时可以搜索
 const REMOTE_COUNT = 50 // 外部选项超过该数量时，搜索同时查询最新的选项
 const MAX_REMOTE_COUNT = 100 // 远程搜索时最多展示的选项数，避免一次渲染过多
 
+const t = useSurveyText()
 const context = useRenderContext()
 const { areaNames, areaState, areaTree, compact, popupContainer, renderLabel } = context
 const {
@@ -78,9 +80,11 @@ const memberDisabled = computed(
 const controlDisabled = computed(() => (isMember.value ? memberDisabled.value : props.disabled))
 const failedText = computed(() => {
   if (isAddress.value && areaState.value === 'failed') {
-    return '地区数据加载失败'
+    return t('areaLoadFailed')
   }
-  return isMember.value && memberState.value === 'failed' ? `${memberName.value}列表加载失败` : ''
+  return isMember.value && memberState.value === 'failed'
+    ? t('memberLoadFailed', { name: memberName.value })
+    : ''
 }) // 选项数据加载失败的提示
 const level = computed(() => Math.max(1, Math.min(3, getIntProp(props.question, 'level', 3))))
 const maxSelect = computed(() =>
@@ -89,16 +93,16 @@ const maxSelect = computed(() =>
 const hasDetail = computed(() => isAddress.value && getProp(props.question, 'detail') === true)
 const placeholder = computed(() => {
   if (isMember.value && memberState.value === 'loading') {
-    return `${memberName.value}加载中`
+    return t('memberLoading', { name: memberName.value })
   }
   const text = toText(getProp(props.question, 'placeholder'))
   if (text) {
     return text
   }
   if (isMember.value) {
-    return `请选择${memberName.value}`
+    return t('memberPlaceholder', { name: memberName.value })
   }
-  return isAddress.value ? '请选择省市区' : '请选择'
+  return isAddress.value ? t('areaPlaceholder') : t('selectPlaceholder')
 })
 
 const otherPlaceholder = computed(() => toText(getProp(props.question, 'otherPlaceholder'))) // 补充内容的占位提示
@@ -252,7 +256,7 @@ const triggerText = computed(() => {
     ? choiceOptions.value
         .filter((option) => selectedKeys.value.includes(option.value))
         .map((option) => option.label)
-        .join('、')
+        .join(t('listSeparator'))
     : pathText.value
 })
 
@@ -344,13 +348,15 @@ watch(() => props.question.type, loadOptions, { immediate: true })
   <div v-else class="survey-select">
     <div v-if="failedText" class="survey-select__failed">
       {{ failedText }}
-      <button type="button" class="survey-select__retry" @click="loadOptions">重新加载</button>
+      <button type="button" class="survey-select__retry" @click="loadOptions">{{
+        t('reload')
+      }}</button>
     </div>
     <div
       v-else-if="isMember && !memberAvailable && !disabled"
       class="mb-8px text-13px text-[var(--survey-text-secondary)]"
     >
-      仅限内部员工登录后选择，当前页面不展示{{ memberName }}列表
+      {{ t('memberUnavailable', { name: memberName }) }}
     </div>
     <template v-if="compact">
       <button
@@ -459,7 +465,7 @@ watch(() => props.question.type, loadOptions, { immediate: true })
       :model-value="selectedKeys"
       :options="treeOptions"
       :disabled="disabled || (isAddress && areaState === 'loading')"
-      :placeholder="isAddress && areaState === 'loading' ? '地区加载中' : placeholder"
+      :placeholder="isAddress && areaState === 'loading' ? t('areaLoading') : placeholder"
       :teleported="false"
       :aria-label="renderLabel(question.title)"
       :aria-invalid="invalid || undefined"
@@ -482,8 +488,10 @@ watch(() => props.question.type, loadOptions, { immediate: true })
       class="survey-select__control mt-8px"
       :model-value="getChoiceText(modelValue, option.key)"
       :disabled="disabled"
-      :aria-label="`${renderLabel(option.label)}，补充说明`"
-      :placeholder="otherPlaceholder || `${renderLabel(option.label)}，请补充说明`"
+      :aria-label="t('otherLabel', { label: renderLabel(option.label) })"
+      :placeholder="
+        otherPlaceholder || t('otherLabelPlaceholder', { label: renderLabel(option.label) })
+      "
       :maxlength="SURVEY_MAX_OTHER_TEXT_LENGTH"
       @update:model-value="handleText(option, $event)"
     />
@@ -492,9 +500,9 @@ watch(() => props.question.type, loadOptions, { immediate: true })
       class="survey-select__control mt-8px"
       :model-value="detail"
       :disabled="disabled"
-      aria-label="详细地址"
+      :aria-label="t('addressDetail')"
       autocomplete="street-address"
-      placeholder="请输入详细地址，如街道、门牌号"
+      :placeholder="t('addressDetailPlaceholder')"
       maxlength="200"
       @update:model-value="handleDetail"
     />

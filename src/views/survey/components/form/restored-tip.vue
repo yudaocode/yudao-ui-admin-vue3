@@ -1,5 +1,11 @@
 <!-- 恢复草稿或回填上次答卷后的提示 -->
 <script lang="ts" setup>
+import type { SurveyTextKey } from '@/views/survey/utils/fill-i18n'
+
+import { useSurveyText } from '@/views/survey/utils/fill-i18n'
+
+import { confirmByText } from './confirm'
+
 defineOptions({ name: 'SurveyRestoredTip' })
 
 const props = defineProps<{
@@ -8,20 +14,19 @@ const props = defineProps<{
 
 const emit = defineEmits<{ close: []; restart: [] }>()
 
-const LOCAL_TEXT = '已恢复上次在本机填写的内容，手机号、证件号等信息不会保存，请重新填写'
-const SOURCE_TEXTS: Record<string, string> = {
-  cloud: '已恢复您在云端暂存的草稿，换设备登录也可继续填写',
-  last_answer: '已自动回填您上次提交的答卷内容，核对修改后可直接提交'
+const SOURCE_TEXTS: Record<string, SurveyTextKey> = {
+  cloud: 'restoredCloud',
+  last_answer: 'restoredLastAnswer'
 }
 
-const message = useMessage()
+const t = useSurveyText()
 
-const text = computed(() => SOURCE_TEXTS[props.source ?? ''] ?? LOCAL_TEXT)
+const text = computed(() => t(SOURCE_TEXTS[props.source ?? ''] ?? 'restoredLocal'))
 
 /** 清空已填内容，重新填写 */
 async function handleRestart() {
   try {
-    await message.confirm('重新填写会清空已填写的内容，是否继续？')
+    await confirmByText(t, t('restartConfirm'))
   } catch {
     return
   }
@@ -32,8 +37,8 @@ async function handleRestart() {
 <template>
   <div class="restored-tip" role="status">
     <span class="restored-tip__text">{{ text }}</span>
-    <ElButton link type="primary" @click="handleRestart">重新填写</ElButton>
-    <ElButton link @click="emit('close')">知道了</ElButton>
+    <ElButton link type="primary" @click="handleRestart">{{ t('restart') }}</ElButton>
+    <ElButton link @click="emit('close')">{{ t('gotIt') }}</ElButton>
   </div>
 </template>
 

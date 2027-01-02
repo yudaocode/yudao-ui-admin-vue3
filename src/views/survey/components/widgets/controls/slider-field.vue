@@ -1,5 +1,7 @@
 <!-- 滑块加数字输入：未拖动时不产生答案，输入框可直接填写端点值 -->
 <script lang="ts" setup>
+import { useSurveyText } from '@/views/survey/utils/fill-i18n'
+
 import NumberField from './number-field.vue'
 
 defineOptions({ name: 'SurveySliderField' })
@@ -15,6 +17,8 @@ const props = defineProps<{
 }>()
 
 const modelValue = defineModel<any>()
+
+const t = useSurveyText()
 
 const sliderValue = computed(() =>
   typeof modelValue.value === 'number' ? modelValue.value : props.min
@@ -49,12 +53,12 @@ function handleSlide(value: number | number[]) {
     <NumberField
       v-model="modelValue"
       class="slider-field__input"
-      :aria-label="label ? `${label}，输入数值` : '输入数值'"
+      :aria-label="label ? `${label}${t('comma')}${t('sliderNumber')}` : t('sliderNumber')"
       :disabled="disabled"
       :invalid="invalid"
       :min="min"
       :unit="unit"
-      placeholder="未选"
+      :placeholder="t('sliderEmpty')"
     />
   </div>
 </template>

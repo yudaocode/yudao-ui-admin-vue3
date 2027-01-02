@@ -5,6 +5,7 @@ import type { SurveyShareGateReqVO, SurveyShareRespVO } from '@/api/survey/share
 import { toPlainText } from '@/utils'
 import { SurveyAccessModeEnum } from '@/utils/constants'
 import { SurveyPanel } from '@/views/survey/components/form'
+import { useSurveyText } from '@/views/survey/utils'
 
 defineOptions({ name: 'SurveyGateForm' })
 
@@ -18,6 +19,8 @@ const emit = defineEmits<{
   submit: [gate: Omit<SurveyShareGateReqVO, 'channelCode' | 'code' | 'k'>]
 }>()
 
+const t = useSurveyText()
+
 const formData = reactive({ password: '', extKey: '' })
 const tip = ref('') // 未填写时的提示
 
@@ -28,11 +31,11 @@ function handleSubmit() {
   tip.value = ''
   const { password, extKey } = formData
   if (isPassword.value && !password) {
-    tip.value = '请输入访问密码'
+    tip.value = t('passwordPlaceholder')
     return
   }
   if (!isPassword.value && !extKey.trim()) {
-    tip.value = '请输入凭证'
+    tip.value = t('credentialRequired')
     return
   }
   emit('submit', isPassword.value ? { password } : { extKey })
@@ -50,8 +53,8 @@ function handleSubmit() {
         show-password
         autocomplete="off"
         maxlength="64"
-        placeholder="请输入访问密码"
-        aria-label="访问密码"
+        :placeholder="t('passwordPlaceholder')"
+        :aria-label="t('password')"
       />
       <ElInput
         v-else
@@ -59,14 +62,14 @@ function handleSubmit() {
         size="large"
         autocomplete="off"
         maxlength="128"
-        placeholder="请输入发放给你的凭证"
-        aria-label="凭证"
+        :placeholder="t('credentialPlaceholder')"
+        :aria-label="t('credential')"
       />
       <div v-if="tip || error" class="text-13px text-[var(--el-color-danger)]" role="alert">
         {{ tip || error }}
       </div>
       <ElButton type="primary" size="large" native-type="submit" :loading="loading">
-        开始填写
+        {{ t('startFill') }}
       </ElButton>
     </form>
   </SurveyPanel>

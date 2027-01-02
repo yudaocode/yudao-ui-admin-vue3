@@ -2,6 +2,8 @@
 <script lang="ts" setup>
 import type { SurveyWidgetProps } from './types'
 
+import { useSurveyText } from '@/views/survey/utils/fill-i18n'
+
 import { asKeys, getProp, isSurveyColor, normalizeSurveyColor, toText } from '../schema'
 import { useRenderContext } from './context'
 import AnswerText from './controls/answer-text.vue'
@@ -14,6 +16,7 @@ const modelValue = defineModel<any>()
 
 const POPPER_OPTIONS = { strategy: 'fixed' as const } // 避免被外层容器裁切
 
+const t = useSurveyText()
 const { popupContainer } = useRenderContext()
 
 const text = computed(() => toText(modelValue.value))
@@ -44,7 +47,7 @@ function handleChange(value: string | null) {
         :append-to="popupContainer"
         :popper-options="POPPER_OPTIONS"
         color-format="hex"
-        aria-label="选择颜色"
+        :aria-label="t('colorSelect')"
         @change="handleChange"
       />
       <!-- 输入过程中保留原文，离开输入框后统一写法 -->
@@ -52,7 +55,7 @@ function handleChange(value: string | null) {
         class="!w-160px"
         :model-value="text"
         :disabled="disabled"
-        placeholder="例如：#FF0000"
+        :placeholder="t('colorPlaceholder')"
         autocomplete="off"
         :aria-labelledby="labelId"
         :aria-invalid="invalid || undefined"
@@ -70,7 +73,7 @@ function handleChange(value: string | null) {
         :style="{ backgroundColor: item }"
         :disabled="disabled"
         :title="item"
-        :aria-label="`选择颜色 ${item}`"
+        :aria-label="t('colorItem', { color: item })"
         :aria-pressed="item === color"
         @click="handleChange(item)"
       ></button>

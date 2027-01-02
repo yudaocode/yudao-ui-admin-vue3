@@ -2,6 +2,8 @@
 <script lang="ts" setup>
 import type { SurveyWidgetProps } from './types'
 
+import { useSurveyText } from '@/views/survey/utils/fill-i18n'
+
 import { toText } from '../schema'
 import { useRenderContext } from './context'
 import AnswerText from './controls/answer-text.vue'
@@ -14,6 +16,7 @@ const modelValue = defineModel<any>()
 
 const SignaturePad = defineAsyncComponent(() => import('./controls/signature-pad.vue'))
 
+const t = useSurveyText()
 const context = useRenderContext()
 const { compact, popupContainer } = context
 const { saveFile, getFileUrl } = useFileSaver(context)
@@ -40,7 +43,7 @@ async function handleConfirm(file: File) {
     modelValue.value = answer.url
     dialogVisible.value = false
   } catch (error) {
-    failure.value = (error instanceof Error && error.message) || '签名保存失败，请重试'
+    failure.value = (error instanceof Error && error.message) || t('signatureFailed')
   } finally {
     saving.value = false
   }
@@ -50,7 +53,7 @@ async function handleConfirm(file: File) {
 <template>
   <AnswerText v-if="readonly && !url" />
   <div v-else class="survey-signature">
-    <img v-if="url" class="survey-signature__image" :src="getFileUrl(url)" alt="签名" />
+    <img v-if="url" class="survey-signature__image" :src="getFileUrl(url)" :alt="t('signature')" />
     <div v-if="!readonly" class="survey-signature__actions">
       <button
         type="button"
@@ -59,7 +62,7 @@ async function handleConfirm(file: File) {
         :aria-invalid="invalid || undefined"
         @click="handleOpen"
       >
-        {{ url ? '重新签名' : '点击签名' }}
+        {{ url ? t('signatureAgain') : t('signatureStart') }}
       </button>
       <button
         v-if="url"
@@ -68,12 +71,12 @@ async function handleConfirm(file: File) {
         :disabled="disabled"
         @click="modelValue = undefined"
       >
-        清除
+        {{ t('clear') }}
       </button>
     </div>
     <ElDialog
       v-model="dialogVisible"
-      title="手写签名"
+      :title="t('signatureTitle')"
       width="640px"
       class="survey-signature-dialog"
       :append-to="popupContainer ?? 'body'"

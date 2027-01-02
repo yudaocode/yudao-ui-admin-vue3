@@ -4,6 +4,8 @@ import type { SurveySheetOption } from '../types'
 
 import { watchDebounced } from '@vueuse/core'
 
+import { useSurveyText } from '@/views/survey/utils/fill-i18n'
+
 import { useRenderContext } from '../context'
 
 defineOptions({ name: 'SurveyOptionSheet' })
@@ -27,6 +29,7 @@ const MAX_FILTERABLE_COUNT = 200 // 可搜索时最多展示的选项数，避�
 const SEARCH_DELAY = 300 // 停止输入后搜索的延迟，毫秒
 
 const visible = defineModel<boolean>({ default: false })
+const t = useSurveyText()
 const { popupContainer } = useRenderContext()
 
 const keyword = ref('')
@@ -84,7 +87,10 @@ function isDisabled(option: SurveySheetOption): boolean {
 
 /** 层级标签文案 */
 function getLevelLabel(index: number): string {
-  return levels.value[index]?.find((item) => item.value === draft.value[index])?.label ?? '请选择'
+  return (
+    levels.value[index]?.find((item) => item.value === draft.value[index])?.label ??
+    t('selectPlaceholder')
+  )
 }
 
 /** 切换多选项，互斥项只能单独选择 */
@@ -173,8 +179,8 @@ watch(visible, (open) => {
       v-model="keyword"
       class="option-sheet__search"
       size="large"
-      aria-label="搜索选项"
-      placeholder="搜索名称"
+      :aria-label="t('searchOptions')"
+      :placeholder="t('searchPlaceholder')"
       clearable
     />
     <div ref="listRef" class="option-sheet__list" role="listbox" :aria-multiselectable="multiple">
@@ -194,22 +200,24 @@ watch(visible, (open) => {
         <Icon v-if="isSelected(option)" icon="ep:check" />
       </button>
       <div v-if="currentOptions.length === 0" class="option-sheet__empty">
-        {{ searching ? '搜索中' : '暂无选项' }}
+        {{ searching ? t('searching') : t('noMatchedOptions') }}
       </div>
       <div v-else-if="matchedOptions.length > currentOptions.length" class="option-sheet__empty">
-        仅展示前 {{ currentOptions.length }} 项，请搜索后选择
+        {{ t('sheetLimit', { count: currentOptions.length }) }}
       </div>
     </div>
     <template #footer>
       <div class="option-sheet__footer">
-        <button type="button" class="option-sheet__button" @click="handleClear">清空</button>
+        <button type="button" class="option-sheet__button" @click="handleClear">{{
+          t('clearAll')
+        }}</button>
         <button
           v-if="multiple"
           type="button"
           class="option-sheet__button is-primary"
           @click="handleConfirm"
         >
-          确定
+          {{ t('confirm') }}
         </button>
       </div>
     </template>

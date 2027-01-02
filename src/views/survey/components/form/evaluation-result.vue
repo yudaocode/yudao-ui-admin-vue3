@@ -1,6 +1,7 @@
 <!-- 测评结果：总分、等级、评语、各维度得分与逐题得分明细 -->
 <script lang="ts" setup>
 import type { SurveyScoreResultVO } from '@/api/survey/types'
+import { useSurveyText } from '@/views/survey/utils/fill-i18n'
 
 defineOptions({ name: 'SurveyEvaluationResult' })
 
@@ -12,6 +13,8 @@ const props = defineProps<{
 const MIN_RADAR_AXES = 3 // 雷达图至少需要的维度数
 
 const EvaluationRadar = defineAsyncComponent(() => import('./evaluation-radar.vue'))
+
+const t = useSurveyText()
 
 const expanded = ref(true) // 是否展开逐题得分明细
 const radarDimensions = computed(() =>
@@ -27,7 +30,7 @@ const radarDimensions = computed(() =>
   <div class="evaluation-result">
     <div class="evaluation-result__total">
       <span class="evaluation-result__score">{{ evaluation.total }}</span>
-      <span class="evaluation-result__max">/ {{ evaluation.max }} 分</span>
+      <span class="evaluation-result__max">{{ t('scoreMax', { max: evaluation.max }) }}</span>
     </div>
     <div v-if="evaluation.levelName" class="evaluation-result__level">
       {{ evaluation.levelName }}
@@ -49,7 +52,7 @@ const radarDimensions = computed(() =>
         <span>{{ dimension.name }}</span>
         <span class="evaluation-result__value">
           {{ dimension.score }} / {{ dimension.max }}
-          <template v-if="dimension.levelName">，{{ dimension.levelName }}</template>
+          <template v-if="dimension.levelName">{{ t('comma') }}{{ dimension.levelName }}</template>
         </span>
       </div>
       <div v-if="dimension.rate !== null" class="evaluation-result__track">
@@ -68,9 +71,9 @@ const radarDimensions = computed(() =>
       class="evaluation-result__detail"
     >
       <div class="evaluation-result__header">
-        <span>逐题得分明细（共 {{ evaluation.questions.length }} 题）</span>
+        <span>{{ t('scoreDetail', { count: evaluation.questions.length }) }}</span>
         <ElButton link type="primary" :aria-expanded="expanded" @click="expanded = !expanded">
-          {{ expanded ? '收起' : '展开' }}
+          {{ expanded ? t('collapse') : t('expand') }}
         </ElButton>
       </div>
       <div v-show="expanded">
@@ -84,11 +87,11 @@ const radarDimensions = computed(() =>
               >{{ question.number }}. {{ question.title }}</span
             >
             <ElTag :type="question.fullScore ? 'success' : 'info'" class="flex-none">
-              {{ question.score }} / {{ question.max }} 分
+              {{ t('scoreWithMax', { score: question.score, max: question.max }) }}
             </ElTag>
           </div>
           <div class="evaluation-result__answer">
-            您的作答：{{ question.answerText || '未作答' }}
+            {{ t('yourAnswer', { answer: question.answerText || t('unanswered') }) }}
           </div>
         </div>
       </div>

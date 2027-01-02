@@ -14,6 +14,7 @@ import { getSurveyOptionQuotaList } from '@/api/survey/survey/option-quota'
 import { getAreaTree } from '@/api/system/area'
 import { useClipboard } from '@/hooks/web/useClipboard'
 import { SurveyPreviewDeviceEnum, SurveyPreviewDeviceOptions } from '@/utils/constants'
+import { SurveyLocaleSwitch, useSurveyLocale } from '@/views/survey/components/form'
 import {
   buildDrawnSchema,
   createDefaultAnswers,
@@ -32,6 +33,9 @@ const dialogVisible = ref(false)
 const loading = ref(false)
 const device = ref<string>(SurveyPreviewDeviceEnum.PC)
 const options = shallowRef<SurveyPreviewOptions>()
+const { locale, locales, localized, requestedLocale } = useSurveyLocale(
+  () => options.value && { ...options.value, description: options.value.description ?? '' }
+)
 const answers = ref<SurveyAnswers>({})
 const drawnQuestionKeys = ref<string[]>() // 本次预览抽中的题目，重新作答时重新抽取
 const quotas = ref<SurveyQuotaRespVO[]>([])
@@ -43,6 +47,7 @@ const previewLoading = ref(false)
 /** 打开预览 */
 async function open(data: SurveyPreviewOptions) {
   options.value = data
+  requestedLocale.value = ''
   quotas.value = []
   previewLoading.value = false
   dialogVisible.value = true
@@ -207,15 +212,16 @@ defineExpose({ open })
         class="mx-auto h-[65vh] overflow-auto"
         :class="device === SurveyPreviewDeviceEnum.MOBILE ? 'w-375px' : ''"
       >
+        <SurveyLocaleSwitch v-if="!loading" v-model="locale" :locales="locales" />
         <SurveyRenderer
-          v-if="options && !loading"
+          v-if="options && localized && !loading"
           :key="rendererKey"
           v-model="answers"
           mode="preview"
-          :schema="options.schema"
+          :schema="localized.schema"
           :drawn-question-keys="drawnQuestionKeys"
-          :title="options.title"
-          :description="options.description ?? ''"
+          :title="localized.title"
+          :description="localized.description"
           :anonymous="options.anonymous ?? false"
           :quotas="quotas"
           :server-time="serverTime"

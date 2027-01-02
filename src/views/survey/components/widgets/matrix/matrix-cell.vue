@@ -3,6 +3,7 @@
 import type { SurveyAxis, SurveyQuestion } from '@/api/survey/types'
 
 import { SurveyCellTypeEnum } from '@/utils/constants'
+import { useSurveyText } from '@/views/survey/utils/fill-i18n'
 
 import {
   asKeys,
@@ -30,6 +31,7 @@ const props = defineProps<{
 
 const modelValue = defineModel<any>()
 
+const t = useSurveyText()
 const { compact, mode, popupContainer, renderLabel } = useRenderContext()
 const groupName = useId()
 const sheetVisible = ref(false)
@@ -52,7 +54,7 @@ const selectedText = computed(() =>
       const option = findByKey(getCellOptions(props.question, props.col), key)
       return renderLabel(option?.label) || key
     })
-    .join('、')
+    .join(t('listSeparator'))
 )
 const isStructure = computed(() => mode.value === 'structure') // 下拉框不能展开，直接列出全部选项
 const answerText = computed(() =>
@@ -81,17 +83,17 @@ function handleClick(key: string) {
 </script>
 
 <template>
-  <span v-if="readonly">{{ answerText || '未作答' }}</span>
+  <span v-if="readonly">{{ answerText || t('unanswered') }}</span>
   <NumberField
     v-else-if="type === SurveyCellTypeEnum.NUMBER"
     v-model="modelValue"
     :disabled="disabled"
     :invalid="invalid"
-    :placeholder="col.placeholder || '数字'"
+    :placeholder="col.placeholder || t('numberShort')"
     :aria-label="label"
   />
   <span v-else-if="isStructure && type === SurveyCellTypeEnum.SELECT">
-    {{ options.map((option) => option.label).join('、') || '暂无可选项' }}
+    {{ options.map((option) => option.label).join(t('listSeparator')) || t('noOptions') }}
   </span>
   <template v-else-if="type === SurveyCellTypeEnum.SELECT">
     <template v-if="compact">
@@ -100,12 +102,12 @@ function handleClick(key: string) {
         class="matrix-cell__trigger"
         :class="{ 'is-empty': !selectedText }"
         :disabled="disabled"
-        :aria-label="`${label}，${selectedText || '请选择'}`"
+        :aria-label="`${label}${t('comma')}${selectedText || t('selectPlaceholder')}`"
         :aria-invalid="invalid || undefined"
         aria-haspopup="listbox"
         @click="sheetVisible = true"
       >
-        <span>{{ selectedText || col.placeholder || '请选择' }}</span>
+        <span>{{ selectedText || col.placeholder || t('selectPlaceholder') }}</span>
         <Icon icon="ep:arrow-down" />
       </button>
       <OptionSheet
@@ -121,7 +123,7 @@ function handleClick(key: string) {
       class="w-full"
       :model-value="selectedKeys[0]"
       :disabled="disabled"
-      :placeholder="col.placeholder || '请选择'"
+      :placeholder="col.placeholder || t('selectPlaceholder')"
       :append-to="popupContainer"
       :aria-label="label"
       :aria-invalid="invalid || undefined"
@@ -174,7 +176,7 @@ function handleClick(key: string) {
     v-else
     :model-value="toText(modelValue)"
     :disabled="disabled"
-    :placeholder="col.placeholder || '请输入'"
+    :placeholder="col.placeholder || t('inputPlaceholder')"
     :aria-label="label"
     :aria-invalid="invalid || undefined"
     autocomplete="off"

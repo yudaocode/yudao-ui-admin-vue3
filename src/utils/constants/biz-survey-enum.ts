@@ -300,7 +300,8 @@ export const SurveyShareParamEnum = {
   CHANNEL: 'ch', // 渠道码，与后端邮件邀请链接一致
   LEGACY_CHANNEL: 'c', // 旧链接的渠道码，只解析不生成
   CREDENTIAL: 'k', // 专属凭证码
-  EXT: 'ext' // 外部参数
+  EXT: 'ext', // 外部参数
+  LANG: 'lang' // 问卷语言，例如 en-US
 } as const
 
 /** 问卷统计系统键（仅交叉分析轴） */

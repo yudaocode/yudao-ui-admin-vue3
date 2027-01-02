@@ -5,6 +5,7 @@ import type { DatePickerType } from 'element-plus'
 import dayjs from 'dayjs'
 
 import { SurveyDateGranularityEnum } from '@/utils/constants'
+import { useSurveyText } from '@/views/survey/utils/fill-i18n'
 
 import { compareSurveyDate, getDateFormat, padSurveyTime, toText } from '../../schema'
 import { useRenderContext } from '../context'
@@ -26,6 +27,7 @@ const modelValue = defineModel<any>() // 日期格式由填写粒度决定，时
 
 const POPPER_OPTIONS = { strategy: 'fixed' as const } // 避免在可横向滚动的矩阵中被裁切
 
+const t = useSurveyText()
 const { compact } = useRenderContext()
 
 const text = computed(() => toText(modelValue.value))
@@ -42,7 +44,9 @@ const nativeType = computed(() => {
   }
   return isDateTime.value ? 'datetime-local' : granularity.value
 }) // 浏览器原生控件的类型
-const hint = computed(() => props.placeholder || (isTime.value ? '请选择时间' : '请选择日期'))
+const hint = computed(
+  () => props.placeholder || (isTime.value ? t('timePlaceholder') : t('datePlaceholder'))
+)
 
 /** 更新值，空值统一为 undefined */
 function handleChange(value: unknown) {

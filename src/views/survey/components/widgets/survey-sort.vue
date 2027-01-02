@@ -6,6 +6,7 @@ import type { SurveyWidgetProps } from './types'
 
 import { addNumber, parseNumber, toNumberText } from '@/utils'
 import { SurveyQuestionTypeEnum } from '@/utils/constants'
+import { useSurveyText } from '@/views/survey/utils/fill-i18n'
 
 import { asKeys, asMap, findByKey, isEmptyValue, readKey, toText } from '../schema'
 import { useRenderContext } from './context'
@@ -17,6 +18,7 @@ defineOptions({ name: 'SurveySort' })
 const props = defineProps<SurveyWidgetProps>()
 const modelValue = defineModel<any>()
 
+const t = useSurveyText()
 const { renderLabel } = useRenderContext()
 
 const dragKey = ref('') // 正在拖动的选项
@@ -114,11 +116,11 @@ function handleProportion(option: SurveyOption, value: unknown) {
       />
     </div>
     <div class="survey-sort__total" :class="{ 'is-done': total === '100' }" aria-live="polite">
-      合计 {{ total }}%，需要等于 100%
+      {{ t('proportionTotal', { total }) }}
     </div>
   </div>
   <div v-else class="survey-sort">
-    <div v-if="pendingOptions.length > 0" class="survey-sort__tip">按顺序点击选项进行排序</div>
+    <div v-if="pendingOptions.length > 0" class="survey-sort__tip">{{ t('sortTip') }}</div>
     <TransitionGroup v-if="sortedOptions.length > 0" name="survey-sort" tag="div" role="list">
       <div
         v-for="(option, index) in sortedOptions"
@@ -139,7 +141,7 @@ function handleProportion(option: SurveyOption, value: unknown) {
           type="button"
           class="survey-sort__action"
           :disabled="disabled || index === 0"
-          :aria-label="`${renderLabel(option.label)}，上移`"
+          :aria-label="t('sortUp', { label: renderLabel(option.label) })"
           @click="moveTo(option.key, index - 1)"
         >
           <Icon icon="ep:top" />
@@ -148,7 +150,7 @@ function handleProportion(option: SurveyOption, value: unknown) {
           type="button"
           class="survey-sort__action"
           :disabled="disabled || index === sortedOptions.length - 1"
-          :aria-label="`${renderLabel(option.label)}，下移`"
+          :aria-label="t('sortDown', { label: renderLabel(option.label) })"
           @click="moveTo(option.key, index + 1)"
         >
           <Icon icon="ep:bottom" />
@@ -157,7 +159,7 @@ function handleProportion(option: SurveyOption, value: unknown) {
           type="button"
           class="survey-sort__action"
           :disabled="disabled"
-          :aria-label="`${renderLabel(option.label)}，取消排序`"
+          :aria-label="t('sortRemove', { label: renderLabel(option.label) })"
           @click="handleRemove(option)"
         >
           <Icon icon="ep:close" />
