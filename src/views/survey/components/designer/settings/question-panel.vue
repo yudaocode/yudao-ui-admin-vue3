@@ -20,6 +20,7 @@ import {
   SURVEY_CARRY_SOURCE_TYPES,
   SURVEY_DYNAMIC_OPTION_TYPES,
   SURVEY_MEMBER_TYPES,
+  SURVEY_OCR_TYPES,
   SURVEY_SCORE_CONFIG_TYPES
 } from '@/views/survey/components/schema'
 
@@ -44,6 +45,7 @@ import ChildList from './child-list.vue'
 import FormulaEditor from './formula-editor.vue'
 import HotspotField from './hotspot-field.vue'
 import LogicRuleDialog from './logic-rule-dialog.vue'
+import OcrConfig from './ocr-config.vue'
 import OptionSource from './option-source.vue'
 import PropFields from './prop-fields.vue'
 import QuestionOptions from './question-options.vue'
@@ -339,6 +341,11 @@ watch(hasAddress, (value) => value && loadAreas(), { immediate: true })
 
       <!-- 题型属性 -->
       <PropFields :question="question" @change="editQuestion" />
+      <OcrConfig
+        v-if="SURVEY_OCR_TYPES.includes(question.type)"
+        :question="question"
+        @change="editQuestion"
+      />
       <ElFormItem v-if="hasScoreConfig" label="分值释义与追问">
         <ElButton class="w-full" @click="scoreDialogRef?.open(question)">
           {{ scoreConfigText }}

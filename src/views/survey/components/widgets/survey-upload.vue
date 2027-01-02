@@ -17,6 +17,7 @@ import {
 } from '../schema'
 import { useRenderContext } from './context'
 import { compressImage, useFileSaver } from './controls/local-file'
+import OcrButton from './controls/ocr-button.vue'
 
 defineOptions({ name: 'SurveyUpload' })
 
@@ -97,6 +98,21 @@ async function handleSelect(event: Event) {
   const input = event.target as HTMLInputElement
   const selected = Array.from(input.files ?? [])
   input.value = '' // 允许再次选择同一个文件
+  await uploadFiles(selected)
+}
+
+/** 识别成功的图片同时作为本题附件，不用再选一次；已达上限或不符合类型要求时只回填 */
+async function handleOcrSuccess(file: File) {
+  if (
+    files.value.length < maxCount.value &&
+    isAcceptedFile(file.name, isImage.value, accept.value)
+  ) {
+    await uploadFiles([file])
+  }
+}
+
+/** 依次上传 */
+async function uploadFiles(selected: File[]) {
   failures.value = []
   const messages: string[] = []
   context.pendingUploads.value++ // 压缩与多个文件之间的间隙也算上传中
@@ -180,6 +196,13 @@ function handleRemove(index: number) {
         <span v-else>{{ isImage ? t('uploadImage') : t('uploadFile') }}</span>
       </button>
       <div class="survey-upload__tip">{{ tip }}</div>
+      <OcrButton
+        v-if="!child"
+        :question="question"
+        :label="t('ocrUpload')"
+        :disabled="disabled"
+        @success="handleOcrSuccess"
+      />
       <div
         v-if="context.mode.value === 'preview' && !context.uploadFile.value && files.length > 0"
         class="survey-upload__tip"

@@ -262,6 +262,16 @@ export const enUS: Record<SurveyTextKey, string> = {
   scanCameraFailed: 'Failed to start the camera. Please try again',
   scanUseImage: 'Use an image instead',
   scanCameraTip: 'Place the code in the frame. It is filled in automatically',
+  // 识图填入
+  ocrFill: 'Fill from image',
+  ocrUpload: 'Take or choose a photo to fill in by OCR',
+  ocrRecognizing: 'Recognizing',
+  ocrSuccess: 'Recognized. Items filled in: {count}. Please check them',
+  ocrEmpty: 'Nothing to fill in was found. Try a clearer image',
+  ocrFailed: 'Recognition failed. Please try again',
+  ocrTooLarge: 'The image must not exceed {size} MB',
+  ocrFileType: 'Only JPG, PNG, WEBP and BMP images are supported',
+  ocrPreview: 'OCR is not called in preview',
   // 校验；简体中文须与 components/schema/answer.ts、components/widgets/validation.ts 中的提示一致，据此识别并翻译
   errorItem: '"{label}": {message}',
   errorRequired: 'This question is required',

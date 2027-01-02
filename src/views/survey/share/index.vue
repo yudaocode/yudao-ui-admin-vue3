@@ -14,6 +14,7 @@ import {
   getSurveyShareForm,
   getSurveyShareQuota,
   getSurveyShareWechatAuthUrl,
+  recognizeSurveyShareOcr,
   saveSurveyShareDraft,
   searchSurveyShareOptionList,
   sendSurveyShareSmsCode,
@@ -482,12 +483,24 @@ async function handlePageChange() {
 }
 
 /** 上传文件；访问凭证失效时退回门禁，其它失败由上传组件提示 */
-async function handleUpload(questionKey: string, file: File) {
+function handleUpload(questionKey: string, file: File) {
+  return requestFile((shareToken) =>
+    uploadSurveyShareFile(shareToken, questionKey, file, form.value?.version)
+  )
+}
+
+/** 识别图片 */
+function handleRecognizeOcr(questionKey: string, file: File) {
+  return requestFile((shareToken) =>
+    recognizeSurveyShareOcr(code.value, questionKey, file, shareToken)
+  )
+}
+
+/** 提交填写者选择的文件；不再满足访问条件时回到访问校验，失败原因由题目展示 */
+async function requestFile<T>(handler: (shareToken: string) => Promise<T>): Promise<T> {
   const currentSession = session.value
   try {
-    return await requestByToken((shareToken) =>
-      uploadSurveyShareFile(shareToken, questionKey, file, form.value?.version)
-    )
+    return await requestByToken(handler)
   } catch (error) {
     if (session.value === currentSession && stage.value === 'fill' && isGateError(error)) {
       showGate(getErrorMessage(error, ''))
@@ -827,6 +840,8 @@ onMounted(initialize)
         :show-save-draft="Boolean(form.tempSaveEnabled)"
         :saving-draft="savingDraft"
         :upload-file="handleUpload"
+        :ocr-enabled="form.ocrEnabled"
+        :recognize-ocr="handleRecognizeOcr"
         :load-area-tree="getShareAreaTree"
         :search-options="handleSearchOptions"
         :send-sms-code="handleSendSmsCode"

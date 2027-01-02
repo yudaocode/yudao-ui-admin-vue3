@@ -31,6 +31,7 @@ import {
   buildDesignerPages,
   cleanDefaultValues,
   cleanFixedQuestionKeys,
+  cleanOcrMappings,
   cleanTranslations,
   clearReferences,
   cloneQuestion,
@@ -348,10 +349,14 @@ export function useDesignerState(
     if (!validateCount(next)) {
       return false
     }
-    updateSchema({
-      questions: next,
-      logicRules: rules.length > 0 ? [...logicRules.value, ...rules] : logicRules.value
-    })
+    // 来自其它问卷的题目，OCR 回填的目标题可能没有一同插入
+    updateSchema(
+      cleanOcrMappings({
+        ...schema.value,
+        questions: next,
+        logicRules: rules.length > 0 ? [...logicRules.value, ...rules] : logicRules.value
+      })
+    )
     select(items[0]?.key, true)
     return true
   }
@@ -450,7 +455,7 @@ export function useDesignerState(
       message.warning('问卷内容已变化，请重新操作')
       return false
     }
-    const applied = cleanDefaultValues(base, removeDetachedItems(next, detached))
+    const applied = cleanOcrMappings(cleanDefaultValues(base, removeDetachedItems(next, detached)))
     updateSchema(cleanTranslations(cleanFixedQuestionKeys(separateOptionKeys(applied))))
     return true
   }

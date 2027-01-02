@@ -3,6 +3,7 @@ import type {
   SurveyAxis,
   SurveyFileAnswer,
   SurveyFormRespVO,
+  SurveyOcrRecognizeRespVO,
   SurveyOption,
   SurveyQuestion
 } from '@/api/survey/types'
@@ -28,6 +29,12 @@ export type SurveyAreaNode = {
 
 /** 上传填报文件 */
 export type SurveyUploadFile = (questionKey: string, file: File) => Promise<SurveyFileAnswer>
+
+/** 识别图片中的证照或文字，失败时抛出异常 */
+export type SurveyOcrRecognizer = (
+  questionKey: string,
+  file: File
+) => Promise<SurveyOcrRecognizeRespVO>
 
 /** 加载省市区 */
 export type SurveyAreaLoader = () => Promise<SurveyAreaNode[]>

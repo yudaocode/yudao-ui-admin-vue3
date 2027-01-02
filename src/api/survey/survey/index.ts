@@ -12,6 +12,13 @@ import request from '@/config/axios'
 import { config } from '@/config/axios/config'
 import { getAccessToken, getTenantId, getVisitTenantId } from '@/utils/auth'
 
+/** OCR 配置状态 Response VO */
+export interface SurveyOcrStatusRespVO {
+  enabled: boolean // 是否已配置服务商
+  client: string // 服务商
+  clientName: string // 服务商名称
+}
+
 /** 问卷分页 Request VO */
 export interface SurveyPageReqVO extends PageParam {
   viewType: number // 视图类型，参见 SurveyViewTypeEnum 枚举
@@ -746,4 +753,9 @@ export const updateSurveyShareQueriesSetting = async (
   data: SurveySettingUpdateShareQueriesReqVO
 ) => {
   return await request.put<boolean>({ url: '/survey/survey/update-share-queries', data })
+}
+
+/** 获取 OCR 配置状态 */
+export const getSurveyOcrStatus = async () => {
+  return await request.get<SurveyOcrStatusRespVO>({ url: '/survey/survey/ocr-status' })
 }

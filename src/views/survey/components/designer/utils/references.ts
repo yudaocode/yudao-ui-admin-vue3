@@ -15,6 +15,7 @@ import {
   getConditionValueKeys,
   getKeys,
   getNestedKeys,
+  getOcrConfig,
   getQuestionMap,
   getQuestionOrderMap,
   isChoiceType,
@@ -24,6 +25,7 @@ import {
   parsePipingReferences,
   remapFormula
 } from '../../schema'
+import { filterOcrMappings } from './ocr'
 import { mapList, mapQuestionTexts, patchObject } from './question'
 import { mapDefaultKeys } from './remap'
 
@@ -36,13 +38,14 @@ export type SurveyReferenceKind =
   | 'formula' // 公式
   | 'piping' // 文案引用
   | 'evaluation' // 测评计分
+  | 'ocr' // OCR 字段回填
 
 /** 对题目的一处引用 */
 export interface SurveyReference {
   kind: SurveyReferenceKind // 引用方式
   questionKey: string // 被引用的题目
   subKeys: string[] // 引用到的选项、行、列、填空项或子题
-  ownerKey?: string // 公式、文案所在的题目
+  ownerKey?: string // 公式、文案、OCR 配置所在的题目
   ruleId?: string // 逻辑规则编号
   index?: number // 条件在规则中的下标
 }
@@ -73,7 +76,7 @@ function getPipingKeys(question: SurveyQuestion): string[] {
   return [...keys]
 }
 
-/** 收集逻辑、公式、文案与测评中的全部引用 */
+/** 收集逻辑、公式、文案、OCR 配置与测评中的全部引用 */
 function collectReferences(schema: SurveySchema): SurveyReference[] {
   const result: SurveyReference[] = []
   const questionMap = getQuestionMap(schema)
@@ -110,6 +113,9 @@ function collectReferences(schema: SurveySchema): SurveyReference[] {
     for (const questionKey of getPipingKeys(question)) {
       result.push({ kind: 'piping', questionKey, subKeys: [], ownerKey })
     }
+    for (const { targetKey } of getOcrConfig(question)?.mappings ?? []) {
+      result.push({ kind: 'ocr', questionKey: targetKey, subKeys: [], ownerKey })
+    }
   }
   schema.evaluation?.items?.forEach(({ questionKey, scores, correctKeys }) => {
     const subKeys = [...Object.keys(scores ?? {}), ...(correctKeys ?? [])]
@@ -133,7 +139,7 @@ function getFormulaKeys(question: SurveyQuestion): Map<string, Set<string>> {
   return result
 }
 
-/** 删除题目会影响的引用；一同删除的题目自身的公式与文案不算 */
+/** 删除题目会影响的引用；一同删除的题目自身的公式、文案与 OCR 配置不算 */
 export function getRemovalReferences(schema: SurveySchema, keys: string[]): SurveyReference[] {
   return collectReferences(schema).filter(
     (reference) =>
@@ -170,6 +176,9 @@ function getOrderConflicts(schema: SurveySchema): SurveyReference[] {
     const order = getOrder(reference.questionKey)
     if (order === undefined) {
       return false
+    }
+    if (reference.kind === 'ocr') {
+      return false // 识别结果可以回填到任意位置的题目
     }
     if (reference.ownerKey) {
       return order >= (getOrder(reference.ownerKey) ?? -1)
@@ -356,10 +365,15 @@ export function clearReferences(
       return next ? [next] : []
     }),
     questions: mapList(schema.questions, (question) => {
-      const keys = references
-        .filter((reference) => reference.kind === 'piping' && reference.ownerKey === question.key)
-        .map((reference) => reference.questionKey)
-      return keys.length > 0 ? clearPiping(question, keys) : question
+      const items = references.filter((reference) => reference.ownerKey === question.key)
+      const getKindKeys = (kind: SurveyReferenceKind) =>
+        items.filter((item) => item.kind === kind).map((item) => item.questionKey)
+      const pipingKeys = getKindKeys('piping')
+      const ocrKeys = getKindKeys('ocr')
+      return filterOcrMappings(
+        pipingKeys.length > 0 ? clearPiping(question, pipingKeys) : question,
+        (mapping) => !ocrKeys.includes(mapping.targetKey)
+      )
     })
   }
   if (schema.evaluation && evaluationKeys.length > 0) {

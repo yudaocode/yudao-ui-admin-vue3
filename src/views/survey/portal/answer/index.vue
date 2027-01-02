@@ -8,6 +8,7 @@ import {
   getPortalAnswerForm,
   getPortalAnswerQuota,
   getPortalAnswerUserSimpleList,
+  recognizeSurveyPortalOcr,
   savePortalAnswerDraft,
   searchPortalAnswerOptionList,
   sendPortalAnswerSmsCode,
@@ -93,6 +94,11 @@ async function loadForm() {
 /** 上传文件 */
 function handleUpload(questionKey: string, file: File) {
   return uploadPortalAnswerFile(id!, questionKey, file, form.value?.version)
+}
+
+/** 识别图片 */
+function handleRecognizeOcr(questionKey: string, file: File) {
+  return recognizeSurveyPortalOcr(id!, questionKey, file)
 }
 
 /** 搜索外部选项，并入当前问卷 */
@@ -267,6 +273,8 @@ onMounted(loadForm)
         :show-save-draft="Boolean(form.tempSaveEnabled)"
         :saving-draft="savingDraft"
         :upload-file="handleUpload"
+        :ocr-enabled="form.ocrEnabled"
+        :recognize-ocr="handleRecognizeOcr"
         :load-area-tree="getAreaTree"
         :load-user-list="getPortalAnswerUserSimpleList"
         :load-dept-list="getPortalAnswerDeptSimpleList"

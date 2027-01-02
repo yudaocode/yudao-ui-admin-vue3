@@ -6,12 +6,14 @@ import type {
   SurveyQuestion,
   SurveySchema
 } from '@/api/survey/types'
+import type { SurveyOcrFillItem } from '@/views/survey/utils'
 import type { SurveyAnswerError, SurveyEvaluateResult } from '../schema'
 
 import type {
   SurveyAnswerSheetItem,
   SurveyAreaLoader,
   SurveyDeptLoader,
+  SurveyOcrRecognizer,
   SurveyOptionSearcher,
   SurveyQuota,
   SurveyRendererMode,
@@ -25,6 +27,7 @@ import { useElementSize } from '@vueuse/core'
 
 import { cloneDeep, toPlainText } from '@/utils'
 import { SurveyLogoPositionEnum, SurveyQuestionTypeEnum } from '@/utils/constants'
+import { fillOcrAnswers } from '@/views/survey/utils'
 
 import {
   applySetValueRules,
@@ -74,6 +77,8 @@ const props = withDefaults(
     loadDeptList?: SurveyDeptLoader // 可选部门，免登录页面不传，对应题目不可选择
     searchOptions?: SurveyOptionSearcher // 搜索外部选项的方法，不传时只在已加载的选项中搜索
     sendSmsCode?: SurveySmsSender // 发送短信验证码的方法，仅填写模式使用
+    ocrEnabled?: boolean // 后端是否已配置 OCR 服务商，没有配置时不展示识图按钮
+    recognizeOcr?: SurveyOcrRecognizer // 识别图片的方法，预览时不传，识图按钮不可用
     voteStats?: SurveyVoteStats // 实时票数，预览时不传，使用示例票数
     maxUploadMb?: number // 单文件上限，单位 MB
     submitting?: boolean // 是否提交中
@@ -104,6 +109,7 @@ const checkedKeys = shallowRef(new Set<string>()) // 已校验过的题目，之
 const pageId = ref('')
 const pageIndex = ref(0)
 const activeKey = ref('') // 最近操作的题目，用于在答题卡中标出当前位置
+const recognizing = ref(0) // 识别中的图片数，不为 0 时不能翻页和提交
 const shuffleSeed = ref(createShuffleSeed()) // 本轮作答的乱序种子，作答期间不变，避免顺序跳动
 let matchedRuleIds = new Set<string>() // 当前成立的赋值规则编号
 
@@ -178,15 +184,22 @@ const context = createRenderContext({
   searchOptions: () => props.searchOptions,
   sendSmsCode: () => props.sendSmsCode,
   smsCodes,
+  ocrEnabled: () => !!props.ocrEnabled && (props.mode === 'preview' || !!props.recognizeOcr),
+  recognizeOcr: handleRecognizeOcr,
   checkQuestion
 })
 provide(SURVEY_RENDER_CONTEXT, context)
 
 const { t } = context
-const uploading = computed(() => context.pendingUploads.value > 0)
-const submitLabel = computed(() => {
-  if (uploading.value) {
+const busyText = computed(() => {
+  if (context.pendingUploads.value > 0) {
     return t('uploading')
+  }
+  return recognizing.value > 0 ? t('ocrRecognizing') : ''
+}) // 上传、识别的进度文案；不为空时不能翻页和提交，避免丢失结果
+const submitLabel = computed(() => {
+  if (busyText.value) {
+    return busyText.value
   }
   if (props.submitting) {
     return t('submitting')
@@ -268,10 +281,41 @@ function handleChange(question: SurveyQuestion, value: SurveyAnswerValue) {
   } else {
     data[question.key] = value
   }
+  applyAnswers(data)
+}
+
+/** 应用修改后的答案，并执行赋值规则 */
+function applyAnswers(data: SurveyAnswers) {
   const applied = applySetValueRules(contentSchema.value, data, matchedRuleIds, isQuestionEditable)
   matchedRuleIds = applied.matchedRuleIds
   answers.value = applied.answers
   emit('update:modelValue', applied.answers)
+}
+
+/** 识别图片并回填，返回已回填的题目；回填后立即校验，提示需要修改的内容 */
+async function handleRecognizeOcr(questionKey: string, file: File): Promise<SurveyOcrFillItem[]> {
+  if (!props.recognizeOcr) {
+    return []
+  }
+  recognizing.value++
+  try {
+    const data = await props.recognizeOcr(questionKey, file)
+    // 识别期间仍可作答，以最新的答案为准
+    const filled = fillOcrAnswers(
+      contentSchema.value,
+      questionKey,
+      data,
+      answers.value,
+      isQuestionEditable
+    )
+    if (filled.items.length > 0) {
+      applyAnswers(filled.answers)
+      filled.items.forEach((item) => checkQuestion(item.questionKey))
+    }
+    return filled.items
+  } finally {
+    recognizing.value--
+  }
 }
 
 /** 记录当前成立的赋值规则；恢复的草稿、已提交的答卷不重新赋值，避免覆盖已修改的内容 */
@@ -471,7 +515,7 @@ defineExpose({ validate, getAnswers, reset, scrollToQuestion })
         :items="answerSheetItems"
         :current-key="currentKey"
         :compact="compact"
-        :disabled="submitting || uploading"
+        :disabled="submitting || !!busyText"
         @select="scrollToQuestion"
       />
       <div class="survey-body" @focusin="handleFocus">
@@ -510,7 +554,7 @@ defineExpose({ validate, getAnswers, reset, scrollToQuestion })
             v-if="pageIndex > 0"
             type="button"
             class="survey-button"
-            :disabled="submitting || uploading"
+            :disabled="submitting || !!busyText"
             @click="handlePage(-1)"
           >
             {{ t('previousPage') }}
@@ -522,7 +566,7 @@ defineExpose({ validate, getAnswers, reset, scrollToQuestion })
             v-if="showSaveDraft && editable"
             type="button"
             class="survey-button"
-            :disabled="savingDraft || submitting || uploading"
+            :disabled="savingDraft || submitting || !!busyText"
             :aria-busy="savingDraft"
             @click="handleSaveDraft"
           >
@@ -532,17 +576,17 @@ defineExpose({ validate, getAnswers, reset, scrollToQuestion })
             v-if="!isLastPage"
             type="button"
             class="survey-button is-primary"
-            :disabled="uploading"
+            :disabled="!!busyText"
             @click="handlePage(1)"
           >
-            {{ uploading ? t('uploading') : t('nextPage') }}
+            {{ busyText || t('nextPage') }}
           </button>
           <button
             v-else-if="editable"
             type="button"
             class="survey-button is-primary"
-            :disabled="submitting || uploading || savingDraft"
-            :aria-busy="submitting || uploading"
+            :disabled="submitting || !!busyText || savingDraft"
+            :aria-busy="submitting || !!busyText"
             @click="handleSubmit"
           >
             {{ submitLabel }}
@@ -568,7 +612,7 @@ defineExpose({ validate, getAnswers, reset, scrollToQuestion })
         side
         :items="answerSheetItems"
         :current-key="currentKey"
-        :disabled="submitting || uploading"
+        :disabled="submitting || !!busyText"
         @select="scrollToQuestion"
       />
     </div>

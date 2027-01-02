@@ -12,6 +12,7 @@ import { getIntProp, getNumberProp, getProp, isSmsVerified, toText } from '../sc
 import { useRenderContext } from './context'
 import AnswerText from './controls/answer-text.vue'
 import NumberField from './controls/number-field.vue'
+import OcrButton from './controls/ocr-button.vue'
 import SmsCodeField from './controls/sms-code-field.vue'
 import { SMS_CODE_COLUMN_KEY } from './validation'
 
@@ -142,6 +143,7 @@ function handleScanSuccess(value: string) {
     >
       {{ getCodePointLength(text) }} / {{ maxLength }}
     </div>
+    <OcrButton v-if="!child" :question="question" :label="t('ocrFill')" :disabled="disabled" />
     <SmsCodeField
       v-if="showSmsCode"
       :question="question"

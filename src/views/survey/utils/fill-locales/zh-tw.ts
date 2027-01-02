@@ -254,6 +254,16 @@ export const zhTW: Record<SurveyTextKey, string> = {
   scanCameraFailed: '相機啟動失敗，請重試',
   scanUseImage: '改用圖片辨識',
   scanCameraTip: '將條碼或 QR Code 放入畫面中，辨識成功後自動處理',
+  // 识图填入
+  ocrFill: '識圖填入',
+  ocrUpload: '拍照/選圖 OCR 辨識回填',
+  ocrRecognizing: '辨識中',
+  ocrSuccess: '辨識成功，已自動回填 {count} 項，請核對',
+  ocrEmpty: '沒有辨識到可回填的內容，請更換清晰圖片重試',
+  ocrFailed: '辨識失敗，請重試',
+  ocrTooLarge: '圖片不能超過 {size} MB',
+  ocrFileType: '僅支援 JPG、PNG、WEBP、BMP 圖片',
+  ocrPreview: '預覽模式不會呼叫真實 OCR',
   // 校验；简体中文须与 components/schema/answer.ts、components/widgets/validation.ts 中的提示一致，据此识别并翻译
   errorItem: '「{label}」{message}',
   errorRequired: '此題為必答題',

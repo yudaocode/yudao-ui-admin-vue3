@@ -336,5 +336,10 @@ export function describeReference(
         text: `测评对 ${label} 计分`,
         effect: '移除对应的计分'
       }
+    case 'ocr':
+      return {
+        text: `${owner} 的 OCR 识别结果回填到 ${label}`,
+        effect: '移除对应的回填字段'
+      }
   }
 }

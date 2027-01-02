@@ -260,6 +260,16 @@ export const jaJP: Record<SurveyTextKey, string> = {
   scanCameraFailed: 'カメラを起動できませんでした。再試行してください',
   scanUseImage: '画像から読み取る',
   scanCameraTip: 'コードを画面内に収めてください。読み取り後、自動的に入力されます',
+  // 识图填入
+  ocrFill: '画像から入力',
+  ocrUpload: '撮影・画像選択で OCR 自動入力',
+  ocrRecognizing: '読み取り中',
+  ocrSuccess: '読み取りが完了し、{count} 件を自動入力しました。内容をご確認ください',
+  ocrEmpty: '入力できる内容を読み取れませんでした。鮮明な画像でお試しください',
+  ocrFailed: '読み取れませんでした。再試行してください',
+  ocrTooLarge: '画像は {size} MB 以下にしてください',
+  ocrFileType: 'JPG、PNG、WEBP、BMP の画像のみ対応しています',
+  ocrPreview: 'プレビューでは OCR を実行しません',
   // 校验；简体中文须与 components/schema/answer.ts、components/widgets/validation.ts 中的提示一致，据此识别并翻译
   errorItem: '「{label}」：{message}',
   errorRequired: 'この質問は必須です',

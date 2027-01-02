@@ -2,6 +2,7 @@ import type {
   SurveyAnswers,
   SurveyFormQuotaRespVO,
   SurveyFormRespVO,
+  SurveyOcrRecognizeRespVO,
   SurveyOption,
   SurveySchema,
   SurveyScoreResultVO,
@@ -136,6 +137,24 @@ export const uploadPortalAnswerFile = async (
   data.append('file', file)
   return await request.post<SurveyUploadRespVO>({
     url: '/survey/portal/answer/upload',
+    data,
+    headersType: 'multipart/form-data',
+    timeout: 120000
+  })
+}
+
+/** 识别内部填报的图片，识别场景以题目配置为准 */
+export const recognizeSurveyPortalOcr = async (
+  surveyId: number,
+  questionKey: string,
+  file: File
+) => {
+  const data = new FormData()
+  data.append('surveyId', String(surveyId))
+  data.append('questionKey', questionKey)
+  data.append('file', file)
+  return await request.post<SurveyOcrRecognizeRespVO>({
+    url: '/survey/portal/answer/ocr-recognize',
     data,
     headersType: 'multipart/form-data',
     timeout: 120000

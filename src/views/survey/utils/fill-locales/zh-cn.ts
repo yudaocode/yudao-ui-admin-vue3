@@ -252,6 +252,16 @@ export const zhCN = {
   scanCameraFailed: '摄像头启动失败，请重试',
   scanUseImage: '改用图片识别',
   scanCameraTip: '将条码或二维码放入画面中，识别成功后自动处理',
+  // 识图填入
+  ocrFill: '识图填入',
+  ocrUpload: '拍照/选图 OCR 识别回填',
+  ocrRecognizing: '识别中',
+  ocrSuccess: '识别成功，已自动回填 {count} 项，请核对',
+  ocrEmpty: '没有识别到可回填的内容，请更换清晰图片重试',
+  ocrFailed: '识别失败，请重试',
+  ocrTooLarge: '图片不能超过 {size} MB',
+  ocrFileType: '仅支持 JPG、PNG、WEBP、BMP 图片',
+  ocrPreview: '预览模式不调用真实 OCR',
   // 校验；简体中文须与 components/schema/answer.ts、components/widgets/validation.ts 中的提示一致，据此识别并翻译
   errorItem: '「{label}」{message}',
   errorRequired: '此题为必答题',

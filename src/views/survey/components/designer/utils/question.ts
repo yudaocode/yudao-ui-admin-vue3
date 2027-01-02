@@ -30,6 +30,7 @@ import {
   SURVEY_MATRIX_NUMBER_TYPES,
   SURVEY_MULTI_CHOICE_TYPES,
   SURVEY_NUMBER_TYPES,
+  SURVEY_OCR_TYPES,
   SURVEY_OPTION_DESCRIPTION_TYPES,
   SURVEY_TEXT_TYPES
 } from '../../schema'
@@ -386,6 +387,9 @@ export function convertQuestion(question: SurveyQuestion, type: string): SurveyQ
     const kept = Object.entries(question.props ?? {}).filter(
       ([name, value]) => value && TEXT_KEPT_PROPS.includes(name) && names.includes(name)
     )
+    if (question.props?.ocr && SURVEY_OCR_TYPES.includes(type)) {
+      kept.push(['ocr', question.props.ocr])
+    }
     result.props = kept.length > 0 ? Object.fromEntries(kept) : undefined
   }
   return patchObject(result, { props: result.props })

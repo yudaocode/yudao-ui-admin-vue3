@@ -3,6 +3,7 @@ import type {
   SurveyEvaluationConfig,
   SurveyEvaluationLevel,
   SurveyLogicRule,
+  SurveyOcrMapping,
   SurveyOption,
   SurveyQuestion,
   SurveySchema
@@ -45,7 +46,7 @@ export function mapDefaultKeys(
 }
 
 /**
- * 重新生成问卷内容的全部 Key，并同步逻辑、公式、Piping 与测评中的引用
+ * 重新生成问卷内容的全部 Key，并同步逻辑、公式、Piping、OCR 字段映射与测评中的引用
  *
  * 题目 Key 与选项、行、列等子 Key 各用一份新旧对应；子 Key 相同的始终映射为相同的新 Key，
  * 选项关联依赖的「同源共用 Key」关系因此得以保留。题目之间、同一列表之内重复的 Key 视为错误数据，
@@ -157,6 +158,10 @@ export function remapSchemaKeys(
     if (props?.defaultValue && isChoiceType(question.type) && !isDynamicOption(question)) {
       props.defaultValue = mapDefaultKeys(props.defaultValue, mapSubKey)
     }
+    // 单独复制题目时，回填到其它题目的映射保持不变
+    props?.ocr?.mappings?.forEach((mapping: SurveyOcrMapping) => {
+      mapping.targetKey = mapQuestionKey(mapping.targetKey)
+    })
     for (const name of ['content', 'template', 'lowText', 'highText']) {
       if (typeof props?.[name] === 'string') {
         props[name] = remapText(props[name])

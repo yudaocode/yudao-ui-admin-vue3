@@ -6,6 +6,7 @@ import type { SurveyAnswers, SurveyQuotaRespVO, SurveySchema } from '@/api/surve
 import {
   createSurveyAnswer,
   getSurveyAnswer,
+  recognizeSurveyAnswerOcr,
   updateSurveyAnswer,
   uploadSurveyAnswerFile
 } from '@/api/survey/answer'
@@ -13,12 +14,13 @@ import {
   getPortalAnswerDeptSimpleList,
   getPortalAnswerUserSimpleList
 } from '@/api/survey/portal/answer'
-import { getSurveySetting, getSurveyVersion } from '@/api/survey/survey'
+import { getSurveyOcrStatus, getSurveySetting, getSurveyVersion } from '@/api/survey/survey'
 import { getSurveyOptionQuotaList } from '@/api/survey/survey/option-quota'
 import { getAreaTree } from '@/api/system/area'
 import { SurveyPaginationModeEnum, SurveyShareQueryFieldPermissionEnum } from '@/utils/constants'
 import {
   createDefaultAnswers,
+  hasOcrQuestion,
   parseSchema,
   relaxRandomDrawPool
 } from '@/views/survey/components/schema'
@@ -55,6 +57,7 @@ const answers = shallowRef<SurveyAnswers>({})
 const quotas = shallowRef<SurveyQuotaRespVO[]>([])
 const channels = ref<SurveySettingChannelVO[]>([])
 const serverTime = ref(Date.now())
+const ocrEnabled = ref(false) // 后端是否已配置 OCR 服务商
 let initialData = { ...defaultData } // 加载完成时的表单，用于判断是否有未保存的修改
 let initialAnswers: SurveyAnswers = {} // 加载完成时的答案
 let openKey = 0 // 打开次数，用于丢弃已关闭或重新打开前的加载结果
@@ -74,6 +77,7 @@ async function open(id?: number) {
   formData.value = { ...defaultData, id }
   schema.value = undefined
   answers.value = {}
+  ocrEnabled.value = false
   drawerVisible.value = true
   loading.value = true
   try {
@@ -81,6 +85,7 @@ async function open(id?: number) {
     serverTime.value = Date.now()
     initialData = { ...formData.value }
     initialAnswers = answers.value
+    loadOcrStatus(key)
   } catch (error) {
     if (key === openKey) {
       drawerVisible.value = false
@@ -158,9 +163,29 @@ async function loadQuotas(key: number) {
     })
 }
 
+/** 加载 OCR 配置状态；没有题目启用识图填表时不需要 */
+async function loadOcrStatus(key: number) {
+  if (!hasOcrQuestion(schema.value?.questions)) {
+    return
+  }
+  try {
+    const { enabled } = await getSurveyOcrStatus()
+    if (key === openKey) {
+      ocrEnabled.value = enabled
+    }
+  } catch {
+    // 加载失败时不展示识图按钮，仍可手动填写
+  }
+}
+
 /** 上传文件 */
 function handleUpload(questionKey: string, file: File) {
   return uploadSurveyAnswerFile(surveyId.value, questionKey, file, formData.value.version)
+}
+
+/** 识别图片 */
+function handleRecognizeOcr(questionKey: string, file: File) {
+  return recognizeSurveyAnswerOcr(surveyId.value, questionKey, file, formData.value.version)
 }
 
 /** 保存 */
@@ -289,6 +314,8 @@ defineExpose({ open })
           :submitting="formLoading"
           submit-text="保存"
           :upload-file="handleUpload"
+          :ocr-enabled="ocrEnabled"
+          :recognize-ocr="handleRecognizeOcr"
           :load-area-tree="getAreaTree"
           :load-user-list="getPortalAnswerUserSimpleList"
           :load-dept-list="getPortalAnswerDeptSimpleList"

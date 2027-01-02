@@ -70,6 +70,19 @@ export interface SurveyScoreConfig {
   required?: boolean // 追问是否必填
 }
 
+/** OCR 字段回填映射 */
+export interface SurveyOcrMapping {
+  field: string // 识别字段，参见 SurveyOcrSceneOptions 中场景的 fields
+  targetKey: string // 回填的题目 Key
+}
+
+/** OCR 识图填表配置，保存在题型属性 ocr 中 */
+export interface SurveyOcrConfig {
+  enabled: boolean // 是否启用
+  scene?: string // 识别场景，参见 SurveyOcrSceneEnum 枚举
+  mappings?: SurveyOcrMapping[] // 字段映射，为空时文本题将主要字段回填到本题
+}
+
 /** 逻辑条件 */
 export interface SurveyLogicCondition {
   questionKey: string // 条件题 Key
@@ -298,6 +311,7 @@ export interface SurveyFormRespVO {
       counts: Record<string, number> // 选项 Key → 票数，没有票的选项不出现
     }
   > // 实时票数，题目 Key → 票数；没有开启展示的题目不出现
+  ocrEnabled?: boolean // 是否已配置 OCR 服务商，没有配置时不展示识图按钮
 }
 
 /** 名额余量 Response VO */
@@ -312,6 +326,14 @@ export interface SurveyUploadRespVO {
   name: string // 文件名
   url: string // 文件地址
   size: number // 文件大小，单位字节
+}
+
+/** OCR 识别 Response VO */
+export interface SurveyOcrRecognizeRespVO {
+  scene: string // 识别场景，参见 SurveyOcrSceneEnum 枚举
+  client: string // 服务商
+  rawText?: string | null // 识别的全文
+  fields: Record<string, string> // 识别字段 → 内容，没有识别到的字段不出现
 }
 
 /** 单题得分明细 */

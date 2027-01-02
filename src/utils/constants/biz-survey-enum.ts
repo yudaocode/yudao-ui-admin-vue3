@@ -581,3 +581,55 @@ export const SurveyWebhookLogStatusEnum = {
   SUCCESS: 20, // 成功
   FAILED: 30 // 失败
 } as const
+
+/** 问卷 OCR 识别场景 */
+export const SurveyOcrSceneEnum = {
+  GENERAL_TEXT: 'general_text', // 通用文字
+  ID_CARD: 'id_card', // 身份证
+  BUSINESS_LICENSE: 'business_license', // 营业执照
+  BANK_CARD: 'bank_card' // 银行卡
+} as const
+
+export const SurveyOcrSceneOptions = [
+  {
+    label: '通用文字',
+    value: SurveyOcrSceneEnum.GENERAL_TEXT,
+    defaultField: 'text',
+    fields: [{ field: 'text', label: '识别文字' }]
+  },
+  {
+    label: '身份证',
+    value: SurveyOcrSceneEnum.ID_CARD,
+    defaultField: 'idNumber',
+    fields: [
+      { field: 'name', label: '姓名' },
+      { field: 'idNumber', label: '身份证号' },
+      { field: 'gender', label: '性别' },
+      { field: 'nation', label: '民族' },
+      { field: 'birthDate', label: '出生日期' },
+      { field: 'address', label: '住址' }
+    ]
+  },
+  {
+    label: '营业执照',
+    value: SurveyOcrSceneEnum.BUSINESS_LICENSE,
+    defaultField: 'creditCode',
+    fields: [
+      { field: 'companyName', label: '企业名称' },
+      { field: 'creditCode', label: '统一社会信用代码' },
+      { field: 'legalPerson', label: '法定代表人' },
+      { field: 'address', label: '住所' },
+      { field: 'registerDate', label: '成立日期' }
+    ]
+  },
+  {
+    label: '银行卡',
+    value: SurveyOcrSceneEnum.BANK_CARD,
+    defaultField: 'bankCardNo',
+    fields: [
+      { field: 'bankCardNo', label: '银行卡号' },
+      { field: 'bankName', label: '开户银行' },
+      { field: 'cardType', label: '卡类型' }
+    ]
+  }
+] // 问卷 OCR 识别场景选项，fields 为可提取的字段，defaultField 为默认回填到本题的主要字段

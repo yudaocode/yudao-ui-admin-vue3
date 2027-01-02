@@ -261,6 +261,16 @@ export const koKR: Record<SurveyTextKey, string> = {
   scanCameraFailed: '카메라를 시작하지 못했습니다. 다시 시도해 주세요',
   scanUseImage: '이미지로 인식하기',
   scanCameraTip: '코드를 화면 안에 맞춰 주세요. 인식되면 자동으로 입력됩니다',
+  // 识图填入
+  ocrFill: '이미지로 입력',
+  ocrUpload: '촬영/이미지 선택으로 OCR 자동 입력',
+  ocrRecognizing: '인식 중',
+  ocrSuccess: '인식되어 {count}개 항목을 자동으로 입력했습니다. 내용을 확인해 주세요',
+  ocrEmpty: '입력할 내용을 찾지 못했습니다. 더 선명한 이미지로 다시 시도해 주세요',
+  ocrFailed: '인식하지 못했습니다. 다시 시도해 주세요',
+  ocrTooLarge: '이미지는 {size} MB를 초과할 수 없습니다',
+  ocrFileType: 'JPG, PNG, WEBP, BMP 이미지만 지원합니다',
+  ocrPreview: '미리보기에서는 실제 OCR을 호출하지 않습니다',
   // 校验；简体中文须与 components/schema/answer.ts、components/widgets/validation.ts 中的提示一致，据此识别并翻译
   errorItem: '"{label}": {message}',
   errorRequired: '필수 문항입니다',

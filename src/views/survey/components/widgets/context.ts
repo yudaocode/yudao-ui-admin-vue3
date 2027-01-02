@@ -3,6 +3,7 @@ import type { Component, ComputedRef, InjectionKey, Ref } from 'vue'
 import type { SurveyDeptSimpleRespVO, SurveyUserSimpleRespVO } from '@/api/survey/portal/answer'
 import type { SurveyQuestion } from '@/api/survey/types'
 import type { SurveyTranslator } from '@/views/survey/utils/fill-i18n'
+import type { SurveyOcrFillItem } from '@/views/survey/utils'
 import type { SurveySlot } from '../schema'
 import type {
   SurveyAreaLoader,
@@ -59,6 +60,8 @@ export interface SurveyRenderContext {
   sendSmsCode: ComputedRef<SurveySmsSender | undefined>
   smsCodes: Ref<Record<string, string>> // 已填写的短信验证码，题目 Key → 验证码
   smsSentTimes: Ref<Record<string, number>> // 短信验证码的发送时间，翻页后仍可继续倒计时
+  ocrEnabled: ComputedRef<boolean> // 是否展示识图按钮
+  recognizeOcr: (questionKey: string, file: File) => Promise<SurveyOcrFillItem[]> // 识别图片并回填，返回已回填的题目
   checkQuestion: (questionKey: string) => void // 立即校验单题并展示错误，用于扫码回填等不经过键盘输入的场景
   getWidget: (type: string) => Component | undefined // 获取题型对应的组件，供子表单渲染子题
   renderHtml: (html?: string) => string // 替换引用后的富文本，答案已转义
@@ -83,6 +86,8 @@ export interface SurveyRenderContextOptions {
   searchOptions?: () => SurveyOptionSearcher | undefined
   sendSmsCode?: () => SurveySmsSender | undefined
   smsCodes?: Ref<Record<string, string>>
+  ocrEnabled?: () => boolean
+  recognizeOcr?: (questionKey: string, file: File) => Promise<SurveyOcrFillItem[]>
   checkQuestion?: (questionKey: string) => void
 }
 
@@ -198,6 +203,9 @@ export function createRenderContext(options: SurveyRenderContextOptions = {}): S
     sendSmsCode: computed(() => options.sendSmsCode?.()),
     smsCodes: options.smsCodes ?? shallowRef({}),
     smsSentTimes: shallowRef({}),
+    ocrEnabled: computed(() => options.ocrEnabled?.() ?? false),
+    recognizeOcr: async (questionKey, file) =>
+      (await options.recognizeOcr?.(questionKey, file)) ?? [],
     checkQuestion: (questionKey) => options.checkQuestion?.(questionKey),
     getWidget: () => undefined,
     renderHtml: (html) => html ?? '',

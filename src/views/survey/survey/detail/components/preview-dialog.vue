@@ -9,7 +9,7 @@ import {
   getPortalAnswerDeptSimpleList,
   getPortalAnswerUserSimpleList
 } from '@/api/survey/portal/answer'
-import { createSurveyPreviewCode } from '@/api/survey/survey'
+import { createSurveyPreviewCode, getSurveyOcrStatus } from '@/api/survey/survey'
 import { getSurveyOptionQuotaList } from '@/api/survey/survey/option-quota'
 import { getAreaTree } from '@/api/system/area'
 import { useClipboard } from '@/hooks/web/useClipboard'
@@ -18,7 +18,8 @@ import { SurveyLocaleSwitch, useSurveyLocale } from '@/views/survey/components/f
 import {
   buildDrawnSchema,
   createDefaultAnswers,
-  drawQuestionKeys
+  drawQuestionKeys,
+  hasOcrQuestion
 } from '@/views/survey/components/schema'
 import { SurveyRenderer } from '@/views/survey/components/widgets'
 import { getSurveyPreviewUrl } from '@/views/survey/utils'
@@ -40,6 +41,7 @@ const answers = ref<SurveyAnswers>({})
 const drawnQuestionKeys = ref<string[]>() // 本次预览抽中的题目，重新作答时重新抽取
 const quotas = ref<SurveyQuotaRespVO[]>([])
 const serverTime = ref(Date.now())
+const ocrEnabled = ref(false) // 后端是否已配置 OCR 服务商
 const rendererKey = ref(0) // 重新作答时重建填报组件，回到第一页
 const previewUrl = ref('') // 手机预览链接，关闭弹窗后清空
 const previewLoading = ref(false)
@@ -49,9 +51,11 @@ async function open(data: SurveyPreviewOptions) {
   options.value = data
   requestedLocale.value = ''
   quotas.value = []
+  ocrEnabled.value = false
   previewLoading.value = false
   dialogVisible.value = true
   handleReset()
+  loadOcrStatus(data)
   loading.value = !!data.surveyId
   if (!data.surveyId) {
     return
@@ -83,6 +87,21 @@ async function open(data: SurveyPreviewOptions) {
     if (options.value === data) {
       loading.value = false
     }
+  }
+}
+
+/** 加载 OCR 配置状态；没有题目启用识图填表时不需要 */
+async function loadOcrStatus(data: SurveyPreviewOptions) {
+  if (!hasOcrQuestion(data.schema.questions)) {
+    return
+  }
+  try {
+    const { enabled } = await getSurveyOcrStatus()
+    if (options.value === data) {
+      ocrEnabled.value = enabled
+    }
+  } catch {
+    // 加载失败时不展示识图按钮，仍可预览题目
   }
 }
 
@@ -225,6 +244,7 @@ defineExpose({ open })
           :anonymous="options.anonymous ?? false"
           :quotas="quotas"
           :server-time="serverTime"
+          :ocr-enabled="ocrEnabled"
           :load-area-tree="getAreaTree"
           :load-user-list="getPortalAnswerUserSimpleList"
           :load-dept-list="getPortalAnswerDeptSimpleList"

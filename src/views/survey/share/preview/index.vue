@@ -122,6 +122,7 @@ onMounted(loadPreview)
         :quotas="form.quotas"
         :server-time="form.serverTime"
         :max-upload-mb="form.maxUploadMb"
+        :ocr-enabled="form.ocrEnabled"
         :load-area-tree="getShareAreaTree"
         :vote-stats="form.voteStats"
         @submit="handleSubmit"
