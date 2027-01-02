@@ -35,6 +35,7 @@ import {
   SurveyPanel,
   SurveyRestoredTip,
   SurveySubmitResult,
+  omitReservedParams,
   useFill
 } from '@/views/survey/components/form'
 import { SurveyRenderer } from '@/views/survey/components/widgets'
@@ -268,7 +269,7 @@ async function loadForm() {
     } else {
       formIdentity = identity
       formDraftKey = getDraftKey(`share:${code.value}`, identity)
-      start(data, formDraftKey)
+      start(data, formDraftKey, query.value)
     }
     rendererKey.value++
     stage.value = 'fill'
@@ -407,8 +408,11 @@ async function loadSurvey() {
   const { message: text, state, surveyId, title } = data
   document.title = title
   if (state === SurveyCollectStateEnum.NEED_LOGIN && surveyId) {
-    // 登录守卫会带上目标地址，登录后自动回到员工填写页
-    await router.replace({ name: 'SurveyPortalAnswer', query: { id: surveyId } })
+    // 登录守卫会带上目标地址，登录后自动回到员工填写页；保留用于预填的参数
+    await router.replace({
+      name: 'SurveyPortalAnswer',
+      query: { ...omitReservedParams(query.value), id: surveyId }
+    })
     return
   }
   if (state !== SurveyCollectStateEnum.OPEN) {
@@ -760,7 +764,7 @@ onMounted(initialize)
         ref="rendererRef"
         :key="rendererKey"
         v-model:sms-codes="smsCodes"
-        :class="{ 'scroll-mt-40px': form.answerTimeLimit }"
+        :class="{ 'scroll-mt-40px [--survey-sticky-top:41px]': form.answerTimeLimit }"
         mode="fill"
         :schema="form.schema"
         :model-value="answers"

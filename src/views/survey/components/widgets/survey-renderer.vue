@@ -9,6 +9,7 @@ import type {
 import type { SurveyAnswerError, SurveyEvaluateResult } from '../schema'
 
 import type {
+  SurveyAnswerSheetItem,
   SurveyAreaLoader,
   SurveyDeptLoader,
   SurveyQuota,
@@ -21,7 +22,7 @@ import type {
 
 import { useElementSize } from '@vueuse/core'
 
-import { cloneDeep } from '@/utils'
+import { cloneDeep, toPlainText } from '@/utils'
 import { SurveyLogoPositionEnum, SurveyQuestionTypeEnum } from '@/utils/constants'
 
 import {
@@ -33,9 +34,11 @@ import {
   isAnswerable,
   parsePipingReferences,
   readKey,
+  renderPiping,
   shuffleSchema,
   SURVEY_GENERATED_TYPES
 } from '../schema'
+import AnswerSheet from './answer-sheet.vue'
 import { createRenderContext, SURVEY_RENDER_CONTEXT } from './context'
 import { buildPages } from './pagination'
 import SurveyHeader from './survey-header.vue'
@@ -82,6 +85,7 @@ const emit = defineEmits<{
 const smsCodes = defineModel<Record<string, string>>('smsCodes', { default: () => ({}) }) // 短信验证码，题目 Key → 验证码；不属于答案，也不保存到草稿
 
 const COMPACT_WIDTH = 640 // 容器窄于该宽度时使用手机布局
+const SIDE_SHEET_WIDTH = 1232 // 容器不窄于该宽度时，问卷右侧的空白足够固定展示答题卡
 
 const rootRef = shallowRef<HTMLElement>()
 const { width } = useElementSize(rootRef)
@@ -90,6 +94,7 @@ const initialAnswers = cloneDeep(toRaw(props.modelValue) ?? {})
 const checkedKeys = shallowRef(new Set<string>()) // 已校验过的题目，之后修改时即时更新错误
 const pageId = ref('')
 const pageIndex = ref(0)
+const activeKey = ref('') // 最近操作的题目，用于在答题卡中标出当前位置
 const shuffleSeed = ref(createShuffleSeed()) // 本轮作答的乱序种子，作答期间不变，避免顺序跳动
 
 const isStructure = computed(() => props.mode === 'structure') // 展示全部题目与选项，不受显隐逻辑影响
@@ -132,18 +137,15 @@ const pages = computed(() =>
 )
 const currentPage = computed(() => pages.value[pageIndex.value])
 const isLastPage = computed(() => pageIndex.value >= pages.value.length - 1)
+const inputQuestions = computed(() =>
+  answerableQuestions.value.filter((question) => !SURVEY_GENERATED_TYPES.includes(question.type))
+) // 需要填写的题目；公式、随机编号由系统产生，不计入进度与答题卡
 const progress = computed(() => {
-  // 公式、随机编号由系统产生，不计入进度
-  const questions = answerableQuestions.value.filter(
-    (question) => !SURVEY_GENERATED_TYPES.includes(question.type)
-  )
+  const questions = inputQuestions.value
   if (questions.length === 0) {
     return 100
   }
-  const count = questions.filter(
-    (question) => getVisibleAnswer(question, result.value, answers.value) !== null
-  ).length
-  return Math.round((count / questions.length) * 100)
+  return Math.round((questions.filter(isAnswered).length / questions.length) * 100)
 })
 
 const context = createRenderContext({
@@ -189,6 +191,39 @@ const errorMap = computed(() => {
   return map
 })
 
+const answerSheetVisible = computed(
+  () => editable.value && !!props.schema.style.answerSheetVisible && inputQuestions.value.length > 0
+)
+const sideSheet = computed(() => width.value >= SIDE_SHEET_WIDTH)
+const answerSheetItems = computed<SurveyAnswerSheetItem[]>(() => {
+  if (!answerSheetVisible.value) {
+    return []
+  }
+  return inputQuestions.value.map((question) => ({
+    key: question.key,
+    number: numberMap.value.get(question.key)!,
+    title: toPlainText(renderPiping(question.title, props.schema, answers.value, result.value)),
+    answered: isAnswered(question),
+    missing:
+      isQuestionEditable(question) &&
+      getQuestionErrors(question, result.value, answers.value, context).some(
+        (error) => error.code === 'REQUIRED'
+      )
+  }))
+})
+const currentKey = computed(() => {
+  // 翻页后还没有操作时，以本页第一题为当前位置
+  const questions = inputQuestions.value.filter((question) =>
+    currentPage.value?.questions.some((item) => item.key === question.key)
+  )
+  return (questions.find((question) => question.key === activeKey.value) ?? questions[0])?.key
+}) // 答题卡中的当前题目
+
+/** 题目是否已作答 */
+function isAnswered(question: SurveyQuestion): boolean {
+  return getVisibleAnswer(question, result.value, answers.value) !== null
+}
+
 /** 题目是否可作答 */
 function isQuestionEditable(question: SurveyQuestion): boolean {
   if (!editable.value || SURVEY_GENERATED_TYPES.includes(question.type)) {
@@ -202,6 +237,7 @@ function handleChange(question: SurveyQuestion, value: SurveyAnswerValue) {
   if (!isQuestionEditable(question)) {
     return
   }
+  activeKey.value = question.key
   const data = { ...answers.value }
   if (value === undefined || value === null) {
     delete data[question.key]
@@ -210,6 +246,14 @@ function handleChange(question: SurveyQuestion, value: SurveyAnswerValue) {
   }
   answers.value = data
   emit('update:modelValue', data)
+}
+
+/** 记录正在操作的题目 */
+function handleFocus(event: FocusEvent) {
+  const element = (event.target as HTMLElement).closest<HTMLElement>('[data-question-key]')
+  if (element?.dataset.questionKey) {
+    activeKey.value = element.dataset.questionKey
+  }
 }
 
 /** 切换到指定页 */
@@ -231,6 +275,7 @@ async function scrollToQuestion(questionKey: string) {
   if (index < 0) {
     return
   }
+  activeKey.value = questionKey
   setPage(index)
   await nextTick()
   const element = Array.from(
@@ -278,6 +323,7 @@ function reset() {
   answers.value = props.mode === 'edit' ? cloneDeep(initialAnswers) : {}
   smsCodes.value = {}
   checkedKeys.value = new Set()
+  activeKey.value = ''
   shuffleSeed.value = createShuffleSeed()
   pageId.value = pages.value[0]?.id ?? ''
   emit('update:modelValue', answers.value)
@@ -376,7 +422,15 @@ defineExpose({ validate, getAnswers, reset, scrollToQuestion })
         </div>
         <span class="survey-progress__text">{{ progress }}%</span>
       </div>
-      <div class="survey-body">
+      <AnswerSheet
+        v-if="answerSheetVisible && !sideSheet"
+        :items="answerSheetItems"
+        :current-key="currentKey"
+        :compact="compact"
+        :disabled="submitting || uploading"
+        @select="scrollToQuestion"
+      />
+      <div class="survey-body" @focusin="handleFocus">
         <div v-if="anonymous && editable" class="survey-tip">
           本问卷匿名填写，问卷管理者不会看到你的身份信息
         </div>
@@ -465,6 +519,15 @@ defineExpose({ validate, getAnswers, reset, scrollToQuestion })
         <div v-if="schema.style.footerText">{{ schema.style.footerText }}</div>
       </div>
     </div>
+    <div v-if="answerSheetVisible && sideSheet" class="survey-side">
+      <AnswerSheet
+        side
+        :items="answerSheetItems"
+        :current-key="currentKey"
+        :disabled="submitting || uploading"
+        @select="scrollToQuestion"
+      />
+    </div>
   </div>
 </template>
 
@@ -490,6 +553,15 @@ defineExpose({ validate, getAnswers, reset, scrollToQuestion })
   margin: 0 auto;
   background: var(--survey-surface);
   border-radius: 8px;
+}
+
+// 问卷右侧的空白区，高度与问卷一致，答题卡在其中随滚动吸附
+.survey-side {
+  position: absolute;
+  top: 24px;
+  bottom: 40px;
+  left: calc(50% + 416px);
+  width: 200px;
 }
 
 .survey-progress {

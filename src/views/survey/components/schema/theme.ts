@@ -12,7 +12,7 @@ export interface SurveyTheme {
   backgroundColor: string // 背景色
 }
 
-/** 随主题套用的字段；LOGO、页脚、提交按钮文案、显示项、分页方式与题目随机排序属于问卷自身 */
+/** 随主题套用的字段；LOGO、页脚、提交按钮文案、显示项、分页方式、答题卡与题目随机排序属于问卷自身 */
 export type SurveyThemeStyle = Pick<
   SurveyStyleConfig,
   | 'backgroundColor'
@@ -20,6 +20,7 @@ export type SurveyThemeStyle = Pick<
   | 'backgroundMode'
   | 'headerHeight'
   | 'headerImage'
+  | 'headerVideo'
   | 'primaryColor'
   | 'progressColor'
 >
@@ -113,7 +114,7 @@ function getTheme(key?: string): SurveyTheme {
   return SURVEY_THEMES.find((theme) => theme.key === key) ?? SURVEY_THEMES[0]
 }
 
-/** 外观是否与主题一致：比较配色、图片与图片的展示方式，颜色不区分大小写 */
+/** 外观是否与主题一致：比较配色、图片、页眉视频与它们的展示方式，颜色不区分大小写 */
 export function isSameTheme(style: SurveyStyleConfig, theme: SurveyThemeStyle): boolean {
   return (
     (['primaryColor', 'progressColor', 'backgroundColor'] as const).every(
@@ -122,7 +123,9 @@ export function isSameTheme(style: SurveyStyleConfig, theme: SurveyThemeStyle): 
     (style.backgroundImage || '') === (theme.backgroundImage || '') &&
     (!style.backgroundImage || getBackgroundMode(style) === getBackgroundMode(theme)) &&
     (style.headerImage || '') === (theme.headerImage || '') &&
-    (!style.headerImage || getHeaderHeight(style) === getHeaderHeight(theme))
+    (style.headerVideo || '') === (theme.headerVideo || '') &&
+    ((!style.headerImage && !style.headerVideo) ||
+      getHeaderHeight(style) === getHeaderHeight(theme))
   )
 }
 
@@ -139,7 +142,7 @@ function getHeaderHeight(style: SurveyThemeStyle): number {
   )
 }
 
-/** 取随主题套用的配色与图片；没有的图片显式置空，用于清除原有设置 */
+/** 取随主题套用的配色、图片与页眉视频；没有的显式置空，用于清除原有设置 */
 export function pickThemeFields(theme: SurveyThemeStyle): SurveyThemeStyle {
   return {
     primaryColor: theme.primaryColor,
@@ -148,6 +151,7 @@ export function pickThemeFields(theme: SurveyThemeStyle): SurveyThemeStyle {
     backgroundImage: theme.backgroundImage || undefined,
     backgroundMode: theme.backgroundMode || undefined,
     headerImage: theme.headerImage || undefined,
+    headerVideo: theme.headerVideo || undefined,
     headerHeight: theme.headerHeight || undefined
   }
 }

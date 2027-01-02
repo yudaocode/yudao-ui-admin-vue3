@@ -31,8 +31,9 @@ import {
   applyDeviceLimit,
   applyIpLimit,
   applyResultTypeDefaults,
-  applyWechatAuth,
+  applyWechatAuthDefaults,
   applyWechatLimit,
+  isDraftSupported,
   isIdentifiedAccessMode,
   MAX_ANSWER_TIME_LIMIT,
   MAX_LIMIT_COUNT,
@@ -65,6 +66,7 @@ const richTextDialogRef = ref<InstanceType<typeof SurveyRichTextDialog>>()
 const anonymous = computed(() => setting.value.anonymous)
 const internal = computed(() => formData.value.accessMode === SurveyAccessModeEnum.PRIVATE)
 const limitable = computed(() => isIdentifiedAccessMode(formData.value.accessMode)) // 公开与密码访问没有稳定身份，不能按人限次
+const draftable = computed(() => isDraftSupported(formData.value)) // 能否暂存与回填
 const ipLimited = computed({
   get: () => formData.value.collect.ipLimitCount !== null,
   set: (value) => applyIpLimit(formData.value.collect, value)
@@ -265,9 +267,9 @@ function handleAccessModeChange() {
   applyAccessModeDefaults(formData.value)
 }
 
-/** 切换微信授权：带出仅微信内填写与微信号限制 */
+/** 切换微信授权：带出仅微信内填写与微信号限制；关闭后不能识别填写者时，一并关闭暂存与回填 */
 function handleWechatAuthChange(value: boolean | number | string) {
-  applyWechatAuth(formData.value.collect, Boolean(value))
+  applyWechatAuthDefaults(formData.value, Boolean(value))
 }
 
 /** 切换结果页：外部投票默认开启 IP 限制 */
@@ -715,19 +717,19 @@ async function handleSave() {
         <template #label>
           <Tooltip
             title="云端暂存续填"
-            message="填写者可以把未填完的内容暂存到云端，7 天内换设备继续填写；仅内部员工、外部白名单可开启"
+            message="填写者可以把未填完的内容暂存到云端，7 天内换设备继续填写；内部员工、外部白名单，或开启微信授权填报时可开启"
           />
         </template>
-        <ElSwitch v-model="formData.collect.tempSaveEnabled" :disabled="!limitable" />
+        <ElSwitch v-model="formData.collect.tempSaveEnabled" :disabled="!draftable" />
       </ElFormItem>
       <ElFormItem prop="collect.fillLastAnswer">
         <template #label>
           <Tooltip
             title="自动回填上次答卷"
-            message="再次填写时，自动带出上次提交的有效答卷；仅内部员工、外部白名单的非匿名问卷可开启"
+            message="再次填写时，自动带出上次提交的有效答卷；内部员工、外部白名单，或开启微信授权填报的非匿名问卷可开启"
           />
         </template>
-        <ElSwitch v-model="formData.collect.fillLastAnswer" :disabled="!limitable || anonymous" />
+        <ElSwitch v-model="formData.collect.fillLastAnswer" :disabled="!draftable || anonymous" />
       </ElFormItem>
 
       <!-- 提交之前 -->

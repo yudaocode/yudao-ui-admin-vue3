@@ -14,15 +14,18 @@ import {
   isMultiChoice,
   SURVEY_CAROUSEL_HEIGHT,
   SURVEY_CAROUSEL_INTERVAL,
+  SURVEY_DEFAULT_QUOTA_FULL_TEXT,
   SURVEY_DENIED_EXTENSIONS,
   SURVEY_MAX_COLOR_PRESETS,
   SURVEY_MAX_DYNAMIC_ROWS,
   SURVEY_MAX_OTHER_TEXT_LENGTH,
   SURVEY_MAX_PATTERN_LENGTH,
   SURVEY_MAX_PATTERN_MESSAGE_LENGTH,
+  SURVEY_MAX_QUOTA_FULL_TEXT_LENGTH,
   SURVEY_MAX_TEXT_LENGTH,
   SURVEY_MAX_UPLOAD_COUNT,
   SURVEY_NUMBER_MAX_SCALE,
+  SURVEY_PROP_QUOTA_FULL_TEXT,
   SURVEY_RANDOM_NUMBER_LENGTH
 } from '../../schema'
 
@@ -202,6 +205,17 @@ const plainTextFields: PropField[] = [
   },
   defaultAnswer
 ]
+
+const quotaFullText: PropField = {
+  name: SURVEY_PROP_QUOTA_FULL_TEXT,
+  label: '满额提示文案',
+  control: 'text',
+  maxLength: SURVEY_MAX_QUOTA_FULL_TEXT_LENGTH,
+  placeholder: `默认：${SURVEY_DEFAULT_QUOTA_FULL_TEXT}，可自定义如“名额已抢完”`,
+  tip: '设置了名额的选项或时段满额后展示；名额在「设置 - 名额与预约」中设置',
+  topLevelOnly: true,
+  visible: (question) => !isDynamicOption(question)
+}
 
 const voteFields: PropField[] = [
   {
@@ -396,6 +410,7 @@ export const QUESTION_PROP_FIELDS: Partial<Record<string, PropField[]>> = {
     shuffleOptions,
     ...otherFields,
     defaultAnswer,
+    quotaFullText,
     ...voteFields
   ],
   [SurveyQuestionTypeEnum.CHECKBOX]: [
@@ -404,12 +419,14 @@ export const QUESTION_PROP_FIELDS: Partial<Record<string, PropField[]>> = {
     shuffleOptions,
     ...otherFields,
     defaultAnswer,
+    quotaFullText,
     ...voteFields
   ],
   [SurveyQuestionTypeEnum.IMAGE_RADIO]: [
     ...layoutFields,
     shuffleOptions,
     ...otherFields,
+    quotaFullText,
     ...voteFields
   ],
   [SurveyQuestionTypeEnum.IMAGE_CHECKBOX]: [
@@ -417,18 +434,26 @@ export const QUESTION_PROP_FIELDS: Partial<Record<string, PropField[]>> = {
     ...selectLimitFields,
     shuffleOptions,
     ...otherFields,
+    quotaFullText,
     ...voteFields
   ],
   [SurveyQuestionTypeEnum.IMAGE_HOTSPOT]: [
     { name: 'multiple', label: '允许多选', control: 'switch' },
-    ...selectLimitFields.map((field) => ({ ...field, visible: isMultiChoice }))
+    ...selectLimitFields.map((field) => ({ ...field, visible: isMultiChoice })),
+    quotaFullText
   ],
-  [SurveyQuestionTypeEnum.SELECT_RADIO]: [shuffleOptions, ...otherFields, defaultAnswer],
+  [SurveyQuestionTypeEnum.SELECT_RADIO]: [
+    shuffleOptions,
+    ...otherFields,
+    defaultAnswer,
+    quotaFullText
+  ],
   [SurveyQuestionTypeEnum.SELECT_CHECKBOX]: [
     ...selectLimitFields,
     shuffleOptions,
     ...otherFields,
-    defaultAnswer
+    defaultAnswer,
+    quotaFullText
   ],
   [SurveyQuestionTypeEnum.BOOLEAN]: layoutFields,
   [SurveyQuestionTypeEnum.USER_SELECT]: memberFields,
@@ -486,6 +511,8 @@ export const QUESTION_PROP_FIELDS: Partial<Record<string, PropField[]>> = {
     }
   ],
   [SurveyQuestionTypeEnum.TIME]: [...range({ control: 'time' }), defaultAnswer],
+  [SurveyQuestionTypeEnum.MATRIX_RADIO]: [quotaFullText],
+  [SurveyQuestionTypeEnum.MATRIX_CHECKBOX]: [quotaFullText],
   [SurveyQuestionTypeEnum.MATRIX_SCALE]: [...scaleRange, ...scaleTexts],
   [SurveyQuestionTypeEnum.MATRIX_RATE]: [rateMax, ...scaleTexts],
   [SurveyQuestionTypeEnum.MATRIX_SLIDER]: sliderFields,
@@ -503,7 +530,8 @@ export const QUESTION_PROP_FIELDS: Partial<Record<string, PropField[]>> = {
       defaultValue: 0,
       tip: '时段开始前多少分钟停止预约'
     },
-    { name: 'showRemain', label: '显示剩余名额', control: 'switch', defaultValue: true }
+    { name: 'showRemain', label: '显示剩余名额', control: 'switch', defaultValue: true },
+    quotaFullText
   ],
   [SurveyQuestionTypeEnum.FORMULA]: [{ ...precision, defaultValue: 2 }, unit],
   [SurveyQuestionTypeEnum.RANDOM_NUMBER]: [

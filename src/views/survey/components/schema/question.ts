@@ -69,6 +69,12 @@ export const SURVEY_MAX_CAROUSEL_IMAGES = 10 // 图片轮播的最大图片数
 
 export const SURVEY_MAX_CAROUSEL_CAPTION_LENGTH = 100 // 轮播图片说明的最大字数
 
+export const SURVEY_PROP_QUOTA_FULL_TEXT = 'quotaFullText' // 满额提示文案的属性名
+
+export const SURVEY_MAX_QUOTA_FULL_TEXT_LENGTH = 60 // 满额提示文案的最大字数
+
+export const SURVEY_DEFAULT_QUOTA_FULL_TEXT = '已满' // 没有设置满额提示文案时的默认文案
+
 export const SURVEY_CAROUSEL_INTERVAL = { min: 2, max: 30, default: 4 } // 图片轮播的切换间隔，单位秒
 
 export const SURVEY_CAROUSEL_HEIGHT = { min: 120, max: 600, default: 260 } // 图片轮播的高度，单位像素

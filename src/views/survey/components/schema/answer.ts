@@ -61,6 +61,7 @@ import {
   SURVEY_MAX_UPLOAD_COUNT,
   SURVEY_MEMBER_TYPES,
   SURVEY_NUMBER_TYPES,
+  SURVEY_PROP_QUOTA_FULL_TEXT,
   SURVEY_SCORE_CONFIG_TYPES,
   SURVEY_TEXT_TYPES
 } from './question'
@@ -164,6 +165,11 @@ export function getScoreAnswerReason(raw: unknown): string {
 /** 获取评分、NPS 题指定分值的释义与追问设置，未设置时返回空对象 */
 export function getScoreConfig(question: SurveyQuestion, value: number | null): SurveyScoreConfig {
   return asMap(readKey(asMap(getProp(question, 'scoreConfigs')), toNumberText(value)))
+}
+
+/** 获取题目设置的满额提示文案，没有设置时返回空串 */
+export function getQuotaFullText(question: SurveyQuestion): string {
+  return trimBlank(toText(getProp(question, SURVEY_PROP_QUOTA_FULL_TEXT)))
 }
 
 /** 获取成员、部门答案的展示文本，使用作答时的名称；没有名称时展示编号 */

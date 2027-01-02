@@ -1,11 +1,16 @@
-<!-- 主题表单项：主题、颜色、背景与页眉 -->
+<!-- 主题表单项：主题、颜色、背景、页眉图片与视频 -->
 <script lang="ts" setup>
+import type { UploadProps } from 'element-plus'
+
 import type { SurveyStyleConfig } from '@/api/survey/types'
 import type { SurveyThemeStyle } from '@/views/survey/components/schema'
 
 import { ImageUpload } from '@/components/upload'
+import { useUpload } from '@/components/upload/use-upload'
 import { SurveyBackgroundModeEnum } from '@/utils/constants'
+import { checkFileSize, checkFileType, getAcceptString } from '@/utils/file'
 import {
+  isSafeSurveyUrl,
   isSameTheme,
   pickThemeFields,
   SURVEY_COLOR_PATTERN,
@@ -42,6 +47,11 @@ const emit = defineEmits<{
   change: [patch: Partial<SurveyStyleConfig>, input?: boolean] // input 表示连续输入，可合并为一次修改
 }>()
 
+const message = useMessage()
+const { uploadUrl, customRequest } = useUpload('survey-design')
+
+const VIDEO_ACCEPT = ['mp4', 'webm']
+const VIDEO_MAX_SIZE = 16 // 上传大小上限（MB），与服务端一致；更大的视频可以填写地址
 const COLOR_FIELDS = [
   { key: 'primaryColor', label: '主色' },
   { key: 'progressColor', label: '进度条' },
@@ -72,6 +82,8 @@ const themeOptions = computed<ThemeOption[]>(() => [
     custom: item
   }))
 ])
+const videoUrl = ref('') // 输入中的页眉视频地址，确认有效后才修改外观
+const videoUploading = ref(false)
 const keyword = ref('') // 主题搜索关键词
 const filteredThemeOptions = computed(() => {
   const text = keyword.value.trim().toLowerCase()
@@ -93,15 +105,65 @@ function handleColor(key: (typeof COLOR_FIELDS)[number]['key'], value: string | 
   }
 }
 
-/** 修改图片，删除后一并移除相关设置 */
+/** 修改图片，删除后一并移除相关设置；页眉高度与视频共用，仍有视频时保留 */
 function handleImage(
   key: 'backgroundImage' | 'headerImage',
   relatedKey: 'backgroundMode' | 'headerHeight',
   value: string | string[]
 ) {
   const url = typeof value === 'string' ? value : ''
-  emit('change', url ? { [key]: url } : { [key]: undefined, [relatedKey]: undefined })
+  if (url || (key === 'headerImage' && props.modelValue.headerVideo)) {
+    emit('change', { [key]: url || undefined })
+    return
+  }
+  emit('change', { [key]: undefined, [relatedKey]: undefined })
 }
+
+/** 修改页眉视频；清除后没有页眉图片时，一并移除页眉高度 */
+function handleVideo(value: string) {
+  const url = value.trim()
+  if (url && !isSafeSurveyUrl(url)) {
+    message.warning('视频地址不正确，请输入 http(s) 地址')
+    videoUrl.value = props.modelValue.headerVideo ?? ''
+    return
+  }
+  videoUrl.value = url
+  emit(
+    'change',
+    url || props.modelValue.headerImage
+      ? { headerVideo: url || undefined }
+      : { headerVideo: undefined, headerHeight: undefined }
+  )
+}
+
+/** 上传视频前校验格式与大小 */
+const beforeVideoUpload: UploadProps['beforeUpload'] = (file) => {
+  if (!checkFileType(file, VIDEO_ACCEPT)) {
+    message.error(`请上传 ${VIDEO_ACCEPT.join('、')} 格式的视频`)
+    return false
+  }
+  if (!checkFileSize(file, VIDEO_MAX_SIZE)) {
+    message.error(`上传的视频不能超过 ${VIDEO_MAX_SIZE} MB，更大的视频请填写地址`)
+    return false
+  }
+  videoUploading.value = true
+  return true
+}
+
+/** 视频上传成功 */
+function handleVideoSuccess(url: string) {
+  videoUploading.value = false
+  handleVideo(url)
+}
+
+/** 套用主题、撤销等外部修改后，同步输入框 */
+watch(
+  () => props.modelValue.headerVideo,
+  (value) => {
+    videoUrl.value = value ?? ''
+  },
+  { immediate: true }
+)
 </script>
 
 <template>
@@ -208,13 +270,44 @@ function handleImage(
       directory="survey-design"
       @update:model-value="(value) => handleImage('headerImage', 'headerHeight', value)"
     />
-    <div v-if="modelValue.headerImage" class="mt-6px w-full flex items-center gap-8px">
-      高度
+  </ElFormItem>
+  <ElFormItem label="页眉视频">
+    <template #label>
+      <Tooltip
+        title="页眉视频"
+        message="设置后优先展示视频，页眉图片作为视频封面；支持 mp4、webm，建议使用 H.264 编码的 mp4"
+      />
+    </template>
+    <ElInput
+      v-model="videoUrl"
+      placeholder="输入视频地址，或上传视频"
+      aria-label="页眉视频地址"
+      @change="handleVideo"
+    />
+    <div class="mt-6px flex items-center gap-12px">
+      <ElUpload
+        :accept="getAcceptString(VIDEO_ACCEPT)"
+        :action="uploadUrl"
+        :before-upload="beforeVideoUpload"
+        :http-request="customRequest"
+        :on-error="() => (videoUploading = false)"
+        :on-success="handleVideoSuccess"
+        :show-file-list="false"
+      >
+        <ElButton :loading="videoUploading">上传视频</ElButton>
+      </ElUpload>
+      <ElButton v-if="modelValue.headerVideo" link type="danger" @click="handleVideo('')">
+        清除
+      </ElButton>
+    </div>
+  </ElFormItem>
+  <ElFormItem v-if="modelValue.headerImage || modelValue.headerVideo" label="页眉高度">
+    <div class="w-full flex items-center gap-8px">
       <ElSlider
         :model-value="modelValue.headerHeight ?? SURVEY_HEADER_HEIGHT_DEFAULT"
         :min="SURVEY_HEADER_HEIGHT_MIN"
         :max="SURVEY_HEADER_HEIGHT_MAX"
-        class="ml-8px flex-1"
+        class="flex-1"
         @update:model-value="(value) => emit('change', { headerHeight: value as number }, true)"
       />
       <span class="w-48px tabular-nums"

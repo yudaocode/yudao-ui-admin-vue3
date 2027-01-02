@@ -18,7 +18,7 @@ import type {
 import { toPlainText } from '@/utils'
 import { SurveyQuestionTypeEnum } from '@/utils/constants'
 
-import { getSlotKey } from '../schema'
+import { getQuotaFullText, getSlotKey, SURVEY_DEFAULT_QUOTA_FULL_TEXT } from '../schema'
 
 /** 按需加载的列表 */
 export interface SurveyLazyList<T> {
@@ -176,7 +176,7 @@ export function isSlotUnavailable(
   return quota ? quota.full || quota.expired : question.type === SurveyQuestionTypeEnum.BOOKING
 }
 
-/** 名额提示：已失效、已满、已截止或余量 */
+/** 名额提示：已失效、满额提示、已截止或余量 */
 export function getSlotTip(
   context: SurveyRenderContext,
   question: SurveyQuestion,
@@ -190,7 +190,7 @@ export function getSlotTip(
     return '已截止'
   }
   if (quota.full) {
-    return '已满'
+    return getQuotaFullText(question) || SURVEY_DEFAULT_QUOTA_FULL_TEXT
   }
   return quota.remain === null || quota.remain === undefined ? '' : `剩余 ${quota.remain}`
 }

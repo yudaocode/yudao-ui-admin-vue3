@@ -31,13 +31,16 @@ const headerStyle = {
       <div class="h-full w-2/5 bg-[var(--survey-progress)]"></div>
     </div>
     <div
-      v-if="theme.headerImage"
-      class="rounded-t-4px bg-cover bg-center"
+      v-if="theme.headerImage || theme.headerVideo"
+      class="flex items-center justify-center rounded-t-4px bg-cover bg-center"
+      :class="{ 'bg-black text-white': theme.headerVideo }"
       :style="headerStyle"
-    ></div>
+    >
+      <Icon v-if="theme.headerVideo" icon="ep:video-play" :size="20" />
+    </div>
     <div
       class="rounded-4px bg-[var(--survey-surface)] p-14px"
-      :class="{ 'rounded-t-0': theme.headerImage }"
+      :class="{ 'rounded-t-0': theme.headerImage || theme.headerVideo }"
     >
       <div class="text-15px font-600">示例问卷</div>
       <div class="mt-14px text-13px">1. 您对服务是否满意？</div>

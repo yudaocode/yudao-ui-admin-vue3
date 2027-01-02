@@ -64,7 +64,11 @@ async function loadForm() {
   }
   loading.value = true
   try {
-    start(await getPortalAnswerForm(id), getDraftKey(`my:${userStore.getUser.id}:${id}`))
+    start(
+      await getPortalAnswerForm(id),
+      getDraftKey(`my:${userStore.getUser.id}:${id}`),
+      route.query
+    )
   } finally {
     loading.value = false
   }
@@ -202,7 +206,7 @@ onMounted(loadForm)
         ref="rendererRef"
         :key="rendererKey"
         v-model:sms-codes="smsCodes"
-        :class="{ 'scroll-mt-40px': form.answerTimeLimit }"
+        :class="{ 'scroll-mt-40px [--survey-sticky-top:41px]': form.answerTimeLimit }"
         mode="fill"
         :schema="form.schema"
         :model-value="answers"

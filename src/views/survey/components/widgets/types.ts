@@ -65,3 +65,12 @@ export type SurveySheetOption = {
   exclusive?: boolean // 是否与其它选项互斥
   children?: SurveySheetOption[] // 下级选项
 }
+
+/** 答题卡的题目 */
+export interface SurveyAnswerSheetItem {
+  key: string // 题目 Key
+  number: number // 题号
+  title: string // 题目标题，纯文本
+  answered: boolean // 是否已作答
+  missing: boolean // 是否必答未填
+}

@@ -1,9 +1,10 @@
-<!-- 问卷页眉：页眉图、LOGO、标题与说明 -->
+<!-- 问卷页眉：页眉视频或图片、LOGO、标题与说明 -->
 <script lang="ts" setup>
 import type { SurveySchema } from '@/api/survey/types'
 
 import { SurveyLogoPositionEnum } from '@/utils/constants'
 
+import { isSafeSurveyUrl } from '../schema'
 import { vSurveyHtml } from './survey-html'
 
 defineOptions({ name: 'SurveyHeader' })
@@ -18,12 +19,33 @@ const props = defineProps<{
 const style = computed(() => props.schema.style)
 const position = computed(() => style.value.logoPosition ?? SurveyLogoPositionEnum.HEADER_LEFT)
 const inHeader = computed(() => !!style.value.logoUrl && position.value.startsWith('header-'))
+const videoUrl = computed(() => getSafeUrl(style.value.headerVideo)) // 页眉视频，优先于页眉图展示
+const posterUrl = computed(() => getSafeUrl(style.value.headerImage)) // 视频封面
+
+/** 取安全的地址，其它协议返回 undefined */
+function getSafeUrl(url?: string): string | undefined {
+  return isSafeSurveyUrl(url) ? url : undefined
+}
 </script>
 
 <template>
   <div>
-    <div v-if="style.headerImage || inHeader" class="survey-header" :class="`is-${position}`">
-      <div v-if="style.headerImage" class="survey-header__image"></div>
+    <div
+      v-if="videoUrl || style.headerImage || inHeader"
+      class="survey-header"
+      :class="`is-${position}`"
+    >
+      <video
+        v-if="videoUrl"
+        class="survey-header__video"
+        :src="videoUrl"
+        :poster="posterUrl"
+        controls
+        playsinline
+        preload="metadata"
+        aria-label="页眉视频"
+      ></video>
+      <div v-else-if="style.headerImage" class="survey-header__image"></div>
       <img v-if="inHeader" class="survey-header__logo" :src="style.logoUrl" alt="LOGO" />
     </div>
     <div v-if="title || (showIntro && description)" class="survey-intro">
@@ -57,10 +79,23 @@ const inHeader = computed(() => !!style.value.logoUrl && position.value.startsWi
     background-size: cover;
   }
 
+  &__video {
+    display: block;
+    width: 100%;
+    height: var(--survey-header-height);
+    background: #000;
+    object-fit: cover;
+
+    &:fullscreen {
+      object-fit: contain;
+    }
+  }
+
   &__logo {
     position: absolute;
     top: 16px;
     left: 24px;
+    pointer-events: none; // 不遮挡视频的播放控件
     max-width: 200px;
     max-height: 48px;
   }

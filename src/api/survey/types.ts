@@ -102,6 +102,7 @@ export interface SurveyStyleConfig {
   backgroundMode?: string // 背景图铺放方式，参见 SurveyBackgroundModeEnum 枚举
   headerImage?: string // 页眉图
   headerHeight?: number // 页眉高度，80 至 400 像素
+  headerVideo?: string // 页眉视频，设置后优先展示，页眉图作为视频封面
   logoUrl?: string // LOGO 地址
   logoPosition?: string // LOGO 位置，参见 SurveyLogoPositionEnum 枚举
   footerText?: string // 页脚文案
@@ -111,6 +112,7 @@ export interface SurveyStyleConfig {
   showTypeLabel: boolean // 是否显示题型
   showDescription: boolean // 是否显示说明
   paginationMode: string // 分页模式，参见 SurveyPaginationModeEnum 枚举
+  answerSheetVisible?: boolean // 是否显示答题卡，缺省不显示
   shuffleQuestions?: boolean // 是否随机题目顺序
 }
 

@@ -289,10 +289,12 @@ function handleText(option: SurveyOption, text: string) {
   }
 
   &__tip {
+    max-width: 50%;
     margin-left: auto;
     font-size: 12px;
     color: var(--survey-text-secondary);
-    white-space: nowrap;
+    flex: none; // 余量不换行，较长的满额提示最多占一半
+    overflow-wrap: anywhere;
   }
 
   &__vote {

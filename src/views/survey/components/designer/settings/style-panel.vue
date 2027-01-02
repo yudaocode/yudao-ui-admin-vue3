@@ -201,6 +201,18 @@ defineExpose({ reload: loadThemes })
         </ElRadio>
       </ElRadioGroup>
     </ElFormItem>
+    <ElFormItem label="显示答题卡（题目导航）">
+      <template #label>
+        <Tooltip
+          title="显示答题卡（题目导航）"
+          message="开启后在分页或一题一页模式展示题号导航，方便长卷跳转"
+        />
+      </template>
+      <ElSwitch
+        :model-value="!!style.answerSheetVisible"
+        @change="(value) => updateStyle({ answerSheetVisible: !!value })"
+      />
+    </ElFormItem>
     <ElFormItem label="题目随机排序">
       <template #label>
         <Tooltip

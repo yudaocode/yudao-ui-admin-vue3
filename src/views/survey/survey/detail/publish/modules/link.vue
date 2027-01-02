@@ -33,6 +33,9 @@ const mainUrl = computed(() =>
     ? getSurveyFillUrl(router, survey.value.id)
     : getSurveyShareUrl(router, survey.value.code)
 )
+const prefillExample = computed(
+  () => `${mainUrl.value.includes('?') ? '&' : '?'}题目Key=值&题目Key=值`
+) // 预填参数的写法，链接没有参数时以 ? 开头
 
 /** 获取渠道链接 */
 function getChannelUrl(code: string) {
@@ -134,6 +137,11 @@ async function handleDelete(row: SurveySettingChannelVO) {
       </div>
       <div v-if="internal" class="mt-8px text-12px text-[var(--el-text-color-secondary)]">
         员工打开链接需要登录后台，也可以从「我的问卷」进入
+      </div>
+      <div class="mt-8px text-12px leading-20px text-[var(--el-text-color-secondary)]">
+        在链接后追加 <code>{{ prefillExample }}</code>
+        可为基础题预填默认值；选择题填写选项的 Key 或名称，多选用英文逗号分隔。题目 Key
+        在设计器的题目属性中查看
       </div>
     </div>
 

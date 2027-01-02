@@ -1,5 +1,7 @@
 import type { SurveyAnswers, SurveyFormRespVO, SurveySchema } from '@/api/survey/types'
 
+import type { UrlPrefillQuery } from './url-prefill'
+
 import { useDebounceFn, useEventListener } from '@vueuse/core'
 import { ElMessageBox } from 'element-plus'
 
@@ -20,6 +22,8 @@ import {
   writeDraft
 } from '@/views/survey/utils'
 
+import { createUrlPrefillAnswers } from './url-prefill'
+
 const SAVE_DELAY = 500 // 停止输入后保存草稿的延迟，毫秒
 
 export const DEFAULT_SUBMIT_CONFIRM_MESSAGE = '确认提交答卷吗？提交后将无法修改' // 没有设置提示语时的提交确认提示
@@ -36,6 +40,7 @@ export function useFill() {
   const dirty = ref(false) // 是否有未提交的填写内容
 
   let draftKey = ''
+  let prefillQuery: UrlPrefillQuery = {} // 链接参数，用于预填新答卷
   let clientAnswerId = ''
   let baseDuration = 0 // 之前累计的作答秒数
   let startedAt = 0
@@ -84,6 +89,14 @@ export function useFill() {
     finished = false
   }
 
+  /** 创建新答卷的初始答案：题目的默认值，再由链接参数覆盖 */
+  function createInitialAnswers(schema: SurveySchema): SurveyAnswers {
+    return {
+      ...createDefaultAnswers(schema),
+      ...createUrlPrefillAnswers(schema, prefillQuery)
+    }
+  }
+
   /** 恢复已填内容：依次取云端草稿、本机草稿、上次提交的答卷 */
   function restore(data: SurveyFormRespVO, schema: SurveySchema) {
     const prefill = restoreAnswers(schema, data.draftAnswers ?? {})
@@ -120,11 +133,18 @@ export function useFill() {
     }
   }
 
-  /** 开始填写，有草稿或上次答卷时恢复；没有已填内容时使用题目的默认值，默认值不算未提交的内容 */
-  function start(data: SurveyFormRespVO, key: string) {
+  /**
+   * 开始填写，有草稿或上次答卷时恢复；没有已填内容时使用链接参数与题目的默认值，这部分不算未提交的内容
+   *
+   * @param data 表单
+   * @param key 本机草稿的键
+   * @param query 链接参数，按题目 Key 预填
+   */
+  function start(data: SurveyFormRespVO, key: string, query: UrlPrefillQuery = {}) {
     // 更换填写身份时，先保存原身份的草稿
     saveDraft()
     draftKey = key
+    prefillQuery = query
     const schema = parseSchema(data.schema)
     resetSession()
     form.value = { ...data, schema }
@@ -132,7 +152,7 @@ export function useFill() {
     restore(data, schema)
     syncDuration(data)
     if (!restored.value) {
-      answers.value = createDefaultAnswers(schema)
+      answers.value = createInitialAnswers(schema)
     }
   }
 
@@ -141,19 +161,20 @@ export function useFill() {
     closeSubmitConfirm()
     saveDraft()
     draftKey = ''
+    prefillQuery = {}
     form.value = undefined
     answers.value = {}
     resetSession()
   }
 
-  /** 更换为新版本的表单，按题目 Key 保留已填内容；尚未填写时改用新版本的默认值 */
+  /** 更换为新版本的表单，按题目 Key 保留已填内容；尚未填写时改用新版本的初始答案 */
   function replaceForm(data: SurveyFormRespVO) {
     const schema = parseSchema(data.schema)
     form.value = { ...data, schema }
     answers.value =
       dirty.value || restored.value
         ? restoreAnswers(schema, answers.value)
-        : createDefaultAnswers(schema)
+        : createInitialAnswers(schema)
     syncDuration(data)
     saveDraft()
   }
@@ -177,7 +198,7 @@ export function useFill() {
     removeDraft(draftKey)
     resetSession()
     baseDuration = duration
-    answers.value = form.value ? createDefaultAnswers(form.value.schema) : {}
+    answers.value = form.value ? createInitialAnswers(form.value.schema) : {}
   }
 
   /** 组装云端暂存内容 */

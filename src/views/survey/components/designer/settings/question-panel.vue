@@ -2,6 +2,7 @@
 <script lang="ts" setup>
 import type { SurveyQuestion } from '@/api/survey/types'
 
+import { useClipboard } from '@/hooks/web/useClipboard'
 import { toPlainText } from '@/utils'
 import {
   SurveyLogicActionEnum,
@@ -9,6 +10,7 @@ import {
   SurveyLogicModeEnum,
   SurveyQuestionTypeEnum
 } from '@/utils/constants'
+import { isUrlPrefillable } from '@/views/survey/components/form'
 import {
   getQuestionTypeMeta,
   isAnswerable,
@@ -70,6 +72,8 @@ const {
   removeRule,
   updateQuestion
 } = useDesigner()
+const message = useMessage()
+const { copy } = useClipboard()
 const openRichText = useRichText()
 const openContentEditor = useContentEditor()
 const { areaNames, loadAreas } = useAreas()
@@ -112,6 +116,15 @@ const scoreConfigText = computed(() => {
   const count = hasScoreConfig.value ? getScoreConfigCount(props.question) : 0
   return count > 0 ? `已配置 ${count} 个分值` : '设置释义与追问'
 })
+
+/** 复制题目 Key */
+async function handleCopyKey() {
+  if (await copy(key.value)) {
+    message.success('复制成功')
+  } else {
+    message.error('复制失败，请手动复制')
+  }
+}
 
 /** 编辑富文本 */
 function handleRichText(field: 'description' | 'title', title: string) {
@@ -344,6 +357,20 @@ watch(hasAddress, (value) => value && loadAreas(), { immediate: true })
         :closable="false"
         class="!mb-16px"
       />
+
+      <ElFormItem v-if="isUrlPrefillable(question.type)" label="题目 Key">
+        <template #label>
+          <Tooltip
+            title="题目 Key"
+            message="在填报链接后追加「题目 Key=值」，可以为本题预填默认值"
+          />
+        </template>
+        <ElInput :model-value="question.key" readonly aria-label="题目 Key">
+          <template #append>
+            <ElButton @click="handleCopyKey">复制</ElButton>
+          </template>
+        </ElInput>
+      </ElFormItem>
 
       <!-- 相关逻辑 -->
       <ElFormItem v-if="rules.length > 0" label="相关逻辑">

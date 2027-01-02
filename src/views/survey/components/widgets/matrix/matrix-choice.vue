@@ -199,9 +199,13 @@ function handleClick(row: SurveyAxis, col: SurveyAxis) {
   }
 
   &__tip {
+    display: inline-block;
+    width: max-content; // 余量不换行，较长的满额提示超过最大宽度后换行
+    max-width: 160px;
     font-size: 12px;
     color: var(--survey-text-secondary);
-    white-space: nowrap;
+    flex: none;
+    overflow-wrap: anywhere;
   }
 
   &__scroll {

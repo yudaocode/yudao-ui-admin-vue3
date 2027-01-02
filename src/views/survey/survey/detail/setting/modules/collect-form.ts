@@ -42,6 +42,25 @@ export function isIdentifiedAccessMode(accessMode: number) {
   return accessMode !== SurveyAccessModeEnum.PUBLIC && accessMode !== SurveyAccessModeEnum.PASSWORD
 }
 
+/** 能否暂存与回填：需要识别填写者，公开与密码访问须开启微信授权 */
+export function isDraftSupported({
+  accessMode,
+  collect
+}: {
+  accessMode: number
+  collect: Pick<SurveySettingCollectVO, 'wechatAuthEnabled'>
+}) {
+  return isIdentifiedAccessMode(accessMode) || Boolean(collect.wechatAuthEnabled)
+}
+
+/** 无法识别填写者时，关闭暂存与回填 */
+function clearUnsupportedDraft(form: SurveyCollectLinkageForm) {
+  if (!isDraftSupported(form)) {
+    form.collect.tempSaveEnabled = false
+    form.collect.fillLastAnswer = false
+  }
+}
+
 /** 开启或关闭 IP 限制，开启时默认同一 IP 每天 1 次 */
 export function applyIpLimit(
   collect: Pick<SurveySettingCollectVO, 'ipLimitCount' | 'ipLimitPeriod'>,
@@ -70,7 +89,7 @@ export function applyWechatLimit(
 }
 
 /** 开启或关闭微信授权，授权只能在微信内完成，开启时同时开启仅微信内填写 */
-export function applyWechatAuth(
+function applyWechatAuth(
   collect: Pick<
     SurveySettingCollectVO,
     'wechatAuthEnabled' | 'wechatLimitCount' | 'wechatLimitPeriod' | 'wechatOnly'
@@ -82,6 +101,12 @@ export function applyWechatAuth(
     collect.wechatOnly = true
   }
   applyWechatLimit(collect, enabled)
+}
+
+/** 切换微信授权后的默认值；关闭后无法识别填写者时，不能暂存与回填 */
+export function applyWechatAuthDefaults(form: SurveyCollectLinkageForm, enabled: boolean) {
+  applyWechatAuth(form.collect, enabled)
+  clearUnsupportedDraft(form)
 }
 
 /** 切换结果页后的默认值：外部投票开启 IP 限制，之后可手动关闭 */
@@ -100,13 +125,8 @@ export function applyAccessModeDefaults(form: SurveyCollectLinkageForm) {
   const internal = form.accessMode === SurveyAccessModeEnum.PRIVATE
   const oldInternal = form.respondentScope !== null // 只有内部问卷有投放范围
   form.respondentScope = internal ? SurveyRespondentScopeEnum.ALL : null
-  const identified = isIdentifiedAccessMode(form.accessMode)
-  form.perRespondentLimit = identified ? 1 : null
-  if (!identified) {
-    // 无法识别填写者，不能暂存与回填
-    form.collect.tempSaveEnabled = false
-    form.collect.fillLastAnswer = false
-  }
+  form.perRespondentLimit = isIdentifiedAccessMode(form.accessMode) ? 1 : null
+  clearUnsupportedDraft(form)
   if (internal) {
     // 员工按账号识别，同一出口 IP、同一设备会有多名员工
     applyIpLimit(form.collect, false)

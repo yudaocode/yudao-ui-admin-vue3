@@ -19,11 +19,13 @@ import {
   SurveyQuotaFullStrategyEnum,
   SurveyOptionQuotaTypeEnum
 } from '@/utils/constants'
+import { getQuotaFullText, SURVEY_DEFAULT_QUOTA_FULL_TEXT } from '@/views/survey/components/schema'
 import { getQuotaLabel } from '@/views/survey/utils'
 
 import SurveySettingPanel from '../../modules/setting-panel.vue'
 import { useSettingContext } from '../../use-setting-context'
 import SurveyQuotaBookingForm from './quota-booking-form.vue'
+import SurveyQuotaFullTextForm from './quota-full-text-form.vue'
 import SurveyQuotaLimitForm from './quota-limit-form.vue'
 import SurveyQuotaOptionForm from './quota-option-form.vue'
 
@@ -56,6 +58,7 @@ const reconcileList = ref<SurveyOptionQuotaReconcileRespVO[]>([])
 const tableRef = ref<TableInstance>()
 const optionFormRef = ref<InstanceType<typeof SurveyQuotaOptionForm>>()
 const bookingFormRef = ref<InstanceType<typeof SurveyQuotaBookingForm>>()
+const fullTextFormRef = ref<InstanceType<typeof SurveyQuotaFullTextForm>>()
 const limitFormRef = ref<InstanceType<typeof SurveyQuotaLimitForm>>()
 const pageList = computed(() => {
   const start = (queryParams.pageNo - 1) * queryParams.pageSize
@@ -96,6 +99,12 @@ function handleQuery() {
 /** 获取题目名称 */
 function getQuestionLabel(key: string) {
   return questions.value.find((item) => item.key === key)?.label ?? key
+}
+
+/** 获取题目的满额提示文案；题目已从问卷移除时返回空串 */
+function getFullText(key: string) {
+  const question = questions.value.find((item) => item.key === key)?.question
+  return question ? getQuotaFullText(question) || SURVEY_DEFAULT_QUOTA_FULL_TEXT : ''
 }
 
 /** 获取名额名称 */
@@ -239,19 +248,19 @@ onMounted(getList)
         @selection-change="handleSelectionChange"
       >
         <ElTableColumn v-if="!readonly" type="selection" width="44" reserve-selection />
-        <ElTableColumn label="题目" min-width="200" show-overflow-tooltip>
+        <ElTableColumn label="题目" min-width="150" show-overflow-tooltip>
           <template #default="{ row }">{{ getQuestionLabel(row.questionKey) }}</template>
         </ElTableColumn>
-        <ElTableColumn label="类型" width="90">
+        <ElTableColumn label="类型" width="80">
           <template #default="{ row }">{{ SLOT_TYPES[row.type] }}</template>
         </ElTableColumn>
-        <ElTableColumn label="选项或时段" min-width="190" show-overflow-tooltip>
+        <ElTableColumn label="选项或时段" min-width="150" show-overflow-tooltip>
           <template #default="{ row }">
             {{ getSlotLabel(row) }}
             <ElTag v-if="row.removed" type="info" size="small" class="ml-6px">已移除</ElTag>
           </template>
         </ElTableColumn>
-        <ElTableColumn label="已用 / 上限" width="170">
+        <ElTableColumn label="已用 / 上限" width="150">
           <template #default="{ row }">
             {{ row.usedCount }} / {{ row.limitCount }}
             <ElTag v-if="row.limitCount === 0" type="info" size="small" class="ml-6px">
@@ -275,7 +284,7 @@ onMounted(getList)
             </ElTag>
           </template>
         </ElTableColumn>
-        <ElTableColumn label="满额后" width="110">
+        <ElTableColumn label="满额后" width="90">
           <template #default="{ row }">
             {{
               row.fullStrategy === SurveyQuotaFullStrategyEnum.STOP_COLLECT
@@ -284,9 +293,20 @@ onMounted(getList)
             }}
           </template>
         </ElTableColumn>
-        <ElTableColumn v-if="!readonly" label="操作" width="120" fixed="right">
+        <ElTableColumn label="满额提示" min-width="130" show-overflow-tooltip>
+          <template #default="{ row }">{{ getFullText(row.questionKey) || '-' }}</template>
+        </ElTableColumn>
+        <ElTableColumn v-if="!readonly" label="操作" width="180" fixed="right">
           <template #default="{ row }">
             <ElButton link type="primary" @click="limitFormRef?.open([row])"> 修改 </ElButton>
+            <ElButton
+              link
+              type="primary"
+              :disabled="!getFullText(row.questionKey)"
+              @click="fullTextFormRef?.open(row.questionKey)"
+            >
+              满额提示
+            </ElButton>
             <ElButton
               link
               type="danger"
@@ -310,6 +330,7 @@ onMounted(getList)
   <!-- 弹窗 -->
   <SurveyQuotaOptionForm ref="optionFormRef" @success="getList" />
   <SurveyQuotaBookingForm ref="bookingFormRef" @success="getList" />
+  <SurveyQuotaFullTextForm ref="fullTextFormRef" />
   <SurveyQuotaLimitForm ref="limitFormRef" @success="getList" />
   <Dialog v-model="reconcileVisible" title="校准结果" width="680">
     <ElTable :data="reconcileList" max-height="400">

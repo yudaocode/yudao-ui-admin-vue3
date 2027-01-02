@@ -375,8 +375,12 @@ watch(() => props.question.type, loadOptions, { immediate: true })
         :disabled="isOptionDisabled(option)"
       >
         <div class="flex items-center justify-between gap-12px">
-          <span>{{ option.label }}</span>
-          <span v-if="option.tip" class="text-12px text-[var(--survey-text-secondary)]">
+          <span class="min-w-0 truncate">{{ option.label }}</span>
+          <span
+            v-if="option.tip"
+            class="max-w-1/2 flex-none truncate text-12px text-[var(--survey-text-secondary)]"
+            :title="option.tip"
+          >
             {{ option.tip }}
           </span>
         </div>
