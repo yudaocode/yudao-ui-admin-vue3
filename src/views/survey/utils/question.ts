@@ -1,9 +1,14 @@
-import type { SurveyQuestion, SurveySchema } from '@/api/survey/types'
+import type { SurveyOption, SurveyQuestion, SurveySchema } from '@/api/survey/types'
 import type { SurveySlot } from '@/views/survey/components/schema'
 
 import { toPlainText } from '@/utils'
 import { SurveyOptionQuotaTypeEnum } from '@/utils/constants'
-import { isAnswerable, isDynamicOption, splitSlotItemKey } from '@/views/survey/components/schema'
+import {
+  isAnswerable,
+  isDynamicOption,
+  splitCrossKey,
+  splitSlotItemKey
+} from '@/views/survey/components/schema'
 
 /** 题目选项 */
 export interface SurveyQuestionOption {
@@ -27,6 +32,28 @@ export function getQuestionOptions(
     .filter((item) => !filter || filter(item.question))
 }
 
+/** 合并历史选项，级联的下级逐层合并；没有新增时返回原列表 */
+function mergeOptionList(options: SurveyOption[], history: SurveyOption[]): SurveyOption[] {
+  const historyMap = new Map(history.map((option) => [option.key, option]))
+  const keys = new Set(options.map((option) => option.key))
+  const added = history.filter((option) => !keys.has(option.key))
+  let changed = added.length > 0
+  const result = options.map((option) => {
+    const historyChildren = historyMap.get(option.key)?.children
+    if (!historyChildren?.length) {
+      return option
+    }
+    const current = option.children ?? []
+    const children = mergeOptionList(current, historyChildren)
+    if (children === current) {
+      return option
+    }
+    changed = true
+    return { ...option, children }
+  })
+  return changed ? [...result, ...added] : options
+}
+
 /**
  * 补齐动态选项题的历史选项，用于展示答案；版本内容只含当前可用的选项，已停用的从历次版本合并后的题目中取
  *
@@ -42,11 +69,8 @@ export function mergeHistoryOptions(
   }
   if (isDynamicOption(question)) {
     const options = question.options ?? []
-    const keys = new Set(options.map((option) => option.key))
-    const historyOptions = (merged.options ?? []).filter((option) => !keys.has(option.key))
-    return historyOptions.length > 0
-      ? { ...question, options: [...options, ...historyOptions] }
-      : question
+    const mergedOptions = mergeOptionList(options, merged.options ?? [])
+    return mergedOptions === options ? question : { ...question, options: mergedOptions }
   }
   if (!question.children?.some(isDynamicOption)) {
     return question
@@ -68,8 +92,28 @@ function findLabel(list: { key: string; label: string }[] | undefined, key: stri
   return item ? toPlainText(item.label) : key
 }
 
-/** 获取名额的展示名称：选项名、矩阵行列名或预约时段 */
-export function getQuotaLabel(slot: SurveySlot, question?: SurveyQuestion): string {
+/** 获取交叉配额的展示名称，例如“城市：北京 × 性别：女” */
+function getCrossQuotaLabel(slot: SurveySlot, questions: SurveyQuestionOption[]): string {
+  const questionKeys = splitCrossKey(slot.questionKey)
+  const optionKeys = splitCrossKey(slot.itemKey)
+  if (!questionKeys || !optionKeys) {
+    return slot.itemKey
+  }
+  return questionKeys
+    .map((key, index) => {
+      const question = questions.find((item) => item.key === key)?.question
+      const title = question ? toPlainText(question.title) : key
+      return `${title}：${findLabel(question?.options, optionKeys[index])}`
+    })
+    .join(' × ')
+}
+
+/** 获取名额的展示名称：选项名、矩阵行列名、预约时段或交叉配额的组合 */
+export function getQuotaLabel(slot: SurveySlot, questions: SurveyQuestionOption[]): string {
+  if (slot.type === SurveyOptionQuotaTypeEnum.CROSS) {
+    return getCrossQuotaLabel(slot, questions)
+  }
+  const question = questions.find((item) => item.key === slot.questionKey)?.question
   if (slot.type === SurveyOptionQuotaTypeEnum.OPTION) {
     return findLabel(question?.options, slot.itemKey)
   }

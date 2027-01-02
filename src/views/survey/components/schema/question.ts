@@ -225,7 +225,22 @@ export const SURVEY_DYNAMIC_OPTION_TYPES: string[] = [
   SurveyQuestionTypeEnum.CHECKBOX,
   SurveyQuestionTypeEnum.SELECT_RADIO,
   SurveyQuestionTypeEnum.SELECT_CHECKBOX
-] // 选项可以来自系统字典或外部接口的题型，子表单的子题同样适用
+] // 选项可以来自系统字典或外部接口的题型，子表单的子题同样适用；级联另外支持外部接口
+
+export const SURVEY_SET_VALUE_TYPES: string[] = [
+  ...SURVEY_SINGLE_CHOICE_TYPES,
+  ...SURVEY_MULTI_CHOICE_TYPES,
+  SurveyQuestionTypeEnum.INPUT_TEXT,
+  SurveyQuestionTypeEnum.INPUT_TEXTAREA,
+  ...SURVEY_NUMBER_TYPES
+] // set_value 允许的目标题
+
+export const SURVEY_CROSS_QUOTA_TYPES: string[] = [
+  SurveyQuestionTypeEnum.RADIO,
+  SurveyQuestionTypeEnum.CHECKBOX,
+  SurveyQuestionTypeEnum.SELECT_RADIO,
+  SurveyQuestionTypeEnum.SELECT_CHECKBOX
+] // 可设置交叉配额的题型
 
 export const SURVEY_FIXED_MATRIX_TYPES: string[] = [
   ...SURVEY_MATRIX_CHOICE_TYPES,
@@ -872,6 +887,9 @@ export function isNumberType(type: string): boolean {
 /** 选项是否来自系统字典或外部接口；此时选项 Key 是外部的原值，不能改写，也不能手工增删选项 */
 export function isDynamicOption(question: SurveyQuestion): boolean {
   const { optionSource, type } = question
+  if (type === SurveyQuestionTypeEnum.CASCADER) {
+    return optionSource === SurveyOptionSourceEnum.HTTP
+  }
   return (
     SURVEY_DYNAMIC_OPTION_TYPES.includes(type) &&
     (optionSource === SurveyOptionSourceEnum.DICT || optionSource === SurveyOptionSourceEnum.HTTP)

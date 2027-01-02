@@ -11,7 +11,12 @@ import {
   SurveyTemplateTypeEnum
 } from '@/utils/constants'
 import { checkPermi } from '@/utils/permission'
-import { isSameTheme, SURVEY_THEMES } from '@/views/survey/components/schema'
+import {
+  getAnswerableQuestions,
+  getRandomDrawPool,
+  isSameTheme,
+  SURVEY_THEMES
+} from '@/views/survey/components/schema'
 import { SurveyThemeFields } from '@/views/survey/components/theme-fields'
 
 import { useDesigner } from '../composables/use-designer'
@@ -26,7 +31,7 @@ defineOptions({ name: 'SurveyDesignerStylePanel' })
 const emit = defineEmits<{ saveTheme: [] }>()
 
 const message = useMessage()
-const { style, updateStyle } = useDesigner()
+const { labels, schema, style, updateStyle } = useDesigner()
 
 const SWITCH_FIELDS = [
   { key: 'showNumber', label: '题号' },
@@ -51,6 +56,18 @@ let disposed = false // 组件是否已经卸载
 const loading = ref(false)
 const deleteLoading = ref(false)
 const themes = ref<ThemeTemplate[]>([]) // 租户主题，不含与内置主题相同的
+
+const answerableQuestions = computed(() => getAnswerableQuestions(schema.value)) // 可以设为固定必出的题目
+const poolCount = computed(() => getRandomDrawPool(schema.value).length) // 随机池的题数
+const drawCount = computed(() => style.value.randomDrawCount ?? 0)
+
+/** 开启、关闭随机抽题；首次开启时默认抽取 1 题 */
+function handleRandomDraw(enabled: boolean) {
+  updateStyle({
+    randomDrawEnabled: enabled,
+    randomDrawCount: style.value.randomDrawCount ?? (enabled ? 1 : undefined)
+  })
+}
 
 /** 是否为租户主题；预置模板中与内置主题相同的不重复展示 */
 function isTenantTheme(item: SurveyTemplateRespVO): item is ThemeTemplate {
@@ -225,6 +242,60 @@ defineExpose({ reload: loadThemes })
         @change="(value) => updateStyle({ shuffleQuestions: !!value })"
       />
     </ElFormItem>
+    <ElFormItem label="卷内随机抽题">
+      <template #label>
+        <Tooltip
+          title="卷内随机抽题"
+          message="每位填写人只作答固定题和随机抽中的题目，刷新页面不会换题；被逻辑、公式或文案引用的题目需要设为固定题"
+        />
+      </template>
+      <ElSwitch
+        :model-value="!!style.randomDrawEnabled"
+        @change="(value) => handleRandomDraw(!!value)"
+      />
+    </ElFormItem>
+    <template v-if="style.randomDrawEnabled">
+      <ElFormItem label="抽取题数">
+        <!-- 不限制最大值，避免增删题目时静默改写已保存的题数 -->
+        <ElInputNumber
+          :model-value="style.randomDrawCount"
+          :min="1"
+          :precision="0"
+          controls-position="right"
+          class="!w-full"
+          @change="(value) => updateStyle({ randomDrawCount: value ?? undefined }, true)"
+        />
+      </ElFormItem>
+      <ElFormItem label="固定必出题">
+        <ElSelect
+          :model-value="style.fixedQuestionKeys ?? []"
+          multiple
+          filterable
+          clearable
+          placeholder="不选择时全部题目参与随机"
+          class="!w-full"
+          @change="(keys: string[]) => updateStyle({ fixedQuestionKeys: keys })"
+        >
+          <ElOption
+            v-for="item in answerableQuestions"
+            :key="item.key"
+            :label="labels.get(item.key)"
+            :value="item.key"
+          />
+        </ElSelect>
+        <div class="mt-4px text-12px leading-20px text-[var(--el-text-color-secondary)]">
+          固定 {{ answerableQuestions.length - poolCount }} 题 + 随机池 {{ poolCount }} 题，每次抽取
+          {{ drawCount }} 题
+        </div>
+        <ElAlert
+          v-if="drawCount < 1 || drawCount > poolCount"
+          :title="`抽取题数须在 1 至随机池题数之间，当前随机池有 ${poolCount} 题`"
+          type="warning"
+          :closable="false"
+          class="!mt-4px"
+        />
+      </ElFormItem>
+    </template>
   </ElForm>
 </template>
 

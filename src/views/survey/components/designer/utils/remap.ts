@@ -11,6 +11,7 @@ import type {
 import type { SurveyKeyFactory } from '../../schema'
 
 import { cloneDeep } from '@/utils'
+import { SurveyLogicActionEnum } from '@/utils/constants'
 
 import {
   asKeys,
@@ -186,6 +187,10 @@ export function remapSchemaKeys(
 
   const remapRule = (rule: SurveyLogicRule) => {
     rule.id = newKey('l_')
+    const setValueQuestion =
+      rule.action === SurveyLogicActionEnum.SET_VALUE
+        ? questionMap.get(rule.targetQuestionKey ?? '')
+        : undefined
     if (rule.targets) {
       rule.targets = rule.targets.map(mapQuestionKey)
     }
@@ -194,6 +199,9 @@ export function remapSchemaKeys(
       if (key) {
         rule[name] = mapQuestionKey(key)
       }
+    }
+    if (setValueQuestion && !isDynamicOption(setValueQuestion) && rule.setValue?.keys) {
+      rule.setValue.keys = asKeys(rule.setValue.keys).map(mapSubKey)
     }
     rule.conditions?.forEach((condition) => {
       if (isKeyValued(condition.questionKey, condition.colKey)) {
@@ -248,6 +256,9 @@ export function remapSchemaKeys(
   result.questions.forEach((question) =>
     remapQuestion(question, replaceKey(questionKeys, question.key, 'q_', replacedKeys))
   )
+  if (result.style?.fixedQuestionKeys) {
+    result.style.fixedQuestionKeys = result.style.fixedQuestionKeys.map(mapQuestionKey)
+  }
   if (result.welcome) {
     result.welcome = remapText(result.welcome)
   }

@@ -1,7 +1,7 @@
 import type { SurveyOption, SurveyOptionHttp, SurveyQuestion } from '@/api/survey/types'
 
 import { isEqual } from '@/utils'
-import { SurveyOptionSourceEnum } from '@/utils/constants'
+import { SurveyOptionSourceEnum, SurveyQuestionTypeEnum } from '@/utils/constants'
 import { isUrl } from '@/utils/validator'
 
 import { createSurveyKey, isDynamicOption } from '../../schema'
@@ -10,6 +10,7 @@ export const MAX_HTTP_HEADER_COUNT = 10 // 外部接口的请求头个数上限
 
 const DEFAULT_LABEL_FIELD = 'label'
 const DEFAULT_VALUE_FIELD = 'value'
+const DEFAULT_CHILDREN_FIELD = 'children'
 const HEADER_NAME_PATTERN = /^[\w!#$%&'*+.^`|~-]+$/
 
 /** 外部接口的表单 */
@@ -18,6 +19,7 @@ export interface OptionHttpForm {
   dataPath: string // 选项数组的路径
   labelField: string // 文案字段
   valueField: string // 值字段
+  childrenField?: string // 下级字段，只有级联题需要填写
   headers: { id: string; name: string; value: string }[] // 请求头，id 仅用作列表标识
 }
 
@@ -36,8 +38,8 @@ export function isSameOptionSource(a: SurveyQuestion, b: SurveyQuestion): boolea
     case SurveyOptionSourceEnum.DICT:
       return a.optionDictType === b.optionDictType
     case SurveyOptionSourceEnum.HTTP: {
-      const [left, right] = [a, b].map(({ optionHttp }) => ({
-        ...toOptionHttp(toOptionHttpForm(optionHttp)),
+      const [left, right] = [a, b].map((question) => ({
+        ...toOptionHttp(toOptionHttpForm(question)),
         headers: undefined
       }))
       return isEqual(left, right)
@@ -57,13 +59,18 @@ export function isSameOptions(a?: SurveyOption[] | null, b?: SurveyOption[] | nu
   )
 }
 
-/** 外部接口配置转为表单 */
-export function toOptionHttpForm(http?: SurveyOptionHttp | null): OptionHttpForm {
+/** 题目的外部接口配置转为表单 */
+export function toOptionHttpForm(question: SurveyQuestion): OptionHttpForm {
+  const { optionHttp: http, type } = question
   return {
     url: http?.url ?? '',
     dataPath: http?.dataPath ?? '',
     labelField: http?.labelField || DEFAULT_LABEL_FIELD,
     valueField: http?.valueField || DEFAULT_VALUE_FIELD,
+    childrenField:
+      type === SurveyQuestionTypeEnum.CASCADER
+        ? http?.childrenField || DEFAULT_CHILDREN_FIELD
+        : undefined,
     headers: Object.entries(http?.headers ?? {}).map(([name, value]) => ({
       id: createSurveyKey('h_'),
       name,
@@ -74,10 +81,13 @@ export function toOptionHttpForm(http?: SurveyOptionHttp | null): OptionHttpForm
 
 /** 表单转为外部接口配置，没有填写的可选项不保存 */
 export function toOptionHttp(form: OptionHttpForm): SurveyOptionHttp {
-  const { dataPath, headers, labelField, url, valueField } = form
+  const { childrenField, dataPath, headers, labelField, url, valueField } = form
   const http: SurveyOptionHttp = { url, labelField, valueField }
   if (dataPath) {
     http.dataPath = dataPath
+  }
+  if (childrenField) {
+    http.childrenField = childrenField
   }
   if (headers.length > 0) {
     http.headers = Object.fromEntries(headers.map(({ name, value }) => [name, value]))
@@ -95,6 +105,9 @@ export function getOptionHttpError(form: OptionHttpForm): string {
   }
   if (!form.labelField.trim() || !form.valueField.trim()) {
     return '文案字段和值字段不能为空'
+  }
+  if (form.childrenField !== undefined && !form.childrenField.trim()) {
+    return '下级字段不能为空'
   }
   const names = form.headers.map(({ name }) => name.toLowerCase())
   if (names.some((name) => !HEADER_NAME_PATTERN.test(name))) {

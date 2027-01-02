@@ -17,7 +17,11 @@ import { getSurveySetting, getSurveyVersion } from '@/api/survey/survey'
 import { getSurveyOptionQuotaList } from '@/api/survey/survey/option-quota'
 import { getAreaTree } from '@/api/system/area'
 import { SurveyPaginationModeEnum, SurveyShareQueryFieldPermissionEnum } from '@/utils/constants'
-import { createDefaultAnswers, parseSchema } from '@/views/survey/components/schema'
+import {
+  createDefaultAnswers,
+  parseSchema,
+  relaxRandomDrawPool
+} from '@/views/survey/components/schema'
 import { SurveyRenderer } from '@/views/survey/components/widgets'
 
 import { useDataContext } from '../use-data-context'
@@ -101,7 +105,8 @@ async function loadLatest(key: number) {
   }
   channels.value = setting.channels
   formData.value.version = version
-  const content = data ? parseSchema(data.content) : undefined
+  // 补录没有抽题结果，随机池的题目按需填写
+  const content = data ? relaxRandomDrawPool(parseSchema(data.content)) : undefined
   answers.value = content ? createDefaultAnswers(content) : {}
   setSchema(content)
 }
@@ -145,6 +150,7 @@ async function loadQuotas(key: number) {
         questionKey: item.questionKey,
         type: item.type,
         itemKey: item.itemKey,
+        fullStrategy: item.fullStrategy,
         remain,
         full: remain === 0,
         expired: false // 时段是否截止由保存时的校验判断

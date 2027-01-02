@@ -2,6 +2,7 @@ import type {
   SurveyAnswers,
   SurveyFormQuotaRespVO,
   SurveyFormRespVO,
+  SurveyOption,
   SurveyStyleConfig,
   SurveySubmitRespVO,
   SurveyUploadRespVO
@@ -67,6 +68,7 @@ export interface SurveyShareSubmitReqVO {
   channelCode?: string // 渠道码，访问凭证已记录渠道码时以凭证为准
   clientAnswerId: string // 提交标识，重试时保持不变
   version: number // 打开表单时的版本号
+  drawnQuestionKeys?: string[] // 打开表单时抽中的题目 Key，没有开启卷内随机抽题时不传
   answers: SurveyAnswers // 答案
   ext?: string // 外部透传参数
   duration: number // 作答用时，单位秒
@@ -86,9 +88,18 @@ export interface SurveyShareSmsCodeSendReqVO {
 /** 答卷草稿暂存 Request VO */
 export interface SurveyShareDraftSaveReqVO {
   version: number // 打开表单时的版本号
+  drawnQuestionKeys?: string[] // 打开表单时抽中的题目 Key，没有开启卷内随机抽题时不传
   answers: SurveyAnswers // 答案，允许未填完
   duration: number // 作答用时，单位秒
   switchScreenCount?: number // 作答期间切屏次数，没有开启切屏监测时为 0
+}
+
+/** 选项搜索 Request VO */
+export interface SurveyShareOptionSearchReqVO {
+  version?: number // 打开表单时的版本号
+  questionKey: string // 题目 Key
+  keyword?: string // 关键词，匹配选项文案，不区分大小写
+  limit?: number // 最多返回的数量，默认 50，最大 100
 }
 
 /** 查询公开问卷 */
@@ -145,6 +156,18 @@ export const getSurveyShareForm = async (shareToken: string, deviceId?: string) 
 export const getSurveyShareQuota = async (shareToken: string) => {
   return await shareRequest.get<SurveyFormQuotaRespVO>({
     url: '/survey/share/get-quota',
+    headers: buildShareHeaders(shareToken)
+  })
+}
+
+/** 搜索公开填报题目的选项 */
+export const searchSurveyShareOptionList = async (
+  shareToken: string,
+  params: SurveyShareOptionSearchReqVO
+) => {
+  return await shareRequest.get<SurveyOption[]>({
+    url: '/survey/share/option-search',
+    params,
     headers: buildShareHeaders(shareToken)
   })
 }

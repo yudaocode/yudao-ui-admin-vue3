@@ -97,6 +97,7 @@ const INVALID_PATTERN = '内容不符合要求的格式' // 不匹配自定义�
 const INVALID_OPTION = '包含无效的选项'
 
 const SLOT_ITEM_KEY_SEPARATOR = ':' // 矩阵格、预约时段的名额项 Key 由两段组成
+const CROSS_KEY_SEPARATOR = '|' // 交叉配额中两道题、两个选项的分隔符
 
 // ========== 取值 ==========
 
@@ -382,19 +383,25 @@ function orderKeys(selected: string[], validKeys: string[]): string[] {
   return [...new Set(validKeys)].filter((key) => selected.includes(key))
 }
 
-/** 归一化级联，从首个无效层级起截断 */
+/** 归一化级联，从首个无效层级起截断；外部接口的节点可能已下线，保留完整路径与文案快照，由校验提示重新选择 */
 function normalizeCascader(question: SurveyQuestion, value: unknown) {
   const paths: string[] = []
+  const dynamic = isDynamicOption(question)
   let options = question.options
   for (const item of asList(readKey(asMap(value), 'paths'))) {
-    const option = findByKey(options, toText(item))
-    if (!option) {
+    const key = toText(item)
+    const option = findByKey(options, key)
+    if (!option && (!dynamic || !key)) {
       break
     }
-    paths.push(option.key)
-    options = option.children
+    paths.push(key)
+    options = option?.children
   }
-  return paths.length > 0 ? { paths } : null
+  if (paths.length === 0) {
+    return null
+  }
+  const labels = dynamic ? normalizeLabels(readKey(asMap(value), 'labels'), paths) : {}
+  return { paths, ...(emptyToNull(labels) && { labels }) }
 }
 
 /** 归一化省市区 */
@@ -1550,7 +1557,23 @@ export function splitSlotItemKey(itemKey: string): [string, string] | null {
   return first && second && rest.length === 0 ? [first, second] : null
 }
 
-/** 获取槽位的索引键；同一道题只有一种名额类型，题目与名额项即可唯一定位 */
+/**
+ * 拼接交叉配额的题目 Key 或名额项 Key
+ *
+ * @param first 题目 A 或选项 A 的 Key
+ * @param second 题目 B 或选项 B 的 Key
+ */
+export function buildCrossKey(first: string, second: string): string {
+  return `${first}${CROSS_KEY_SEPARATOR}${second}`
+}
+
+/** 拆分交叉配额的题目 Key 或名额项 Key；格式不正确时返回 null */
+export function splitCrossKey(key: string): [string, string] | null {
+  const [first, second, ...rest] = key.split(CROSS_KEY_SEPARATOR)
+  return first && second && rest.length === 0 ? [first, second] : null
+}
+
+/** 获取槽位的索引键；同一道题或同一组题只有一种名额类型，题目与名额项即可唯一定位 */
 export function getSlotKey(slot: Pick<SurveySlot, 'itemKey' | 'questionKey'>): string {
   return `${slot.questionKey}${SLOT_ITEM_KEY_SEPARATOR}${slot.itemKey}`
 }

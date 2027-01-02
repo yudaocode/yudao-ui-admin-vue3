@@ -2,6 +2,7 @@ import type {
   SurveyAnswers,
   SurveyFormQuotaRespVO,
   SurveyFormRespVO,
+  SurveyOption,
   SurveySchema,
   SurveyScoreResultVO,
   SurveySubmitRespVO,
@@ -15,6 +16,7 @@ export interface SurveyPortalSubmitReqVO {
   surveyId: number // 问卷编号
   clientAnswerId: string // 提交标识，重试时保持不变
   version: number // 打开表单时的版本号
+  drawnQuestionKeys?: string[] // 打开表单时抽中的题目 Key，没有开启卷内随机抽题时不传
   answers: SurveyAnswers // 答案
   ext?: string // 外部透传参数
   duration: number // 作答用时，单位秒
@@ -49,9 +51,19 @@ export interface SurveyDeptSimpleRespVO {
 export interface SurveyPortalDraftSaveReqVO {
   surveyId: number // 问卷编号
   version: number // 打开表单时的版本号
+  drawnQuestionKeys?: string[] // 打开表单时抽中的题目 Key，没有开启卷内随机抽题时不传
   answers: SurveyAnswers // 答案，允许未填完
   duration: number // 作答用时，单位秒
   switchScreenCount?: number // 作答期间切屏次数，没有开启切屏监测时为 0
+}
+
+/** 选项搜索 Request VO */
+export interface SurveyPortalOptionSearchReqVO {
+  surveyId: number // 问卷编号
+  version?: number // 打开表单时的版本号
+  questionKey: string // 题目 Key
+  keyword?: string // 关键词，匹配选项文案，不区分大小写
+  limit?: number // 最多返回的数量，默认 50，最大 100
 }
 
 /** 我的答卷 Response VO */
@@ -83,6 +95,14 @@ export const getPortalAnswerForm = async (id: number) => {
 export const getPortalAnswerQuota = async (id: number) => {
   return await request.get<SurveyFormQuotaRespVO>({
     url: '/survey/portal/answer/get-quota?id=' + id
+  })
+}
+
+/** 搜索内部填报题目的选项 */
+export const searchPortalAnswerOptionList = async (params: SurveyPortalOptionSearchReqVO) => {
+  return await request.get<SurveyOption[]>({
+    url: '/survey/portal/answer/option-search',
+    params
   })
 }
 

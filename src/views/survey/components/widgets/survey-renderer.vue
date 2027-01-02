@@ -12,6 +12,7 @@ import type {
   SurveyAnswerSheetItem,
   SurveyAreaLoader,
   SurveyDeptLoader,
+  SurveyOptionSearcher,
   SurveyQuota,
   SurveyRendererMode,
   SurveySmsSender,
@@ -26,10 +27,16 @@ import { cloneDeep, toPlainText } from '@/utils'
 import { SurveyLogoPositionEnum, SurveyQuestionTypeEnum } from '@/utils/constants'
 
 import {
+  applySetValueRules,
+  asKeys,
+  asMap,
+  buildDrawnSchema,
   buildSlots,
   cleanAnswers,
   createShuffleSeed,
   evaluateLogic,
+  getQuestionMap,
+  getUndrawnPageKeys,
   getVisibleAnswer,
   isAnswerable,
   parsePipingReferences,
@@ -52,6 +59,7 @@ defineOptions({ name: 'SurveyRenderer' })
 const props = withDefaults(
   defineProps<{
     schema: SurveySchema // 问卷内容
+    drawnQuestionKeys?: string[] | null // 随机抽中的题目 Key，没有开启抽题时为空
     modelValue?: SurveyAnswers // 答案
     mode?: SurveyRendererMode // 渲染模式
     quotas?: SurveyQuota[] // 名额余量
@@ -64,6 +72,7 @@ const props = withDefaults(
     loadAreaTree?: SurveyAreaLoader // 省市区数据
     loadUserList?: SurveyUserLoader // 可选成员，免登录页面不传，对应题目不可选择
     loadDeptList?: SurveyDeptLoader // 可选部门，免登录页面不传，对应题目不可选择
+    searchOptions?: SurveyOptionSearcher // 搜索外部选项的方法，不传时只在已加载的选项中搜索
     sendSmsCode?: SurveySmsSender // 发送短信验证码的方法，仅填写模式使用
     voteStats?: SurveyVoteStats // 实时票数，预览时不传，使用示例票数
     maxUploadMb?: number // 单文件上限，单位 MB
@@ -96,29 +105,33 @@ const pageId = ref('')
 const pageIndex = ref(0)
 const activeKey = ref('') // 最近操作的题目，用于在答题卡中标出当前位置
 const shuffleSeed = ref(createShuffleSeed()) // 本轮作答的乱序种子，作答期间不变，避免顺序跳动
+let matchedRuleIds = new Set<string>() // 当前成立的赋值规则编号
 
 const isStructure = computed(() => props.mode === 'structure') // 展示全部题目与选项，不受显隐逻辑影响
 const editable = computed(() => props.mode !== 'readonly' && !isStructure.value)
+const contentSchema = computed(() => buildDrawnSchema(props.schema, props.drawnQuestionKeys)) // 实际作答的问卷内容，没有抽中的题目不参与展示、校验与求值
+const undrawnPageKeys = computed(() => getUndrawnPageKeys(props.schema, props.drawnQuestionKeys)) // 所在页没有抽中任何题目的说明，不再展示
 const displaySchema = computed(() =>
   props.mode === 'fill' || props.mode === 'preview'
-    ? shuffleSchema(props.schema, shuffleSeed.value)
-    : props.schema
+    ? shuffleSchema(contentSchema.value, shuffleSeed.value)
+    : contentSchema.value
 ) // 展示用的问卷内容，题目与选项可能乱序；逻辑求值与答案清洗仍用原题序
 const compact = computed(() => width.value > 0 && width.value < COMPACT_WIDTH)
 const result = computed<SurveyEvaluateResult>(() =>
   isStructure.value
     ? {
-        visibleKeys: props.schema.questions.map((question) => question.key),
+        visibleKeys: contentSchema.value.questions.map((question) => question.key),
         options: {},
         rows: {},
         finish: null,
         finishKey: null,
         formulas: {}
       }
-    : evaluateLogic(props.schema, answers.value)
+    : evaluateLogic(contentSchema.value, answers.value)
 )
+const questionMap = computed(() => getQuestionMap(contentSchema.value))
 const visibleKeys = computed(() => {
-  const keys = result.value.visibleKeys
+  const keys = result.value.visibleKeys.filter((key) => !undrawnPageKeys.value.has(key))
   return new Set(
     props.mode === 'edit' ? keys.filter((key) => (readKey(props.fields, key) ?? 0) > 0) : keys
   )
@@ -153,7 +166,8 @@ const context = createRenderContext({
   compact: () => compact.value,
   popupContainer: rootRef,
   quotas: () => props.quotas,
-  heldSlots: () => (props.mode === 'edit' ? buildSlots(props.schema, initialAnswers) : []),
+  heldSlots: () => (props.mode === 'edit' ? buildSlots(contentSchema.value, initialAnswers) : []),
+  selectedKeys: getSelectedKeys,
   serverTime: () => props.serverTime,
   maxUploadMb: () => props.maxUploadMb,
   uploadFile: () => props.uploadFile,
@@ -161,6 +175,7 @@ const context = createRenderContext({
   loadUserList: () => props.loadUserList,
   loadDeptList: () => props.loadDeptList,
   voteStats: () => props.voteStats,
+  searchOptions: () => props.searchOptions,
   sendSmsCode: () => props.sendSmsCode,
   smsCodes,
   checkQuestion
@@ -202,7 +217,9 @@ const answerSheetItems = computed<SurveyAnswerSheetItem[]>(() => {
   return inputQuestions.value.map((question) => ({
     key: question.key,
     number: numberMap.value.get(question.key)!,
-    title: toPlainText(renderPiping(question.title, props.schema, answers.value, result.value)),
+    title: toPlainText(
+      renderPiping(question.title, contentSchema.value, answers.value, result.value)
+    ),
     answered: isAnswered(question),
     missing:
       isQuestionEditable(question) &&
@@ -222,6 +239,12 @@ const currentKey = computed(() => {
 /** 题目是否已作答 */
 function isAnswered(question: SurveyQuestion): boolean {
   return getVisibleAnswer(question, result.value, answers.value) !== null
+}
+
+/** 获取题目当前选中的选项，不可见时为空 */
+function getSelectedKeys(questionKey: string): string[] {
+  const question = questionMap.value.get(questionKey)
+  return asKeys(asMap(getVisibleAnswer(question, result.value, answers.value)).keys)
 }
 
 /** 题目是否可作答 */
@@ -244,8 +267,20 @@ function handleChange(question: SurveyQuestion, value: SurveyAnswerValue) {
   } else {
     data[question.key] = value
   }
-  answers.value = data
-  emit('update:modelValue', data)
+  const applied = applySetValueRules(contentSchema.value, data, matchedRuleIds, isQuestionEditable)
+  matchedRuleIds = applied.matchedRuleIds
+  answers.value = applied.answers
+  emit('update:modelValue', applied.answers)
+}
+
+/** 记录当前成立的赋值规则；恢复的草稿、已提交的答卷不重新赋值，避免覆盖已修改的内容 */
+function syncMatchedRules() {
+  matchedRuleIds = applySetValueRules(
+    contentSchema.value,
+    answers.value,
+    new Set(),
+    () => false
+  ).matchedRuleIds
 }
 
 /** 记录正在操作的题目 */
@@ -315,12 +350,13 @@ function validate(): boolean {
 
 /** 获取清洗后的答案：去掉隐藏题与无效选项，写入公式值 */
 function getAnswers(): SurveyAnswers {
-  return cloneDeep(cleanAnswers(props.schema, result.value, answers.value))
+  return cloneDeep(cleanAnswers(contentSchema.value, result.value, answers.value))
 }
 
 /** 重新作答；修改模式恢复为打开时的答案 */
 function reset() {
   answers.value = props.mode === 'edit' ? cloneDeep(initialAnswers) : {}
+  syncMatchedRules()
   smsCodes.value = {}
   checkedKeys.value = new Set()
   activeKey.value = ''
@@ -357,9 +393,16 @@ function handleSaveDraft() {
 watch(
   () => props.modelValue,
   (value) => {
-    answers.value = value ?? {}
+    // 渲染器自身的修改会原样传回，此时赋值规则已处理过
+    if (value !== answers.value) {
+      answers.value = value ?? {}
+      syncMatchedRules()
+    }
   }
 )
+
+/** 打开问卷、更换内容后，以当前答案作为赋值规则的起点 */
+watch(contentSchema, syncMatchedRules, { immediate: true })
 
 /** 题目显隐变化后保持在原来的页；该页已不存在时退到相邻的页 */
 watch(
@@ -445,7 +488,7 @@ defineExpose({ validate, getAnswers, reset, scrollToQuestion })
           :key="question.key"
           class="survey-body__item"
           :question="question"
-          :schema="schema"
+          :schema="contentSchema"
           :mode="mode"
           :model-value="readKey(answers, question.key)"
           :disabled="!isQuestionEditable(question)"

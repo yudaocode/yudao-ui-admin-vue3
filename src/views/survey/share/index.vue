@@ -15,6 +15,7 @@ import {
   getSurveyShareQuota,
   getSurveyShareWechatAuthUrl,
   saveSurveyShareDraft,
+  searchSurveyShareOptionList,
   sendSurveyShareSmsCode,
   submitSurveyShare,
   uploadSurveyShareFile,
@@ -97,6 +98,7 @@ const WECHAT_ERRORS: number[] = [
 ]
 const QUOTA_ERRORS: number[] = [
   SurveyShareErrorCodeEnum.QUOTA_FULL,
+  SurveyShareErrorCodeEnum.QUOTA_CROSS_FULL,
   SurveyShareErrorCodeEnum.BOOKING_SLOT_EXPIRED
 ]
 
@@ -149,6 +151,7 @@ const {
   start,
   replaceForm,
   updateQuotas,
+  mergeOptions,
   updateAnswers,
   ...fill
 } = useFill()
@@ -482,6 +485,18 @@ async function handleUpload(questionKey: string, file: File) {
   }
 }
 
+/** 搜索外部选项，并入当前问卷 */
+async function handleSearchOptions(questionKey: string, keyword: string) {
+  const currentSession = session.value
+  const params = { version: form.value?.version, questionKey, keyword }
+  const options = await requestByToken((shareToken) =>
+    searchSurveyShareOptionList(shareToken, params)
+  )
+  if (session.value === currentSession && form.value?.version === params.version) {
+    mergeOptions(questionKey, options)
+  }
+}
+
 /** 发送短信验证码，返回是否发送成功 */
 async function handleSendSmsCode(questionKey: string, mobile: string): Promise<boolean> {
   const currentSession = session.value
@@ -568,6 +583,9 @@ async function handleSubmitError(error: unknown) {
   const errorCode = getErrorCode(error)
   if (errorCode === SurveyShareErrorCodeEnum.VERSION_OUTDATED) {
     message.warning('问卷内容已更新，已填写的答案会保留，请检查后重新提交')
+    await loadForm()
+  } else if (errorCode === SurveyShareErrorCodeEnum.ANSWER_RANDOM_DRAW_INVALID) {
+    message.warning('抽取的题目已更新，已填写的答案会保留，请检查后重新提交')
     await loadForm()
   } else if (errorCode !== undefined && QUOTA_ERRORS.includes(errorCode)) {
     message.warning(text)
@@ -777,6 +795,7 @@ onMounted(initialize)
         :class="{ 'scroll-mt-40px [--survey-sticky-top:41px]': form.answerTimeLimit }"
         mode="fill"
         :schema="form.schema"
+        :drawn-question-keys="form.drawnQuestionKeys"
         :model-value="answers"
         :title="form.title"
         :description="form.description"
@@ -789,6 +808,7 @@ onMounted(initialize)
         :saving-draft="savingDraft"
         :upload-file="handleUpload"
         :load-area-tree="getShareAreaTree"
+        :search-options="handleSearchOptions"
         :send-sms-code="handleSendSmsCode"
         :vote-stats="form.voteStats"
         @update:model-value="updateAnswers"

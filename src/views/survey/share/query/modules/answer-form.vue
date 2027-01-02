@@ -28,6 +28,7 @@ const emit = defineEmits<{
 
 const QUOTA_ERRORS: number[] = [
   SurveyShareErrorCodeEnum.QUOTA_FULL,
+  SurveyShareErrorCodeEnum.QUOTA_CROSS_FULL,
   SurveyShareErrorCodeEnum.BOOKING_SLOT_EXPIRED
 ]
 

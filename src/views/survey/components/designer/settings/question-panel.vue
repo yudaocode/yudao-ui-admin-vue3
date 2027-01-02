@@ -40,7 +40,6 @@ import {
 import AxisList from './axis-list.vue'
 import BlankSentence from './blank-sentence.vue'
 import CarouselImages from './carousel-images.vue'
-import CascaderOptions from './cascader-options.vue'
 import ChildList from './child-list.vue'
 import FormulaEditor from './formula-editor.vue'
 import HotspotField from './hotspot-field.vue'
@@ -301,10 +300,13 @@ watch(hasAddress, (value) => value && loadAreas(), { immediate: true })
       <ElFormItem v-if="question.cols" label="矩阵列">
         <AxisList :question="question" field="cols" @change="editQuestion" />
       </ElFormItem>
-      <ElFormItem v-if="question.type === SurveyQuestionTypeEnum.CASCADER" label="选项">
-        <CascaderOptions :question="question" @change="editQuestion" />
-      </ElFormItem>
-      <ElFormItem v-else-if="SURVEY_DYNAMIC_OPTION_TYPES.includes(question.type)" label="选项">
+      <ElFormItem
+        v-if="
+          question.type === SurveyQuestionTypeEnum.CASCADER ||
+          SURVEY_DYNAMIC_OPTION_TYPES.includes(question.type)
+        "
+        label="选项"
+      >
         <OptionSource :question="question" :apply="editQuestion" />
       </ElFormItem>
       <HotspotField

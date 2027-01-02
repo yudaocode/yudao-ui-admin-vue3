@@ -196,6 +196,16 @@ export function countQuestions(questions: SurveyQuestion[]): number {
   return questions.reduce((count, question) => count + 1 + (question.children?.length ?? 0), 0)
 }
 
+/** 去掉固定必出题中已删除的题目 */
+export function cleanFixedQuestionKeys(schema: SurveySchema): SurveySchema {
+  const { fixedQuestionKeys } = schema.style
+  const keys = new Set(schema.questions.map((question) => question.key))
+  const rest = fixedQuestionKeys?.filter((key) => keys.has(key))
+  return rest?.length === fixedQuestionKeys?.length
+    ? schema
+    : { ...schema, style: patchObject(schema.style, { fixedQuestionKeys: rest }) }
+}
+
 /** 获取规则涉及的全部题目 Key */
 export function getRuleQuestionKeys(rule: SurveyLogicRule): string[] {
   const keys = [

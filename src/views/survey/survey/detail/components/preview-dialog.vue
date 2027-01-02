@@ -14,7 +14,11 @@ import { getSurveyOptionQuotaList } from '@/api/survey/survey/option-quota'
 import { getAreaTree } from '@/api/system/area'
 import { useClipboard } from '@/hooks/web/useClipboard'
 import { SurveyPreviewDeviceEnum, SurveyPreviewDeviceOptions } from '@/utils/constants'
-import { createDefaultAnswers } from '@/views/survey/components/schema'
+import {
+  buildDrawnSchema,
+  createDefaultAnswers,
+  drawQuestionKeys
+} from '@/views/survey/components/schema'
 import { SurveyRenderer } from '@/views/survey/components/widgets'
 import { getSurveyPreviewUrl } from '@/views/survey/utils'
 
@@ -29,6 +33,7 @@ const loading = ref(false)
 const device = ref<string>(SurveyPreviewDeviceEnum.PC)
 const options = shallowRef<SurveyPreviewOptions>()
 const answers = ref<SurveyAnswers>({})
+const drawnQuestionKeys = ref<string[]>() // 本次预览抽中的题目，重新作答时重新抽取
 const quotas = ref<SurveyQuotaRespVO[]>([])
 const serverTime = ref(Date.now())
 const rendererKey = ref(0) // 重新作答时重建填报组件，回到第一页
@@ -59,6 +64,7 @@ async function open(data: SurveyPreviewOptions) {
         questionKey: item.questionKey,
         type: item.type,
         itemKey: item.itemKey,
+        fullStrategy: item.fullStrategy,
         remain: item.limitCount,
         full: item.limitCount <= 0,
         expired: false
@@ -77,7 +83,11 @@ async function open(data: SurveyPreviewOptions) {
 
 /** 重新作答 */
 function handleReset() {
-  answers.value = options.value ? createDefaultAnswers(options.value.schema) : {}
+  const schema = options.value?.schema
+  drawnQuestionKeys.value = schema && drawQuestionKeys(schema)
+  answers.value = schema
+    ? createDefaultAnswers(buildDrawnSchema(schema, drawnQuestionKeys.value))
+    : {}
   serverTime.value = Date.now()
   rendererKey.value++
 }
@@ -203,6 +213,7 @@ defineExpose({ open })
           v-model="answers"
           mode="preview"
           :schema="options.schema"
+          :drawn-question-keys="drawnQuestionKeys"
           :title="options.title"
           :description="options.description ?? ''"
           :anonymous="options.anonymous ?? false"

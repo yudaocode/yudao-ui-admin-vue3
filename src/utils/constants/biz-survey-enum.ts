@@ -130,6 +130,11 @@ export const SurveyOptionSourceOptions = [
   { label: '外部接口', value: SurveyOptionSourceEnum.HTTP }
 ] // 问卷选择题的选项来源选项
 
+export const SurveyCascaderSourceOptions = [
+  { label: '自定义', value: SurveyOptionSourceEnum.STATIC },
+  { label: '外部接口', value: SurveyOptionSourceEnum.HTTP }
+] // 问卷级联题的选项来源选项，系统字典没有层级，不支持
+
 /** 问卷日期题的填写粒度 */
 export const SurveyDateGranularityEnum = {
   YEAR: 'year', // 年
@@ -208,7 +213,8 @@ export const SurveyLogicActionEnum = {
   JUMP: 'jump', // 跳转
   FINISH_VALID: 'finish_valid', // 提前结束，答卷有效
   FINISH_SCREEN: 'finish_screen', // 甄别淘汰
-  SHOW_OPTIONS: 'show_options' // 选项关联
+  SHOW_OPTIONS: 'show_options', // 选项关联
+  SET_VALUE: 'set_value' // 自动勾选、赋值
 } as const
 
 /** 问卷逻辑操作符 */
@@ -362,6 +368,7 @@ export const SurveyErrorCodeEnum = {
 export const SurveyShareErrorCodeEnum = {
   QUOTA_FULL: 1061006004, // 名额已满
   BOOKING_SLOT_EXPIRED: 1061006008, // 预约时段已截止
+  QUOTA_CROSS_FULL: 1061006011, // 交叉配额已满
   CODE_INVALID: 1061013000, // 链接无效或已失效
   NOT_OPEN: 1061013001, // 当前不可填写
   PASSWORD_ERROR: 1061013002, // 访问密码错误
@@ -377,6 +384,7 @@ export const SurveyShareErrorCodeEnum = {
   SURVEY_WECHAT_AUTH_REQUIRED: 1061013030, // 需要先完成微信授权
   SURVEY_WECHAT_LIMIT_EXCEEDED: 1061013031, // 当前微信号已达到填写次数上限
   SURVEY_WECHAT_NOT_CONFIGURED: 1061013032, // 微信公众号未配置或暂不可用
+  ANSWER_RANDOM_DRAW_INVALID: 1061013036, // 抽题结果已失效
   ANSWER_NOT_EXISTS: 1061009000 // 答卷不存在，修改时密码、条件不符也返回该错误
 } as const
 
@@ -397,7 +405,8 @@ export const SurveyTemplateTypeOptions = [
 export const SurveyOptionQuotaTypeEnum = {
   OPTION: 1, // 选项
   MATRIX: 2, // 矩阵单元格
-  BOOKING: 3 // 预约时段
+  BOOKING: 3, // 预约时段
+  CROSS: 4 // 交叉配额
 } as const
 
 /** 问卷名额满额策略 */

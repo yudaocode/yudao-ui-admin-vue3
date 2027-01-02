@@ -9,13 +9,16 @@ import {
   getPortalAnswerQuota,
   getPortalAnswerUserSimpleList,
   savePortalAnswerDraft,
+  searchPortalAnswerOptionList,
   sendPortalAnswerSmsCode,
   submitPortalAnswer,
   uploadPortalAnswerFile
 } from '@/api/survey/portal/answer'
 import { getAreaTree } from '@/api/system/area'
+import { getErrorCode } from '@/config/axios/error'
 import { useUserStore } from '@/store/modules/user'
 import { parseId } from '@/utils'
+import { SurveyShareErrorCodeEnum } from '@/utils/constants'
 import {
   SurveyCountdownBar,
   SurveyPageShell,
@@ -54,6 +57,7 @@ const {
   start,
   replaceForm,
   updateQuotas,
+  mergeOptions,
   updateAnswers,
   ...fill
 } = useFill()
@@ -81,6 +85,20 @@ function handleUpload(questionKey: string, file: File) {
   return uploadPortalAnswerFile(id!, questionKey, file, form.value?.version)
 }
 
+/** 搜索外部选项，并入当前问卷 */
+async function handleSearchOptions(questionKey: string, keyword: string) {
+  const version = form.value?.version
+  const options = await searchPortalAnswerOptionList({
+    surveyId: id!,
+    version,
+    questionKey,
+    keyword
+  })
+  if (form.value?.version === version) {
+    mergeOptions(questionKey, options)
+  }
+}
+
 /** 发送短信验证码，返回是否发送成功 */
 async function handleSendSmsCode(questionKey: string, mobile: string): Promise<boolean> {
   try {
@@ -91,8 +109,19 @@ async function handleSendSmsCode(questionKey: string, mobile: string): Promise<b
   }
 }
 
-/** 提交失败可能是名额变化或问卷已更新：版本未变时只刷新名额，否则重新获取表单，已填答案按题目保留 */
-async function refreshForm() {
+/** 重新获取表单，已填答案按题目保留 */
+async function reloadForm(text: string) {
+  replaceForm(await getPortalAnswerForm(id!))
+  rendererKey.value++
+  message.warning(text)
+}
+
+/** 提交失败可能是名额变化或问卷已更新：版本未变时只刷新名额，否则重新获取表单 */
+async function refreshForm(error: unknown) {
+  if (getErrorCode(error) === SurveyShareErrorCodeEnum.ANSWER_RANDOM_DRAW_INVALID) {
+    await reloadForm('抽取的题目已更新，已填写的答案会保留，请检查后重新提交')
+    return
+  }
   const data = await getPortalAnswerQuota(id!)
   if (data.version === form.value?.version) {
     updateQuotas(data)
@@ -100,9 +129,7 @@ async function refreshForm() {
     rendererRef.value?.validate()
     return
   }
-  replaceForm(await getPortalAnswerForm(id!))
-  rendererKey.value++
-  message.warning('问卷内容已更新，已填写的答案会保留，请检查后重新提交')
+  await reloadForm('问卷内容已更新，已填写的答案会保留，请检查后重新提交')
 }
 
 /** 提交前校验最短答题时长，并按设置二次确认 */
@@ -132,9 +159,9 @@ async function submit(data: SurveyAnswers, autoSubmit = false) {
       ...fill.getSubmitData(data, autoSubmit)
     })
     fill.finish()
-  } catch {
+  } catch (error) {
     // 失败原因已由请求层提示
-    await refreshForm()
+    await refreshForm(error)
   } finally {
     submitting.value = false
   }
@@ -219,6 +246,7 @@ onMounted(loadForm)
         :class="{ 'scroll-mt-40px [--survey-sticky-top:41px]': form.answerTimeLimit }"
         mode="fill"
         :schema="form.schema"
+        :drawn-question-keys="form.drawnQuestionKeys"
         :model-value="answers"
         :title="form.title"
         :description="form.description"
@@ -233,6 +261,7 @@ onMounted(loadForm)
         :load-area-tree="getAreaTree"
         :load-user-list="getPortalAnswerUserSimpleList"
         :load-dept-list="getPortalAnswerDeptSimpleList"
+        :search-options="handleSearchOptions"
         :send-sms-code="handleSendSmsCode"
         :vote-stats="form.voteStats"
         @update:model-value="updateAnswers"

@@ -6,6 +6,7 @@ import { SurveyQuestionTypeEnum } from '@/utils/constants'
 
 import { asKeys, normalizeAnswer, validateQuestionAnswer } from './answer'
 import { getDateFormat, getDateGranularity } from './date'
+import { applySetValueRules } from './logic'
 import { getProp, isChoiceType, SURVEY_DEFAULT_VALUE_TYPES } from './question'
 
 /** 获取题目在新答卷中的默认答案，没有设置或不可用时返回 null */
@@ -26,8 +27,16 @@ export function getDefaultAnswer(question: SurveyQuestion): any {
   )
 }
 
-/** 创建新答卷的初始答案，只用于没有任何已填内容的新答卷；隐藏题的默认值在提交前随隐藏题一并清除 */
-export function createDefaultAnswers(schema: SurveySchema): SurveyAnswers {
+/**
+ * 创建新答卷的初始答案，只用于没有任何已填内容的新答卷；隐藏题的默认值在提交前随隐藏题一并清除
+ *
+ * @param schema 问卷内容
+ * @param prefill 预填答案，优先于题目的默认值
+ */
+export function createDefaultAnswers(
+  schema: SurveySchema,
+  prefill: SurveyAnswers = {}
+): SurveyAnswers {
   const answers: SurveyAnswers = {}
   for (const question of schema.questions ?? []) {
     const value = getDefaultAnswer(question)
@@ -35,5 +44,6 @@ export function createDefaultAnswers(schema: SurveySchema): SurveyAnswers {
       answers[question.key] = value
     }
   }
-  return answers
+  // 默认值、预填答案已满足条件的赋值规则立即执行
+  return applySetValueRules(schema, { ...answers, ...prefill }).answers
 }

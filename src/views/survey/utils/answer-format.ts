@@ -60,13 +60,15 @@ function formatChoice(
     .join('、')
 }
 
-/** 格式化级联答案 */
+/** 格式化级联答案；外部接口的节点已下线时使用答案中的文案快照 */
 function formatCascader(question: SurveyQuestion, value: unknown, options: AnswerFormatOptions) {
+  const labels = asMap(asMap(value).labels)
   let items = question.options
   return asKeys(asMap(value).paths)
     .map((key) => {
-      const label = getLabel(items, key, options)
-      items = findByKey(items, key)?.children
+      const item = findByKey(items, key)
+      const label = item ? getLabel(items, key, options) : toText(readKey(labels, key)) || key
+      items = item?.children
       return label
     })
     .join('/')

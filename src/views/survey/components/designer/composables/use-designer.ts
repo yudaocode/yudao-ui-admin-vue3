@@ -29,6 +29,7 @@ import {
   applyRequired,
   buildDesignerPages,
   cleanDefaultValues,
+  cleanFixedQuestionKeys,
   clearReferences,
   cloneQuestion,
   convertQuestion,
@@ -441,7 +442,7 @@ export function useDesignerState(
       return false
     }
     const applied = cleanDefaultValues(base, removeDetachedItems(next, detached))
-    updateSchema(separateOptionKeys(applied))
+    updateSchema(cleanFixedQuestionKeys(separateOptionKeys(applied)))
     return true
   }
 
@@ -541,6 +542,12 @@ export function useDesignerState(
       '切换题型',
       {
         ...cleared,
+        // 切换题型后仍为固定必出题
+        style: patchObject(cleared.style, {
+          fixedQuestionKeys: mapList(cleared.style.fixedQuestionKeys, (item) =>
+            item === key ? next.key : item
+          )
+        }),
         questions: mapList(cleared.questions, (item) => (item.key === key ? next : item))
       },
       references

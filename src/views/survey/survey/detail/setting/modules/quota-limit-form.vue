@@ -37,7 +37,7 @@ const formRef = ref<FormInstance>()
 
 /** 获取名额名称 */
 function getSlotLabel(row: SurveySlot) {
-  return getQuotaLabel(row, questions.value.find((item) => item.key === row.questionKey)?.question)
+  return getQuotaLabel(row, questions.value)
 }
 
 /** 打开表单 */

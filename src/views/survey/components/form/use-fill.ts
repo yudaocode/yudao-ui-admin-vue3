@@ -1,4 +1,9 @@
-import type { SurveyAnswers, SurveyFormRespVO, SurveySchema } from '@/api/survey/types'
+import type {
+  SurveyAnswers,
+  SurveyFormRespVO,
+  SurveyOption,
+  SurveySchema
+} from '@/api/survey/types'
 
 import type { UrlPrefillQuery } from './url-prefill'
 
@@ -6,8 +11,9 @@ import { useDebounceFn, useEventListener } from '@vueuse/core'
 import { ElMessageBox } from 'element-plus'
 
 import { isNumber } from '@/utils'
-import { SurveyDraftSourceEnum } from '@/utils/constants'
+import { SurveyDraftSourceEnum, SurveyLogicActionEnum } from '@/utils/constants'
 import {
+  buildDrawnSchema,
   createDefaultAnswers,
   evaluateLogic,
   isEmptyValue,
@@ -97,10 +103,7 @@ export function useFill() {
 
   /** 创建新答卷的初始答案：题目的默认值，再由链接参数覆盖 */
   function createInitialAnswers(schema: SurveySchema): SurveyAnswers {
-    return {
-      ...createDefaultAnswers(schema),
-      ...createUrlPrefillAnswers(schema, prefillQuery)
-    }
+    return createDefaultAnswers(schema, createUrlPrefillAnswers(schema, prefillQuery))
   }
 
   /** 恢复已累计的切屏次数，取本机与云端草稿中较大的，避免刷新页面或换设备后清零 */
@@ -173,10 +176,11 @@ export function useFill() {
     form.value = { ...data, schema }
     answers.value = {}
     restoreSwitchScreenCount(data)
-    restore(data, schema)
+    const drawnSchema = buildDrawnSchema(schema, data.drawnQuestionKeys)
+    restore(data, drawnSchema)
     syncDuration(data)
     if (!restored.value) {
-      answers.value = createInitialAnswers(schema)
+      answers.value = createInitialAnswers(drawnSchema)
     }
   }
 
@@ -194,11 +198,12 @@ export function useFill() {
   /** 更换为新版本的表单，按题目 Key 保留已填内容；尚未填写时改用新版本的初始答案 */
   function replaceForm(data: SurveyFormRespVO) {
     const schema = parseSchema(data.schema)
+    const drawnSchema = buildDrawnSchema(schema, data.drawnQuestionKeys)
     form.value = { ...data, schema }
     answers.value =
       dirty.value || restored.value
-        ? restoreAnswers(schema, answers.value)
-        : createInitialAnswers(schema)
+        ? restoreAnswers(drawnSchema, answers.value)
+        : createInitialAnswers(drawnSchema)
     syncDuration(data)
     restoreSwitchScreenCount(data)
     saveDraft()
@@ -209,6 +214,33 @@ export function useFill() {
     if (form.value) {
       form.value = { ...form.value, quotas: data.quotas, serverTime: data.serverTime }
     }
+  }
+
+  /**
+   * 把搜索到的新选项并入题目，使其可以选择与保存；选项在打开表单后才新增时使用
+   *
+   * 与其它题目有选项关联的题目不处理，新选项在关联的题目中不存在，会被误认为始终显示的固定项
+   */
+  function mergeOptions(questionKey: string, options: SurveyOption[]) {
+    if (!form.value) {
+      return
+    }
+    const { schema } = form.value
+    const question = schema.questions.find((item) => item.key === questionKey)
+    const keys = new Set((question?.options ?? []).map((option) => option.key))
+    const added = options.filter((option) => !keys.has(option.key))
+    const linked = schema.logicRules.some(
+      ({ action, sourceQuestionKey, targetQuestionKey }) =>
+        action === SurveyLogicActionEnum.SHOW_OPTIONS &&
+        [sourceQuestionKey, targetQuestionKey].includes(questionKey)
+    )
+    if (!question || linked || added.length === 0) {
+      return
+    }
+    const questions = schema.questions.map((item) =>
+      item === question ? { ...item, options: [...(item.options ?? []), ...added] } : item
+    )
+    form.value = { ...form.value, schema: { ...schema, questions } }
   }
 
   /** 更新答案 */
@@ -225,13 +257,16 @@ export function useFill() {
     resetSession()
     baseDuration = duration
     switchScreenCount.value = count
-    answers.value = form.value ? createInitialAnswers(form.value.schema) : {}
+    answers.value = form.value
+      ? createInitialAnswers(buildDrawnSchema(form.value.schema, form.value.drawnQuestionKeys))
+      : {}
   }
 
   /** 组装云端暂存内容 */
   function getDraftData(data: SurveyAnswers) {
     return {
       version: form.value!.version,
+      drawnQuestionKeys: form.value!.drawnQuestionKeys ?? undefined,
       answers: data,
       duration: getDuration(),
       switchScreenCount: switchScreenCount.value
@@ -258,9 +293,12 @@ export function useFill() {
 
   /** 校验最短答题时长，不足时提示还需作答的秒数；甄别淘汰的答卷不限制 */
   function validateDuration(data: SurveyAnswers): boolean {
-    const { minAnswerDuration, schema } = form.value!
+    const { drawnQuestionKeys, minAnswerDuration, schema } = form.value!
     const remaining = (minAnswerDuration ?? 0) - getDuration()
-    if (remaining <= 0 || evaluateLogic(schema, data).finish === 'screen') {
+    if (
+      remaining <= 0 ||
+      evaluateLogic(buildDrawnSchema(schema, drawnQuestionKeys), data).finish === 'screen'
+    ) {
       return true
     }
     message.warning(`请认真填写，至少作答 ${minAnswerDuration} 秒（还需 ${remaining} 秒）`)
@@ -329,6 +367,7 @@ export function useFill() {
     start,
     replaceForm,
     updateQuotas,
+    mergeOptions,
     updateAnswers,
     restart,
     clear,

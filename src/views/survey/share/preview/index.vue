@@ -6,7 +6,11 @@ import { getShareAreaTree, getSurveySharePreview } from '@/api/survey/share'
 import { getErrorCode } from '@/config/axios/error'
 import { SurveyShareErrorCodeEnum } from '@/utils/constants'
 import { SurveyPageShell, SurveyPanel } from '@/views/survey/components/form'
-import { createDefaultAnswers, parseSchema } from '@/views/survey/components/schema'
+import {
+  buildDrawnSchema,
+  createDefaultAnswers,
+  parseSchema
+} from '@/views/survey/components/schema'
 import { SurveyRenderer } from '@/views/survey/components/widgets'
 
 defineOptions({ name: 'SurveySharePreview' })
@@ -20,6 +24,13 @@ const form = shallowRef<SurveyFormRespVO>()
 const answers = ref<SurveyAnswers>({})
 const rendererKey = ref(0) // 重新作答时重建填报组件，回到第一页
 
+/** 创建初始答案，只包含抽中的题目 */
+function createInitialAnswers(): SurveyAnswers {
+  return form.value
+    ? createDefaultAnswers(buildDrawnSchema(form.value.schema, form.value.drawnQuestionKeys))
+    : {}
+}
+
 /** 加载草稿 */
 async function loadPreview() {
   loading.value = true
@@ -28,7 +39,7 @@ async function loadPreview() {
     const data = await getSurveySharePreview(String(route.params.code))
     const schema = parseSchema(data.schema)
     form.value = { ...data, schema }
-    answers.value = createDefaultAnswers(schema)
+    answers.value = createInitialAnswers()
     document.title = data.title
   } catch (error) {
     expired.value = getErrorCode(error) === SurveyShareErrorCodeEnum.CODE_INVALID
@@ -39,7 +50,7 @@ async function loadPreview() {
 
 /** 重新作答 */
 function handleReset() {
-  answers.value = form.value ? createDefaultAnswers(form.value.schema) : {}
+  answers.value = createInitialAnswers()
   rendererKey.value++
 }
 
@@ -88,6 +99,7 @@ onMounted(loadPreview)
         v-model="answers"
         mode="preview"
         :schema="form.schema"
+        :drawn-question-keys="form.drawnQuestionKeys"
         :title="form.title"
         :description="form.description"
         :anonymous="form.anonymous"

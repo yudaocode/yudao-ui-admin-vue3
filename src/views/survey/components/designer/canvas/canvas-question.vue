@@ -7,6 +7,7 @@ import { toPlainText } from '@/utils'
 import { SurveyOptionSourceEnum, SurveyQuestionTypeEnum } from '@/utils/constants'
 import {
   createSchema,
+  getNestedKeys,
   getQuestionTypeMeta,
   isAnswerable,
   isChoiceType,
@@ -82,7 +83,7 @@ function getSourceText({ optionDictType, options, optionSource }: SurveyQuestion
   if (optionSource === SurveyOptionSourceEnum.DICT) {
     return `系统字典：${dictTypeNames.value.get(optionDictType ?? '') ?? optionDictType}`
   }
-  return `动态接口：${options?.length ?? 0} 项`
+  return `动态接口：${getNestedKeys(options).length} 项`
 }
 
 /** 选中题目 */

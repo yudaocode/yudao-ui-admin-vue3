@@ -3,9 +3,9 @@ import request from '@/config/axios'
 /** 问卷名额 Response VO */
 export interface SurveyOptionQuotaRespVO {
   id: number // 名额编号
-  questionKey: string // 题目标识
+  questionKey: string // 题目标识，交叉配额为“题目 A|题目 B”
   type: number // 名额类型，参见 SurveyOptionQuotaTypeEnum 枚举
-  itemKey: string // 名额项标识：选项为选项标识，矩阵为“rowKey:colKey”，预约为“yyyyMMdd:HHmm-HHmm”
+  itemKey: string // 名额项标识：选项为选项标识，矩阵为“rowKey:colKey”，预约为“yyyyMMdd:HHmm-HHmm”，交叉配额为“选项 A|选项 B”
   limitCount: number // 名额上限，0 表示关闭
   usedCount: number // 已用名额
   fullStrategy: number // 满额策略，参见 SurveyQuotaFullStrategyEnum 枚举
@@ -16,8 +16,8 @@ export interface SurveyOptionQuotaRespVO {
 export interface SurveyOptionQuotaCreateListReqVO {
   surveyId: number // 问卷编号
   items: {
-    questionKey: string // 题目标识
-    itemKey: string // 名额项标识：选项为选项标识，矩阵为“rowKey:colKey”
+    questionKey: string // 题目标识，交叉配额为“题目 A|题目 B”
+    itemKey: string // 名额项标识：选项为选项标识，矩阵为“rowKey:colKey”，交叉配额为“选项 A|选项 B”
     limitCount: number // 名额上限
     fullStrategy: number // 满额策略，参见 SurveyQuotaFullStrategyEnum 枚举
   }[] // 名额

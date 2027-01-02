@@ -39,6 +39,7 @@ export interface SurveyOptionHttp {
   dataPath?: string // 选项数组在响应中的路径，以点分隔，例如 data.list；为空表示响应本身是数组
   labelField?: string // 文案字段，默认 label
   valueField?: string // 值字段，默认 value
+  childrenField?: string // 下级选项字段，仅级联题使用，默认 children
   headers?: Record<string, string> // 自定义请求头
 }
 
@@ -87,9 +88,11 @@ export interface SurveyLogicRule {
   targets?: string[] // show 的目标题；jump 只取第一个
   anchor?: string // jump、finish_* 的触发题，缺省取最靠后的条件题
   sourceQuestionKey?: string // show_options 源题
-  targetQuestionKey?: string // show_options 目标题
+  targetQuestionKey?: string // show_options、set_value 的目标题
   mode?: string // show_options 取已选还是未选，参见 SurveyLogicModeEnum 枚举
   applyTo?: string // show_options 作用于选项还是矩阵行，参见 SurveyLogicApplyToEnum 枚举
+  setValue?: any // set_value 写入的值：选择题为 { keys }，文本题为字符串，数值题为数值，判断题为布尔
+  clearOnUnmatch?: boolean // set_value 的条件由成立变为不成立时，是否清空目标题，缺省不清空
 }
 
 /** 外观配置 */
@@ -114,6 +117,9 @@ export interface SurveyStyleConfig {
   paginationMode: string // 分页模式，参见 SurveyPaginationModeEnum 枚举
   answerSheetVisible?: boolean // 是否显示答题卡，缺省不显示
   shuffleQuestions?: boolean // 是否随机题目顺序
+  randomDrawEnabled?: boolean // 是否开启卷内随机抽题，缺省不开启
+  randomDrawCount?: number // 每份答卷从随机池中抽取的题数
+  fixedQuestionKeys?: string[] // 固定必出的题目 Key，其余可作答的题目进入随机池
 }
 
 /** 计分题 */
@@ -171,6 +177,7 @@ export interface SurveyChoiceAnswer {
 /** 级联、省市区答案 */
 export interface SurveyPathAnswer {
   paths: string[] // 各级 Key 或行政码
+  labels?: Record<string, string> // 各级 Key → 保存答卷时的选项文案，仅外部接口的级联题由服务端生成
   detail?: string // 详细地址
 }
 
@@ -214,9 +221,10 @@ export type SurveyAnswers = Record<string, SurveyAnswerValue>
 
 /** 单项名额余量 Response VO */
 export interface SurveyQuotaRespVO {
-  questionKey: string // 题目标识
+  questionKey: string // 题目标识，交叉配额为“题目 A|题目 B”
   type: number // 名额类型，参见 SurveyOptionQuotaTypeEnum 枚举
-  itemKey: string // 名额项标识：选项为选项标识，矩阵为 rowKey:colKey，预约为 yyyyMMdd:HHmm-HHmm
+  itemKey: string // 名额项标识：选项为选项标识，矩阵为 rowKey:colKey，预约为 yyyyMMdd:HHmm-HHmm，交叉配额为“选项 A|选项 B”
+  fullStrategy: number // 满额策略，参见 SurveyQuotaFullStrategyEnum 枚举
   remain: number | null // 余量，关闭余量显示时为空
   full: boolean // 是否已满
   expired: boolean // 预约时段是否已截止
@@ -231,6 +239,7 @@ export interface SurveyFormRespVO {
   description: string // 问卷说明
   anonymous: boolean // 是否匿名
   schema: SurveySchema // 问卷内容，不含计分规则
+  drawnQuestionKeys?: string[] | null // 抽中的题目 Key，提交时传回；没有开启卷内随机抽题时为空
   quotas: SurveyQuotaRespVO[] // 名额余量
   serverTime: number // 服务端时间，毫秒时间戳
   maxUploadMb: number // 单文件上传上限，单位 MB

@@ -41,6 +41,7 @@ import {
   isBookingDate,
   isBookingSlot,
   isSameKeys,
+  normalizeAnswer,
   normalizeAnswerText,
   normalizeEvaluated,
   normalizeFormatText,
@@ -1044,6 +1045,104 @@ function filterCarryKeys(
   return keys.filter((key) => !sourceKeys.includes(key) || matched.includes(key))
 }
 
+// ========== 赋值 ==========
+
+/** 获取赋值规则写入目标题的答案；内容不可用时返回 null */
+function getSetValueAnswer(question: SurveyQuestion, value: unknown, current: unknown): any {
+  if (question.type === SurveyQuestionTypeEnum.BOOLEAN) {
+    // 判断题的第 1、2 个选项依次表示是、否
+    const option = typeof value === 'boolean' ? question.options?.[value ? 0 : 1] : undefined
+    return option ? normalizeAnswer(question, { keys: [option.key] }) : null
+  }
+  if (!isChoiceType(question.type)) {
+    return normalizeAnswer(question, value)
+  }
+  // 继续选中的选项保留已填写的补充内容
+  const texts = readKey(asMap(current), 'texts')
+  return normalizeAnswer(question, { keys: readKey(asMap(value), 'keys'), texts })
+}
+
+/**
+ * 执行赋值规则：条件由不成立变为成立时写入，由成立变为不成立且需要清空时清空
+ *
+ * 条件没有变化时不处理，填写人可以继续修改被写入的答案
+ *
+ * @param schema 问卷内容
+ * @param answers 原始答案，不会被修改
+ * @param matchedRuleIds 上一次成立的规则编号，新答卷为空
+ * @param isWritable 题目是否允许写入，缺省全部允许
+ * @returns 处理后的答案，以及当前成立的规则编号；没有变化时返回原答案
+ */
+export function applySetValueRules(
+  schema: SurveySchema,
+  answers: SurveyAnswers,
+  matchedRuleIds: Set<string> = new Set(),
+  isWritable: (question: SurveyQuestion) => boolean = () => true
+): { answers: SurveyAnswers; matchedRuleIds: Set<string> } {
+  const nextRuleIds = new Set<string>()
+  const ruleMap = new Map<string, SurveyLogicRule[]>()
+  for (const rule of schema.logicRules ?? []) {
+    if (rule.action === SurveyLogicActionEnum.SET_VALUE) {
+      addToGroup(ruleMap, rule.targetQuestionKey ?? '', rule)
+    }
+  }
+  if (ruleMap.size === 0) {
+    return { answers, matchedRuleIds: nextRuleIds }
+  }
+  // 条件题都在目标题之前，按题序处理目标题，前面写入的答案即可参与后面规则的判断
+  const questionMap = getQuestionMap(schema)
+  let current = answers
+  let visibleAnswers = getVisibleAnswers(schema, current)
+  for (const question of schema.questions) {
+    const rules = ruleMap.get(question.key)
+    if (!rules) {
+      continue
+    }
+    const matchedRules = rules.filter((rule) => matchLogicRule(rule, questionMap, visibleAnswers))
+    matchedRules.forEach((rule) => nextRuleIds.add(rule.id))
+    if (!isWritable(question)) {
+      continue
+    }
+    // 先清空再写入；多条规则同时成立时，以靠后的为准
+    const previous = readKey(current, question.key)
+    let value = previous
+    if (
+      rules.some(
+        (rule) => rule.clearOnUnmatch && matchedRuleIds.has(rule.id) && !nextRuleIds.has(rule.id)
+      )
+    ) {
+      value = undefined
+    }
+    for (const rule of matchedRules) {
+      if (!matchedRuleIds.has(rule.id)) {
+        value = getSetValueAnswer(question, rule.setValue, previous) ?? value
+      }
+    }
+    if (value === previous) {
+      continue
+    }
+    current = { ...current, [question.key]: value }
+    if (value === undefined) {
+      delete current[question.key]
+    }
+    visibleAnswers = getVisibleAnswers(schema, current)
+  }
+  return { answers: current, matchedRuleIds: nextRuleIds }
+}
+
+/** 获取全部可见题归一化后的答案 */
+function getVisibleAnswers(schema: SurveySchema, answers: SurveyAnswers): SurveyAnswers {
+  const result = evaluateLogic(schema, answers)
+  const visibleAnswers: SurveyAnswers = {}
+  for (const question of schema.questions) {
+    const value = getVisibleAnswer(question, result, answers)
+    if (value !== null) {
+      visibleAnswers[question.key] = value
+    }
+  }
+  return visibleAnswers
+}
+
 // ========== 文案引用 ==========
 
 /** 替换文案中的引用 */
@@ -1144,7 +1243,7 @@ function getAnswerText(
       const labels = asKeys(answer.paths).map((key) => {
         const option = findByKey(options, key)
         options = option?.children
-        return getOptionLabel(option, key)
+        return getOptionLabel(option, toText(readKey(asMap(answer.labels), key)) || key)
       })
       return labels.join('/')
     }

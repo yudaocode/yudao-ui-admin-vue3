@@ -1,11 +1,16 @@
-<!-- 选项设置：切换选项来源，静态选项逐项编辑，系统字典与外部接口只读预览 -->
+<!-- 选项设置：切换选项来源，静态选项逐项编辑，系统字典与外部接口只读预览；级联题不支持系统字典 -->
 <script lang="ts" setup>
 import type { SurveyOption, SurveyQuestion } from '@/api/survey/types'
 
 import { fetchSurveyHttpOptionList, getSurveyDictOptionList } from '@/api/survey/survey'
 import { isEqual, toPlainText } from '@/utils'
-import { SurveyOptionSourceEnum, SurveyOptionSourceOptions } from '@/utils/constants'
-import { createSurveyKey } from '@/views/survey/components/schema'
+import {
+  SurveyCascaderSourceOptions,
+  SurveyOptionSourceEnum,
+  SurveyOptionSourceOptions,
+  SurveyQuestionTypeEnum
+} from '@/utils/constants'
+import { createSurveyKey, getNestedKeys } from '@/views/survey/components/schema'
 import { DictTypeSelect } from '@/views/system/dict/components'
 
 import {
@@ -18,6 +23,7 @@ import {
   toOptionHttpForm,
   toStaticQuestion
 } from '../utils'
+import CascaderOptions from './cascader-options.vue'
 import QuestionOptions from './question-options.vue'
 
 defineOptions({ name: 'SurveyDesignerOptionSource' })
@@ -31,18 +37,19 @@ const props = defineProps<{
 const message = useMessage()
 
 const source = ref(getOptionSource(props.question)) // 正在设置的来源，选定字典或拉取成功后才写入题目
-const httpForm = ref(toOptionHttpForm(props.question.optionHttp))
+const httpForm = ref(toOptionHttpForm(props.question))
 const loading = ref(false)
 let controller: AbortController | undefined // 进行中的请求
 
 const savedSource = computed(() => getOptionSource(props.question)) // 题目当前生效的来源
 const options = computed(() => props.question.options ?? [])
+const isCascader = computed(() => props.question.type === SurveyQuestionTypeEnum.CASCADER)
+const sourceOptions = computed(() =>
+  isCascader.value ? SurveyCascaderSourceOptions : SurveyOptionSourceOptions
+)
+const optionCount = computed(() => getNestedKeys(options.value).length) // 选项总数，级联包含全部下级
 const httpChanged = computed(
-  () =>
-    !isEqual(
-      toOptionHttp(httpForm.value),
-      toOptionHttp(toOptionHttpForm(props.question.optionHttp))
-    )
+  () => !isEqual(toOptionHttp(httpForm.value), toOptionHttp(toOptionHttpForm(props.question)))
 )
 const pendingTip = computed(() => {
   if (source.value === SurveyOptionSourceEnum.DICT && savedSource.value !== source.value) {
@@ -142,8 +149,13 @@ async function handleFetch() {
     })
   )
   if (applied) {
-    message.success(`拉取成功，共 ${list.length} 项`)
+    message.success(`拉取成功，共 ${getNestedKeys(list).length} 项`)
   }
+}
+
+/** 获取树形预览的节点名称 */
+function getOptionLabel(data: Record<string, any>): string {
+  return toPlainText(data.label) || data.key
 }
 
 /** 添加请求头 */
@@ -157,7 +169,7 @@ watch(
   () => {
     controller?.abort()
     source.value = savedSource.value
-    httpForm.value = toOptionHttpForm(props.question.optionHttp)
+    httpForm.value = toOptionHttpForm(props.question)
   }
 )
 
@@ -173,18 +185,19 @@ onBeforeUnmount(() => controller?.abort())
       class="mb-8px"
       @change="(value) => handleSourceChange(String(value))"
     >
-      <ElRadioButton
-        v-for="item in SurveyOptionSourceOptions"
-        :key="item.value"
-        :value="item.value"
-      >
+      <ElRadioButton v-for="item in sourceOptions" :key="item.value" :value="item.value">
         {{ item.label }}
       </ElRadioButton>
     </ElRadioGroup>
 
     <!-- 静态选项 -->
+    <CascaderOptions
+      v-if="source === SurveyOptionSourceEnum.STATIC && isCascader"
+      :question="question"
+      @change="apply"
+    />
     <QuestionOptions
-      v-if="source === SurveyOptionSourceEnum.STATIC"
+      v-else-if="source === SurveyOptionSourceEnum.STATIC"
       :question="question"
       :owner-key="ownerKey"
       @change="apply"
@@ -240,6 +253,14 @@ onBeforeUnmount(() => controller?.abort())
           <ElInput v-model="httpForm.valueField" maxlength="64" aria-label="值字段">
             <template #prepend>值字段</template>
           </ElInput>
+          <ElInput
+            v-if="isCascader"
+            v-model="httpForm.childrenField"
+            maxlength="64"
+            aria-label="下级字段"
+          >
+            <template #prepend>下级字段</template>
+          </ElInput>
           <div
             v-for="(header, index) in httpForm.headers"
             :key="header.id"
@@ -283,6 +304,7 @@ onBeforeUnmount(() => controller?.abort())
         </ElButton>
         <div class="mt-4px text-12px leading-20px text-[var(--el-text-color-secondary)]">
           填报时由服务端实时拉取，接口不可用时使用兜底快照
+          <template v-if="isCascader">；最多 5 级，合计不超过 500 项</template>
         </div>
       </template>
       <ElAlert
@@ -309,10 +331,16 @@ onBeforeUnmount(() => controller?.abort())
         <div v-else v-loading="loading" class="mt-8px">
           <div class="mb-4px text-12px leading-20px text-[var(--el-text-color-secondary)]">
             {{ source === SurveyOptionSourceEnum.DICT ? '当前字典项' : '兜底快照' }}，共
-            {{ options.length }} 项
+            {{ optionCount }} 项
           </div>
           <ElScrollbar max-height="200px">
-            <div class="flex flex-wrap gap-6px">
+            <ElTree
+              v-if="isCascader"
+              :data="options"
+              :props="{ label: getOptionLabel, children: 'children' }"
+              node-key="key"
+            />
+            <div v-else class="flex flex-wrap gap-6px">
               <ElTag
                 v-for="option in options"
                 :key="option.key"

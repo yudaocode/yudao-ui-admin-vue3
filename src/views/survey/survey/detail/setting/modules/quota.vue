@@ -1,4 +1,4 @@
-<!-- 名额与预约：选项、矩阵格与预约时段的名额管理 -->
+<!-- 名额与预约：选项、矩阵格、预约时段与交叉配额的名额管理 -->
 <script lang="ts" setup>
 import type { TableInstance } from 'element-plus'
 
@@ -19,12 +19,17 @@ import {
   SurveyQuotaFullStrategyEnum,
   SurveyOptionQuotaTypeEnum
 } from '@/utils/constants'
-import { getQuotaFullText, SURVEY_DEFAULT_QUOTA_FULL_TEXT } from '@/views/survey/components/schema'
+import {
+  getQuotaFullText,
+  splitCrossKey,
+  SURVEY_DEFAULT_QUOTA_FULL_TEXT
+} from '@/views/survey/components/schema'
 import { getQuotaLabel } from '@/views/survey/utils'
 
 import SurveySettingPanel from '../../modules/setting-panel.vue'
 import { useSettingContext } from '../../use-setting-context'
 import SurveyQuotaBookingForm from './quota-booking-form.vue'
+import SurveyQuotaCrossForm from './quota-cross-form.vue'
 import SurveyQuotaFullTextForm from './quota-full-text-form.vue'
 import SurveyQuotaLimitForm from './quota-limit-form.vue'
 import SurveyQuotaOptionForm from './quota-option-form.vue'
@@ -38,7 +43,8 @@ const MAX_BATCH = 500 // 单次批量修改上限
 const SLOT_TYPES: Record<number, string> = {
   [SurveyOptionQuotaTypeEnum.OPTION]: '选项',
   [SurveyOptionQuotaTypeEnum.MATRIX]: '矩阵格',
-  [SurveyOptionQuotaTypeEnum.BOOKING]: '预约时段'
+  [SurveyOptionQuotaTypeEnum.BOOKING]: '预约时段',
+  [SurveyOptionQuotaTypeEnum.CROSS]: '交叉配额'
 }
 
 const message = useMessage()
@@ -58,6 +64,7 @@ const reconcileList = ref<SurveyOptionQuotaReconcileRespVO[]>([])
 const tableRef = ref<TableInstance>()
 const optionFormRef = ref<InstanceType<typeof SurveyQuotaOptionForm>>()
 const bookingFormRef = ref<InstanceType<typeof SurveyQuotaBookingForm>>()
+const crossFormRef = ref<InstanceType<typeof SurveyQuotaCrossForm>>()
 const fullTextFormRef = ref<InstanceType<typeof SurveyQuotaFullTextForm>>()
 const limitFormRef = ref<InstanceType<typeof SurveyQuotaLimitForm>>()
 const pageList = computed(() => {
@@ -96,9 +103,14 @@ function handleQuery() {
   return getList()
 }
 
-/** 获取题目名称 */
+/** 获取题目名称；交叉配额包含两道题 */
 function getQuestionLabel(key: string) {
-  return questions.value.find((item) => item.key === key)?.label ?? key
+  return (splitCrossKey(key) ?? [key])
+    .map(
+      (questionKey) =>
+        questions.value.find((item) => item.key === questionKey)?.label ?? questionKey
+    )
+    .join(' × ')
 }
 
 /** 获取题目的满额提示文案；题目已从问卷移除时返回空串 */
@@ -109,12 +121,14 @@ function getFullText(key: string) {
 
 /** 获取名额名称 */
 function getSlotLabel(row: SurveySlot) {
-  return getQuotaLabel(row, questions.value.find((item) => item.key === row.questionKey)?.question)
+  return getQuotaLabel(row, questions.value)
 }
 
 /** 获取校准结果的名额名称 */
 function getReconcileLabel(row: SurveyOptionQuotaReconcileRespVO) {
-  return `${getQuestionLabel(row.questionKey)}：${getSlotLabel(row)}`
+  return row.type === SurveyOptionQuotaTypeEnum.CROSS
+    ? getSlotLabel(row)
+    : `${getQuestionLabel(row.questionKey)}：${getSlotLabel(row)}`
 }
 
 /** 多选框选中数据 */
@@ -196,6 +210,7 @@ onMounted(getList)
         >
           生成预约时段
         </ElButton>
+        <ElButton @click="crossFormRef?.open()">添加交叉配额</ElButton>
         <ElButton
           :disabled="collecting || list.length === 0"
           :title="collecting ? '请先暂停收集，再校准名额' : ''"
@@ -251,10 +266,15 @@ onMounted(getList)
         <ElTableColumn label="题目" min-width="150" show-overflow-tooltip>
           <template #default="{ row }">{{ getQuestionLabel(row.questionKey) }}</template>
         </ElTableColumn>
-        <ElTableColumn label="类型" width="80">
-          <template #default="{ row }">{{ SLOT_TYPES[row.type] }}</template>
+        <ElTableColumn label="类型" width="100">
+          <template #default="{ row }">
+            <ElTag v-if="row.type === SurveyOptionQuotaTypeEnum.CROSS" size="small">
+              {{ SLOT_TYPES[row.type] }}
+            </ElTag>
+            <template v-else>{{ SLOT_TYPES[row.type] }}</template>
+          </template>
         </ElTableColumn>
-        <ElTableColumn label="选项或时段" min-width="150" show-overflow-tooltip>
+        <ElTableColumn label="选项或时段" min-width="220" show-overflow-tooltip>
           <template #default="{ row }">
             {{ getSlotLabel(row) }}
             <ElTag v-if="row.removed" type="info" size="small" class="ml-6px">已移除</ElTag>
@@ -330,6 +350,7 @@ onMounted(getList)
   <!-- 弹窗 -->
   <SurveyQuotaOptionForm ref="optionFormRef" @success="getList" />
   <SurveyQuotaBookingForm ref="bookingFormRef" @success="getList" />
+  <SurveyQuotaCrossForm ref="crossFormRef" @success="getList" />
   <SurveyQuotaFullTextForm ref="fullTextFormRef" />
   <SurveyQuotaLimitForm ref="limitFormRef" @success="getList" />
   <Dialog v-model="reconcileVisible" title="校准结果" width="680">

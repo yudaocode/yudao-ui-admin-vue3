@@ -58,6 +58,11 @@ export const LOGIC_ACTIONS: { value: string; label: string; description: string 
     value: SurveyLogicActionEnum.SHOW_OPTIONS,
     label: '选项关联',
     description: '按前面题目的选择，决定显示哪些选项'
+  },
+  {
+    value: SurveyLogicActionEnum.SET_VALUE,
+    label: '自动勾选 / 赋值',
+    description: '满足条件时自动填写目标题，填写人仍可修改'
   }
 ]
 
@@ -230,6 +235,24 @@ export function hasAddressCondition(
   )
 }
 
+/** 描述赋值规则写入的值 */
+function describeSetValue(question: SurveyQuestion | undefined, value: any): string {
+  if (!question) {
+    return '（未设置）'
+  }
+  if (question.type === SurveyQuestionTypeEnum.BOOLEAN) {
+    return `「${toPlainText(question.options?.[value ? 0 : 1]?.label)}」`
+  }
+  const texts = isChoiceType(question.type)
+    ? asKeys(value?.keys).map(
+        (key) =>
+          findOptionLabel(question.options ?? [], key) ??
+          (isDynamicOption(question) ? `${key}（当前不可用）` : '已删除的选项')
+      )
+    : [toText(value)].filter(Boolean)
+  return texts.map((text) => `「${text}」`).join('、') || '（未设置）'
+}
+
 /** 用自然语言描述规则 */
 export function describeRule(
   rule: SurveyLogicRule,
@@ -251,6 +274,11 @@ export function describeRule(
     : ''
   if (rule.action === SurveyLogicActionEnum.SHOW) {
     return `${when}显示 ${(rule.targets ?? []).map(getLabel).join('、') || '（未选择题目）'}`
+  }
+  if (rule.action === SurveyLogicActionEnum.SET_VALUE) {
+    const question = questionMap.get(rule.targetQuestionKey ?? '')
+    const clear = rule.clearOnUnmatch ? '，条件不满足时清空' : ''
+    return `${when}将 ${getLabel(rule.targetQuestionKey)} 设为 ${describeSetValue(question, rule.setValue)}${clear}`
   }
   const anchor = rule.anchor ? `答完 ${getLabel(rule.anchor)} 后` : ''
   switch (rule.action) {

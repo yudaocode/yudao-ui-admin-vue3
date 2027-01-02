@@ -7,6 +7,7 @@ import type {
   SurveyAreaLoader,
   SurveyAreaNode,
   SurveyDeptLoader,
+  SurveyOptionSearcher,
   SurveyQuota,
   SurveyRendererMode,
   SurveySmsSender,
@@ -16,9 +17,18 @@ import type {
 } from './types'
 
 import { toPlainText } from '@/utils'
-import { SurveyQuestionTypeEnum } from '@/utils/constants'
+import {
+  SurveyOptionQuotaTypeEnum,
+  SurveyQuestionTypeEnum,
+  SurveyQuotaFullStrategyEnum
+} from '@/utils/constants'
 
-import { getQuotaFullText, getSlotKey, SURVEY_DEFAULT_QUOTA_FULL_TEXT } from '../schema'
+import {
+  getQuotaFullText,
+  getSlotKey,
+  splitCrossKey,
+  SURVEY_DEFAULT_QUOTA_FULL_TEXT
+} from '../schema'
 
 /** 按需加载的列表 */
 export interface SurveyLazyList<T> {
@@ -35,6 +45,7 @@ export interface SurveyRenderContext {
   popupContainer: Ref<HTMLElement | undefined> // 弹出层挂载点，保证主题变量对弹出层生效
   quotaMap: ComputedRef<Map<string, SurveyQuota>> // 槽位的索引键 → 余量
   heldSlotKeys: ComputedRef<Set<string>> // 修改答卷时原本已占用的槽位，满额后仍可保留
+  crossFullSlotKeys: ComputedRef<Set<string>> // 与其它题目的当前选择组合后，交叉配额已满的选项槽位
   serverTime: ComputedRef<number> // 服务端时间，毫秒时间戳
   maxUploadMb: ComputedRef<number | undefined> // 单文件上限，单位 MB
   uploadFile: ComputedRef<SurveyUploadFile | undefined>
@@ -46,6 +57,7 @@ export interface SurveyRenderContext {
   users: SurveyLazyList<SurveyUserSimpleRespVO> // 可选成员，免登录页面不提供
   depts: SurveyLazyList<SurveyDeptSimpleRespVO> // 可选部门，免登录页面不提供
   voteStats: ComputedRef<SurveyVoteStats | undefined>
+  searchOptions: ComputedRef<SurveyOptionSearcher | undefined> // 搜索外部选项，没有提供时只在已加载的选项中搜索
   sendSmsCode: ComputedRef<SurveySmsSender | undefined>
   smsCodes: Ref<Record<string, string>> // 已填写的短信验证码，题目 Key → 验证码
   smsSentTimes: Ref<Record<string, number>> // 短信验证码的发送时间，翻页后仍可继续倒计时
@@ -62,6 +74,7 @@ export interface SurveyRenderContextOptions {
   popupContainer?: Ref<HTMLElement | undefined>
   quotas?: () => SurveyQuota[] | undefined
   heldSlots?: () => SurveySlot[]
+  selectedKeys?: (questionKey: string) => string[] // 题目当前选中的选项，不可见时为空
   serverTime?: () => number | undefined
   maxUploadMb?: () => number | undefined
   uploadFile?: () => SurveyUploadFile | undefined
@@ -69,6 +82,7 @@ export interface SurveyRenderContextOptions {
   loadUserList?: () => SurveyUserLoader | undefined
   loadDeptList?: () => SurveyDeptLoader | undefined
   voteStats?: () => SurveyVoteStats | undefined
+  searchOptions?: () => SurveyOptionSearcher | undefined
   sendSmsCode?: () => SurveySmsSender | undefined
   smsCodes?: Ref<Record<string, string>>
   checkQuestion?: (questionKey: string) => void
@@ -115,9 +129,45 @@ function createLazyList<T>(getLoader: () => (() => Promise<T[]>) | undefined): S
   }
 }
 
+/** 获取交叉配额已满的选项槽位：一道题已选中组合中的选项时，另一道题对应的选项不可再选；修改答卷时原本占用的组合除外 */
+function getCrossFullSlotKeys(
+  quotas: SurveyQuota[],
+  heldSlotKeys: Set<string>,
+  getSelectedKeys: (questionKey: string) => string[]
+): Set<string> {
+  const result = new Set<string>()
+  for (const quota of quotas) {
+    if (
+      quota.type !== SurveyOptionQuotaTypeEnum.CROSS ||
+      !quota.full ||
+      quota.fullStrategy !== SurveyQuotaFullStrategyEnum.DISABLE_OPTION
+    ) {
+      continue
+    }
+    const questionKeys = splitCrossKey(quota.questionKey)
+    const optionKeys = splitCrossKey(quota.itemKey)
+    if (!questionKeys || !optionKeys) {
+      continue
+    }
+    const slotKeys = questionKeys.map((questionKey, index) =>
+      getSlotKey({ questionKey, itemKey: optionKeys[index] })
+    )
+    if (slotKeys.every((slotKey) => heldSlotKeys.has(slotKey))) {
+      continue
+    }
+    questionKeys.forEach((questionKey, index) => {
+      if (getSelectedKeys(questionKey).includes(optionKeys[index])) {
+        result.add(slotKeys[1 - index])
+      }
+    })
+  }
+  return result
+}
+
 /** 创建渲染上下文 */
 export function createRenderContext(options: SurveyRenderContextOptions = {}): SurveyRenderContext {
   const area = createLazyList<SurveyAreaNode>(() => options.loadAreaTree?.())
+  const heldSlotKeys = computed(() => new Set((options.heldSlots?.() ?? []).map(getSlotKey)))
 
   return {
     mode: computed(() => options.mode?.() ?? 'preview'),
@@ -126,7 +176,14 @@ export function createRenderContext(options: SurveyRenderContextOptions = {}): S
     quotaMap: computed(
       () => new Map((options.quotas?.() ?? []).map((item) => [getSlotKey(item), item]))
     ),
-    heldSlotKeys: computed(() => new Set((options.heldSlots?.() ?? []).map(getSlotKey))),
+    heldSlotKeys,
+    crossFullSlotKeys: computed(() =>
+      getCrossFullSlotKeys(
+        options.quotas?.() ?? [],
+        heldSlotKeys.value,
+        (questionKey) => options.selectedKeys?.(questionKey) ?? []
+      )
+    ),
     serverTime: computed(() => options.serverTime?.() ?? Date.now()),
     maxUploadMb: computed(() => options.maxUploadMb?.()),
     uploadFile: computed(() => options.uploadFile?.()),
@@ -138,6 +195,7 @@ export function createRenderContext(options: SurveyRenderContextOptions = {}): S
     users: createLazyList(() => options.loadUserList?.()),
     depts: createLazyList(() => options.loadDeptList?.()),
     voteStats: computed(() => options.voteStats?.()),
+    searchOptions: computed(() => options.searchOptions?.()),
     sendSmsCode: computed(() => options.sendSmsCode?.()),
     smsCodes: options.smsCodes ?? shallowRef({}),
     smsSentTimes: shallowRef({}),
@@ -162,12 +220,24 @@ export function getQuota(
   return context.quotaMap.value.get(getSlotKey({ questionKey: question.key, itemKey }))
 }
 
+/** 选项与其它题目当前选择的组合名额是否已满 */
+export function isCrossFull(
+  context: SurveyRenderContext,
+  question: SurveyQuestion,
+  itemKey: string
+): boolean {
+  return context.crossFullSlotKeys.value.has(getSlotKey({ questionKey: question.key, itemKey }))
+}
+
 /** 名额是否不可再选；修改答卷时原本占用的名额除外 */
 export function isSlotUnavailable(
   context: SurveyRenderContext,
   question: SurveyQuestion,
   itemKey: string
 ): boolean {
+  if (isCrossFull(context, question, itemKey)) {
+    return true
+  }
   if (context.heldSlotKeys.value.has(getSlotKey({ questionKey: question.key, itemKey }))) {
     return false
   }
@@ -182,6 +252,9 @@ export function getSlotTip(
   question: SurveyQuestion,
   itemKey: string
 ): string {
+  if (isCrossFull(context, question, itemKey)) {
+    return getQuotaFullText(question) || SURVEY_DEFAULT_QUOTA_FULL_TEXT
+  }
   const quota = getQuota(context, question, itemKey)
   if (!quota) {
     return question.type === SurveyQuestionTypeEnum.BOOKING ? '已失效' : ''

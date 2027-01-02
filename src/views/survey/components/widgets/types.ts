@@ -16,6 +16,7 @@ export interface SurveyQuota extends SurveySlot {
   remain: number | null // 余量，为空表示不展示
   full: boolean // 是否已满
   expired: boolean // 预约时段是否已截止
+  fullStrategy: number // 满额策略，参见 SurveyQuotaFullStrategyEnum 枚举
 }
 
 /** 地区节点；用 type 的原因同 SurveySheetOption */
@@ -36,6 +37,9 @@ export type SurveyUserLoader = () => Promise<SurveyUserSimpleRespVO[]>
 
 /** 加载可选部门，需要登录 */
 export type SurveyDeptLoader = () => Promise<SurveyDeptSimpleRespVO[]>
+
+/** 搜索题目的选项，用于外部选项较多的下拉题；搜到的新选项由页面并入问卷内容 */
+export type SurveyOptionSearcher = (questionKey: string, keyword: string) => Promise<void>
 
 /** 发送短信验证码，返回是否已发送；失败原因由页面提示 */
 export type SurveySmsSender = (questionKey: string, mobile: string) => Promise<boolean>

@@ -14,6 +14,7 @@ import {
   getIntProp,
   getProp,
   isChoiceType,
+  isDynamicOption,
   SURVEY_MAX_OTHER_TEXT_LENGTH,
   toText
 } from '../schema'
@@ -23,6 +24,7 @@ import {
   buildChoiceAnswer,
   formatChoice,
   getChoiceText,
+  getSnapshotLabel,
   getValidChoiceKeys,
   toggleChoiceKey
 } from './controls/choice'
@@ -33,6 +35,10 @@ defineOptions({ name: 'SurveySelect' })
 
 const props = defineProps<SurveyWidgetProps>()
 const modelValue = defineModel<any>()
+
+const SEARCHABLE_COUNT = 10 // 手机端的选项超过该数量时可以搜索
+const REMOTE_COUNT = 50 // 外部选项超过该数量时，搜索同时查询最新的选项
+const MAX_REMOTE_COUNT = 100 // 远程搜索时最多展示的选项数，避免一次渲染过多
 
 const context = useRenderContext()
 const { areaNames, areaState, areaTree, compact, popupContainer, renderLabel } = context
@@ -54,6 +60,9 @@ const {
 } = useMember(() => props.question, modelValue, context)
 
 const sheetVisible = ref(false)
+const keyword = ref('') // 远程搜索的关键词
+const searching = ref(false)
+let searchId = 0 // 搜索次数，用于丢弃过期的结果
 
 const isChoice = computed(() => isChoiceType(props.question.type))
 const isAddress = computed(() => props.question.type === SurveyQuestionTypeEnum.ADDRESS)
@@ -107,6 +116,58 @@ const choiceOptions = computed<SurveySheetOption[]>(() =>
     }
   })
 ) // 选择题的选项，附带名额提示
+
+const remote = computed(
+  () =>
+    isChoice.value &&
+    !props.child &&
+    !!context.searchOptions.value &&
+    isDynamicOption(props.question) &&
+    choiceOptions.value.length > REMOTE_COUNT
+) // 是否远程搜索；其余题目直接在已加载的选项中过滤
+const displayOptions = computed(() => {
+  if (!remote.value) {
+    return choiceOptions.value
+  }
+  const text = keyword.value.trim().toLowerCase()
+  if (text) {
+    return choiceOptions.value
+      .filter((option) => option.label.toLowerCase().includes(text))
+      .slice(0, MAX_REMOTE_COUNT)
+  }
+  // 已选中的选项始终保留，否则下拉框只能显示选项的值
+  return choiceOptions.value.filter(
+    (option, index) => index < MAX_REMOTE_COUNT || selectedKeys.value.includes(option.value)
+  )
+}) // 桌面端下拉框展示的选项
+
+/** 搜索选项：先过滤已加载的选项，再查询外部的最新选项，新选项由页面并入题目 */
+async function handleSearch(value: string) {
+  const id = ++searchId
+  keyword.value = value
+  if (!remote.value || !value.trim()) {
+    searching.value = false
+    return
+  }
+  searching.value = true
+  try {
+    await context.searchOptions.value?.(props.question.key, value.trim())
+  } catch (error) {
+    // 已加载的选项仍可选择
+    console.warn('选项搜索失败', error)
+  } finally {
+    if (id === searchId) {
+      searching.value = false
+    }
+  }
+}
+
+/** 收起下拉框后清空关键词 */
+function handleVisibleChange(visible: boolean) {
+  if (!visible) {
+    handleSearch('')
+  }
+}
 
 /** 级联选项转面板选项 */
 function toCascaderOptions(options: SurveyOption[]): SurveySheetOption[] {
@@ -170,10 +231,10 @@ const pathText = computed(() => {
   const labels = selectedKeys.value.map((key) => {
     const option = findByKey(options, key)
     options = option?.children
-    return renderLabel(option?.label) || key
+    return renderLabel(option?.label) || getSnapshotLabel(modelValue.value, key) || key
   })
   return labels.join(' / ')
-}) // 级联与省市区的展示文本
+}) // 级联与省市区的展示文本，已下线的级联选项使用答案中的文案快照
 const answerText = computed(() => {
   if (isMember.value) {
     return memberText.value
@@ -312,7 +373,9 @@ watch(() => props.question.type, loadOptions, { immediate: true })
         :value="selectedKeys"
         :multiple="multiple"
         :max-select="maxSelect"
-        :filterable="isMember"
+        :filterable="isMember || (isChoice && choiceOptions.length > SEARCHABLE_COUNT)"
+        :searching="searching"
+        @search="handleSearch"
         @confirm="handleConfirm"
       />
     </template>
@@ -363,12 +426,16 @@ watch(() => props.question.type, loadOptions, { immediate: true })
       :aria-invalid="invalid || undefined"
       filterable
       clearable
+      :remote="remote"
+      :remote-method="remote ? handleSearch : undefined"
+      :loading="remote && searching && displayOptions.length === 0"
+      @visible-change="handleVisibleChange"
       @update:model-value="
         multiple ? handleMultipleChange($event ?? []) : updateKeys($event ? [$event] : [])
       "
     >
       <ElOption
-        v-for="option in choiceOptions"
+        v-for="option in displayOptions"
         :key="option.value"
         :label="option.label"
         :value="option.value"

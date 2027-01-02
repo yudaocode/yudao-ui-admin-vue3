@@ -2,6 +2,8 @@
 <script lang="ts" setup>
 import type { SurveySheetOption } from '../types'
 
+import { watchDebounced } from '@vueuse/core'
+
 import { useRenderContext } from '../context'
 
 defineOptions({ name: 'SurveyOptionSheet' })
@@ -12,12 +14,17 @@ const props = defineProps<{
   multiple?: boolean // 是否多选；多选只支持单层选项
   options: SurveySheetOption[] // 选项，含 children 时逐级选择
   title: string // 标题
+  searching?: boolean // 是否正在搜索外部选项
   value: string[] // 当前值：单选、多选为选中的 Key，级联为各级 Key
 }>()
 
-const emit = defineEmits<{ confirm: [value: string[]] }>()
+const emit = defineEmits<{
+  confirm: [value: string[]]
+  search: [keyword: string] // 关键词变化，用于补充外部选项
+}>()
 
 const MAX_FILTERABLE_COUNT = 200 // 可搜索时最多展示的选项数，避免一次渲染过多
+const SEARCH_DELAY = 300 // 停止输入后搜索的延迟，毫秒
 
 const visible = defineModel<boolean>({ default: false })
 const { popupContainer } = useRenderContext()
@@ -122,6 +129,11 @@ function handleClear() {
   handleConfirm()
 }
 
+/** 关键词变化后延迟搜索，避免连续输入时频繁请求 */
+watchDebounced(keyword, (value) => visible.value && emit('search', value), {
+  debounce: SEARCH_DELAY
+})
+
 /** 打开时从当前值开始选择 */
 watch(visible, (open) => {
   if (open) {
@@ -181,7 +193,9 @@ watch(visible, (open) => {
         <span v-if="option.tip" class="option-sheet__tip">{{ option.tip }}</span>
         <Icon v-if="isSelected(option)" icon="ep:check" />
       </button>
-      <div v-if="currentOptions.length === 0" class="option-sheet__empty">暂无选项</div>
+      <div v-if="currentOptions.length === 0" class="option-sheet__empty">
+        {{ searching ? '搜索中' : '暂无选项' }}
+      </div>
       <div v-else-if="matchedOptions.length > currentOptions.length" class="option-sheet__empty">
         仅展示前 {{ currentOptions.length }} 项，请搜索后选择
       </div>

@@ -37,7 +37,7 @@ export interface SurveyCheckItem extends SurveyPublishCheckRespVO {
 
 /** 名额槽位 */
 export interface SurveySlot {
-  questionKey: string // 题目 Key
+  questionKey: string // 题目 Key，交叉配额为“题目 A|题目 B”
   type: number // 名额类型，参见 SurveyOptionQuotaTypeEnum 枚举
-  itemKey: string // 名额项 Key：选项为选项 Key，矩阵为“行 Key:列 Key”，预约为“yyyyMMdd:HHmm-HHmm”
+  itemKey: string // 名额项 Key：选项为选项 Key，矩阵为“行 Key:列 Key”，预约为“yyyyMMdd:HHmm-HHmm”，交叉配额为“选项 A|选项 B”
 }

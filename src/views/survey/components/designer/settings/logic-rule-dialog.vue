@@ -1,4 +1,4 @@
-<!-- 逻辑规则编辑：显示、跳转、提前结束、甄别淘汰与选项关联 -->
+<!-- 逻辑规则编辑：显示、跳转、提前结束、甄别淘汰、选项关联与赋值 -->
 <script lang="ts" setup>
 import type { SurveyLogicCondition, SurveyLogicRule, SurveyQuestion } from '@/api/survey/types'
 
@@ -7,7 +7,8 @@ import {
   SurveyLogicActionEnum,
   SurveyLogicMatchEnum,
   SurveyLogicModeEnum,
-  SurveyLogicOperatorEnum
+  SurveyLogicOperatorEnum,
+  SurveyQuestionTypeEnum
 } from '@/utils/constants'
 import {
   createSurveyKey,
@@ -16,15 +17,18 @@ import {
   isDynamicOption,
   isEmptyValue,
   isFixedMatrixType,
+  isFlowAction,
   SURVEY_CARRY_OPTION_TARGET_TYPES,
   SURVEY_CARRY_ROW_TARGET_TYPES,
   SURVEY_CARRY_SOURCE_TYPES,
-  SURVEY_DYNAMIC_OPTION_TYPES
+  SURVEY_DYNAMIC_OPTION_TYPES,
+  SURVEY_SET_VALUE_TYPES
 } from '@/views/survey/components/schema'
 
 import { useDesigner } from '../composables/use-designer'
 import { isAnswerOperator, LOGIC_ACTIONS } from '../utils'
 import LogicCondition from './logic-condition.vue'
+import LogicSetValue from './logic-set-value.vue'
 
 defineOptions({ name: 'SurveyDesignerLogicRuleDialog' })
 
@@ -57,12 +61,25 @@ const sourceKey = ref<string>()
 const targetKey = ref<string>()
 const mode = ref<string>(SurveyLogicModeEnum.SELECTED)
 const keepOthers = ref(true)
+const setValue = ref<any>() // 赋值规则写入的值
+const clearOnUnmatch = ref(false)
 const errors = ref<string[]>([])
 
 const actionDescription = computed(
   () => LOGIC_ACTIONS.find((item) => item.value === action.value)?.description ?? ''
 )
+const isSetValue = computed(() => action.value === SurveyLogicActionEnum.SET_VALUE)
 const orderMap = computed(() => getQuestionOrderMap(questions.value))
+const setValueQuestions = computed(() =>
+  questions.value.filter(
+    (question) =>
+      SURVEY_SET_VALUE_TYPES.includes(question.type) &&
+      (question.key === targetKey.value || getIndex(question.key) > lastConditionIndex.value)
+  )
+) // 赋值规则可选的目标题，只列出条件题之后的；已选的目标题保留，由校验提示
+const setValueQuestion = computed(() =>
+  isSetValue.value ? questionMap.value.get(targetKey.value ?? '') : undefined
+)
 const conditionQuestions = computed(() =>
   questions.value.filter((question) => getQuestionTypeMeta(question.type)?.logicable)
 )
@@ -70,11 +87,16 @@ const lastConditionIndex = computed(() =>
   Math.max(-1, ...conditions.value.map(({ value }) => getIndex(value.questionKey)))
 )
 const conditionLimit = computed(() => {
-  const isShow = action.value === SurveyLogicActionEnum.SHOW
-  const keys = isShow ? targets.value : [anchor.value]
+  const isFlow = isFlowAction(action.value)
+  let keys = targets.value
+  if (isFlow) {
+    keys = anchor.value ? [anchor.value] : []
+  } else if (isSetValue.value) {
+    keys = targetKey.value ? [targetKey.value] : []
+  }
   const indexes = keys.map(getIndex).filter((index) => index >= 0)
-  // 显示规则的条件在目标题之前；跳转、结束的条件可以是触发题本身
-  return indexes.length > 0 ? Math.min(...indexes) + (isShow ? 0 : 1) : questions.value.length
+  // 显示、赋值规则的条件在目标题之前；跳转、结束的条件可以是触发题本身
+  return indexes.length > 0 ? Math.min(...indexes) + (isFlow ? 1 : 0) : questions.value.length
 }) // 条件题的位置上限（不含）
 const anchorIndex = computed(() =>
   anchor.value ? getIndex(anchor.value) : lastConditionIndex.value
@@ -144,6 +166,8 @@ function resetForm(rule: Partial<SurveyLogicRule>, lockTarget: boolean) {
   targetKey.value = rule.targetQuestionKey
   mode.value = rule.mode ?? SurveyLogicModeEnum.SELECTED
   keepOthers.value = true
+  setValue.value = cloneDeep(rule.setValue)
+  clearOnUnmatch.value = rule.clearOnUnmatch === true
   errors.value = []
   if (!rule.id && action.value !== SurveyLogicActionEnum.SHOW_OPTIONS) {
     handleAddCondition()
@@ -167,7 +191,17 @@ function handleAddCondition() {
 function handleActionChange() {
   targets.value = []
   anchor.value = undefined
+  sourceKey.value = undefined
+  targetKey.value = undefined
+  setValue.value = undefined
+  clearOnUnmatch.value = false
   errors.value = []
+}
+
+/** 切换赋值的目标题；不同题目的值不能沿用，判断题的开关默认为否 */
+function handleSetValueTarget() {
+  setValue.value =
+    setValueQuestion.value?.type === SurveyQuestionTypeEnum.BOOLEAN ? false : undefined
 }
 
 /** 组装规则 */
@@ -182,8 +216,13 @@ function buildRule(): SurveyLogicRule {
     // 目标题按题目顺序保存，描述与题序一致
     rule.targets = [...targets.value].sort((a, b) => getIndex(a) - getIndex(b))
   }
-  if (action.value !== SurveyLogicActionEnum.SHOW && anchor.value) {
+  if (isFlowAction(action.value) && anchor.value) {
     rule.anchor = anchor.value
+  }
+  if (isSetValue.value) {
+    rule.targetQuestionKey = targetKey.value
+    rule.setValue = cloneDeep(setValue.value)
+    rule.clearOnUnmatch = clearOnUnmatch.value
   }
   return rule
 }
@@ -219,9 +258,10 @@ function validateRule(rule: SurveyLogicRule): string[] {
   }
   // 2. 触发题
   const isShow = rule.action === SurveyLogicActionEnum.SHOW
-  if (!isShow && anchorIndex.value < 0) {
+  const isFlow = isFlowAction(rule.action)
+  if (isFlow && anchorIndex.value < 0) {
     messages.push('请选择触发题')
-  } else if (!isShow && anchorIndex.value < lastConditionIndex.value) {
+  } else if (isFlow && anchorIndex.value < lastConditionIndex.value) {
     messages.push('触发题不能早于条件题')
   }
   // 3. 目标题
@@ -231,6 +271,19 @@ function validateRule(rule: SurveyLogicRule): string[] {
       messages.push(isShow ? '请选择要显示的题目' : '请选择要跳转到的题目')
     } else if (targetIndex <= (isShow ? lastConditionIndex.value : anchorIndex.value)) {
       messages.push(isShow ? '显示的题目必须在条件题之后' : '只能跳转到触发题之后的题目')
+    }
+  }
+  // 4. 赋值
+  if (isSetValue.value) {
+    if (conditions.length === 0) {
+      messages.push('请至少添加 1 个条件')
+    }
+    if (!setValueQuestion.value) {
+      messages.push('请选择要赋值的题目')
+    } else if (getIndex(targetKey.value) <= lastConditionIndex.value) {
+      messages.push('赋值的题目必须在条件题之后')
+    } else if (isEmptyValue(setValue.value?.keys ?? setValue.value)) {
+      messages.push('请设置要写入的值')
     }
   }
   return messages
@@ -417,11 +470,11 @@ defineExpose({ open })
               v-if="conditions.length === 0"
               class="ml-8px text-12px text-[var(--el-text-color-secondary)]"
             >
-              没有条件时始终执行
+              {{ isSetValue ? '请至少添加 1 个条件' : '没有条件时始终执行' }}
             </span>
           </div>
         </ElFormItem>
-        <ElFormItem v-if="action !== SurveyLogicActionEnum.SHOW" label="触发题">
+        <ElFormItem v-if="isFlowAction(action)" label="触发题">
           <ElSelect
             v-model="anchor"
             clearable
@@ -472,6 +525,41 @@ defineExpose({ open })
             />
           </ElSelect>
         </ElFormItem>
+        <template v-if="isSetValue">
+          <ElFormItem label="目标题">
+            <ElSelect
+              v-model="targetKey"
+              filterable
+              placeholder="选择条件题之后的题目"
+              no-data-text="条件题之后没有支持赋值的题目"
+              class="!w-full"
+              @change="handleSetValueTarget"
+            >
+              <ElOption
+                v-for="item in setValueQuestions"
+                :key="item.key"
+                :label="labels.get(item.key)"
+                :value="item.key"
+              />
+            </ElSelect>
+          </ElFormItem>
+          <ElFormItem v-if="setValueQuestion" label="写入">
+            <LogicSetValue
+              :key="setValueQuestion.key"
+              v-model="setValue"
+              :question="setValueQuestion"
+            />
+          </ElFormItem>
+          <ElFormItem label="恢复">
+            <template #label>
+              <Tooltip
+                title="恢复"
+                message="条件由满足变为不满足时清空目标题，包括填写人自己修改过的答案"
+              />
+            </template>
+            <ElSwitch v-model="clearOnUnmatch" active-text="条件不满足时清空" />
+          </ElFormItem>
+        </template>
       </template>
       <ElAlert
         v-for="item in errors"
@@ -482,11 +570,7 @@ defineExpose({ open })
         class="!mt-8px"
       />
       <ElAlert
-        v-if="
-          action !== SurveyLogicActionEnum.SHOW &&
-          action !== SurveyLogicActionEnum.SHOW_OPTIONS &&
-          logicRules.length > 1
-        "
+        v-if="isFlowAction(action) && logicRules.length > 1"
         title="同一触发题有多条跳转或结束逻辑时，按列表顺序执行第一条成立的。"
         type="info"
         :closable="false"

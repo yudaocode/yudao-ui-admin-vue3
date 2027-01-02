@@ -55,6 +55,14 @@ function getValueKeys(question: SurveyQuestion | undefined, condition: SurveyLog
   return asKeys(Array.isArray(condition.value) ? condition.value : [condition.value])
 }
 
+/** 获取规则的目标题；赋值规则只有一个目标题 */
+function getTargetKeys(rule?: SurveyLogicRule): string[] {
+  if (rule?.action === SurveyLogicActionEnum.SET_VALUE) {
+    return rule.targetQuestionKey ? [rule.targetQuestionKey] : []
+  }
+  return rule?.targets ?? []
+}
+
 /** 获取题目文案引用的题目 Key */
 function getPipingKeys(question: SurveyQuestion): string[] {
   const keys = new Set<string>()
@@ -88,8 +96,8 @@ function collectReferences(schema: SurveySchema): SurveyReference[] {
     if (rule.anchor) {
       result.push({ kind: 'anchor', questionKey: rule.anchor, subKeys: [], ruleId })
     }
-    rule.targets?.forEach((questionKey) => {
-      result.push({ kind: 'target', questionKey, subKeys: [], ruleId })
+    getTargetKeys(rule).forEach((questionKey) => {
+      result.push({ kind: 'target', questionKey, subKeys: asKeys(rule.setValue?.keys), ruleId })
     })
   }
   for (const question of schema.questions) {
@@ -170,8 +178,9 @@ function getOrderConflicts(schema: SurveySchema): SurveyReference[] {
     switch (reference.kind) {
       case 'condition':
         return (
-          rule?.action === SurveyLogicActionEnum.SHOW &&
-          !!rule.targets?.some((target) => order >= (getOrder(target) ?? Infinity))
+          (rule?.action === SurveyLogicActionEnum.SHOW ||
+            rule?.action === SurveyLogicActionEnum.SET_VALUE) &&
+          getTargetKeys(rule).some((target) => order >= (getOrder(target) ?? Infinity))
         )
       case 'anchor':
         return !!rule?.conditions?.some(
@@ -196,7 +205,7 @@ function getOrderConflicts(schema: SurveySchema): SurveyReference[] {
 /**
  * 获取调整题序后新产生的冲突
  *
- * 显示规则的条件题与目标题都可能是被移动的题目，优先处理被移动的一方，减少连带影响
+ * 显示、赋值规则的条件题与目标题都可能是被移动的题目，优先处理被移动的一方，减少连带影响
  */
 export function getMoveConflicts(
   schema: SurveySchema,
@@ -217,7 +226,7 @@ export function getMoveConflicts(
       continue
     }
     const order = orderMap.get(conflict.questionKey) ?? -1
-    for (const target of rule?.targets ?? []) {
+    for (const target of getTargetKeys(rule)) {
       if (movedKeys.includes(target) && order >= (orderMap.get(target) ?? Infinity)) {
         result.push({ kind: 'target', questionKey: target, subKeys: [], ruleId: conflict.ruleId })
       }
@@ -284,6 +293,14 @@ function clearRule(
     !result.targets?.length
   ) {
     return null
+  }
+  if (rule.action === SurveyLogicActionEnum.SET_VALUE && removedTargets.length > 0) {
+    // 赋值内容中的选项被删除时只移除该选项，没有剩余选项或目标题不可用时删除规则
+    const keys = subKeys ? asKeys(rule.setValue?.keys).filter((key) => !subKeys.includes(key)) : []
+    if (keys.length === 0) {
+      return null
+    }
+    result.setValue = { ...rule.setValue, keys }
   }
   // 3. 触发题改为默认值后，跳转目标可能不再位于其后
   if (isFlowAction(rule.action)) {
@@ -421,7 +438,13 @@ function remapOptionKeys(
         : item
     }),
     logicRules: mapList(schema.logicRules, (rule) =>
-      patchObject(rule, { conditions: mapList(rule.conditions, mapCondition) })
+      patchObject(rule, {
+        conditions: mapList(rule.conditions, mapCondition),
+        setValue:
+          rule.targetQuestionKey === question.key && rule.setValue?.keys
+            ? { ...rule.setValue, keys: asKeys(rule.setValue.keys).map(mapKey) }
+            : rule.setValue
+      })
     )
   }
   if (schema.evaluation) {

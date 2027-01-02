@@ -23,7 +23,7 @@ import {
   SURVEY_SCORE_CONFIG_TYPES,
   validateQuestionAnswer
 } from '../schema'
-import { getQuota, isSlotUnavailable } from './context'
+import { getQuota, isCrossFull, isSlotUnavailable } from './context'
 
 const INEXACT_NUMBER = '数字位数过多，无法准确保存，请减少位数'
 
@@ -198,8 +198,11 @@ export function getQuestionErrors(
   if (!slot) {
     return []
   }
-  const message = getQuota(context, question, slot.itemKey)?.expired
-    ? '所选时段已截止，请重新选择'
-    : '所选项名额已满，请重新选择'
+  let message = '所选项名额已满，请重新选择'
+  if (getQuota(context, question, slot.itemKey)?.expired) {
+    message = '所选时段已截止，请重新选择'
+  } else if (isCrossFull(context, question, slot.itemKey)) {
+    message = '所选项与其它题目的组合名额已满，请重新选择'
+  }
   return [{ questionKey: question.key, rowKey: '', columnKey: '', code: 'OPTION', message }]
 }
